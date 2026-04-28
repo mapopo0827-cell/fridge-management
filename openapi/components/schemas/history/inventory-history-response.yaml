@@ -1,0 +1,37 @@
+InventoryHistoryResponse:
+  type: object
+  description: 在庫履歴のHTTPレスポンス
+  required:
+    - id
+    - inventoryId
+    - eventType
+    - payload
+    - operatedBy
+    - createdAt
+  properties:
+    id:
+      type: string
+      description: 履歴ID（ULID）
+      example: "01HXYZ1234567890ABCDEFGHIJ"
+    inventoryId:
+      type: string
+      description: 在庫ID（ULID）
+    eventType:
+      $ref: "../../enums/event-type.yaml#/EventType"
+    payload:
+      type: object
+      description: 変更内容（before/after）
+      example:
+        before:
+          quantity: 100
+          containerId: "01HXYZ0000000000000000AAAA"
+        after:
+          quantity: 50
+          containerId: "01HXYZ0000000000000000BBBB"
+    operatedBy:
+      type: string
+      description: 操作者ユーザーID（ULID）
+    createdAt:
+      type: string
+      format: date-time
+      description: イベント発生日時

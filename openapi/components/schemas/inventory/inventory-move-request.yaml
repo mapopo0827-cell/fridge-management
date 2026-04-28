@@ -1,0 +1,11 @@
+InventoryMoveRequest:
+  type: object
+  description: 在庫移動のHTTPリクエスト
+  required:
+    - containerId
+  properties:
+    containerId:
+      type: string
+      minLength: 26
+      maxLength: 26
+      description: 移動先の保管場所ID（ULID）

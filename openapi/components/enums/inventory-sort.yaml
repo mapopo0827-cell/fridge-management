@@ -1,0 +1,8 @@
+InventorySort:
+  type: string
+  description: 在庫一覧のソート対象カラム
+  enum:
+    - quantity
+    - expired_at
+    - created_at
+    - updated_at

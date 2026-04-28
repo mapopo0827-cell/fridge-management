@@ -1,0 +1,28 @@
+post:
+  operationId: moveInventory
+  tags:
+    - Inventory
+  summary: 在庫の移動
+  description: |
+    指定在庫を別の保管場所に移動する。
+    履歴に `moved` イベントが記録される。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathInventoryId"
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/InventoryMoveBody"
+  responses:
+    "200":
+      description: 移動成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/inventory/inventory-response.yaml#/InventoryRespon\
+              se"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

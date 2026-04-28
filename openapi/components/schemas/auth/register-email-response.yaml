@@ -1,0 +1,32 @@
+RegisterEmailResponse:
+  type: object
+  description: 登録メール送信レスポンス
+  required:
+    - success
+    - data
+    - error
+  properties:
+    success:
+      type: boolean
+      enum: [ true ]
+    data:
+      type: object
+      required:
+        - message
+        - expiresIn
+        - registrationId
+      properties:
+        message:
+          type: string
+          example: 認証メールを送信しました
+        expiresIn:
+          type: integer
+          minimum: 1
+          description: 認証トークン有効期限（秒）
+        registrationId:
+          type: string
+          description: 登録フロー参照用ID
+    error:
+      nullable: true
+      type: object
+      example: null

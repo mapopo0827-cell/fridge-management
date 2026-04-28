@@ -1,0 +1,16 @@
+AnalysisCandidateItem:
+  type: object
+  description: 画像解析候補アイテムのHTTPレスポンス
+  required:
+    - name
+    - quantity
+  properties:
+    name:
+      type: string
+      description: 食材名
+      example: "おにぎり"
+    quantity:
+      type: integer
+      minimum: 1
+      description: 推定数量
+      example: 2

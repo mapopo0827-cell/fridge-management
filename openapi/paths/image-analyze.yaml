@@ -1,0 +1,22 @@
+post:
+  operationId: uploadImage
+  tags:
+    - ImageAnalysis
+  summary: 画像解析の受付
+  description: 画像をアップロードして非同期解析を開始する。
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/ImageUploadBody"
+  responses:
+    "202":
+      description: 受付成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/image-analysis/image-upload-response.yaml#/ImageUp\
+              loadResponse"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

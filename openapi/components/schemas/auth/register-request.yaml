@@ -1,0 +1,32 @@
+RegisterRequest:
+  type: object
+  description: ユーザー登録のHTTPリクエスト
+  required:
+    - name
+    - email
+    - password
+    - password_confirmation
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 255
+      description: ユーザー名
+    email:
+      type: string
+      format: email
+      minLength: 1
+      maxLength: 255
+      description: メールアドレス
+    password:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 255
+      description: パスワード
+    password_confirmation:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 255
+      description: パスワード確認

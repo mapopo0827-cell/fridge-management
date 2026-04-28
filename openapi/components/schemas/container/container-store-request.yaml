@@ -1,0 +1,14 @@
+ContainerStoreRequest:
+  type: object
+  description: 保管場所の新規作成のHTTPリクエスト
+  required:
+    - name
+    - type
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 255
+      description: 保管場所名
+    type:
+      $ref: "../../enums/container-type.yaml#/ContainerType"

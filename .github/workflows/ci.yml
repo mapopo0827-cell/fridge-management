@@ -1,0 +1,115 @@
+name: CI / Quality Gate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - develop
+      - feature/**
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: CI Quality Gate
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    env:
+      PHP_VERSION: "8.3"
+      NODE_VERSION: "20"
+
+    steps:
+      # 1) Checkout
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2) Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      # 3) PHP
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          tools: composer
+          coverage: none
+
+      # 4) just
+      - name: Setup just
+        uses: taiki-e/install-action@just
+
+      # 5) Composer cache
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: backend/vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      # 6) pnpm cache
+      - name: Cache frontend dependencies
+        uses: actions/cache@v4
+        with:
+          path: frontend/node_modules
+          key: ${{ runner.os }}-pnpm-modules-${{ hashFiles('frontend/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-modules-
+
+      # 7) CI 用 env 準備
+      - name: "[Prep] Prepare CI env files"
+        run: |
+          cp -n .env.example .env
+          cp backend/.env.ci backend/.env
+          cp -n frontend/example.env frontend/.env
+
+          # CI は compose 内 db を使う
+          sed -i 's/^DB_HOST=.*/DB_HOST=db/' backend/.env
+          sed -i 's/^DB_PORT=.*/DB_PORT=5432/' backend/.env
+          sed -i 's/^DB_DATABASE=.*/DB_DATABASE=${{ env.POSTGRES_DB }}/' backend/.env
+          sed -i 's/^DB_USERNAME=.*/DB_USERNAME=${{ env.POSTGRES_USER }}/' backend/.env
+          sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=${{ env.POSTGRES_PASSWORD }}/' backend/.env
+
+      # 8) 依存解決
+      - name: "[Prep] Warm dependency caches"
+        run: |
+          composer install --working-dir=backend --no-interaction --no-progress --prefer-dist
+          corepack enable
+          pnpm install --dir frontend --frozen-lockfile
+
+      # 9) CI 実行
+      - name: "[Run] Execute CI via docker-compose"
+        run: |
+          docker compose --env-file .env \
+            -f infra/docker-compose.yml \
+            -f infra/docker-compose.ci.yml \
+            up --abort-on-container-exit --exit-code-from app
+
+      # 10) failure 時ログ
+      - name: "[Debug] Dump compose logs on failure"
+        if: failure()
+        run: |
+          docker compose --env-file .env \
+            -f infra/docker-compose.yml \
+            -f infra/docker-compose.ci.yml \
+            logs --tail=300 || true
+
+      # 11) Cleanup
+      - name: "[Cleanup] Shutdown containers"
+        if: always()
+        run: |
+          docker compose --env-file .env \
+            -f infra/docker-compose.yml \
+            -f infra/docker-compose.ci.yml \
+            down -v --remove-orphans

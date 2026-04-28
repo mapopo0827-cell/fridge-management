@@ -1,0 +1,11 @@
+CategoryStoreRequest:
+  type: object
+  description: カテゴリの新規作成のHTTPリクエスト
+  required:
+    - name
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 255
+      description: カテゴリ名

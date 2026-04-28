@@ -1,0 +1,8 @@
+LogoutResponse:
+  type: object
+  description: ログアウト成功HTTPレスポンス
+  properties:
+    message:
+      type: string
+      example: "Logged out successfully"
+      description: JWT access tokenを無効化した後のレスポンスメッセージ

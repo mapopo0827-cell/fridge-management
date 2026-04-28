@@ -1,0 +1,39 @@
+* ext=auto eol=lf
+
+*.css diff=css
+*.scss diff=css
+*.html diff=html
+*.md down
+*.php diff=php
+*.blade.php diff=html
+*.ts diff=typescript
+*.tsx diff=typescript
+*.js diff=javascript
+*.jsx diff=javascript
+*.json diff=json
+*.yml diff=yaml
+*.yaml diff=yaml
+*.env* diff=env
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+
+.github export-ignore
+/node_modules export-ignore
+/vendor export-ignore
+
+.env export-ignore
+.env.* export-ignore
+
+CHANGELOG.md export-ignore
+.styleci.yml export-ignore
+.editorconfig export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore

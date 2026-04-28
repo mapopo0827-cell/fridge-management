@@ -1,0 +1,2078 @@
+openapi: 3.0.3
+info:
+  title: FridgeManagement API
+  version: 1.0.0
+  description: |
+    AI冷蔵庫管理システムの REST API 定義。
+    食材の在庫管理・保管場所管理・消費/移動/廃棄のユースケース操作、
+    在庫履歴、RBAC を提供する。
+
+    ## 認証
+    JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
+    `/auth/register` と `/auth/login` のみ認証不要。それ以外は全て認証必須。
+
+    ## エラーハンドリング
+    - 401: トークン無効または期限切れ
+    - 403: 権限不足
+    - 404: 指定リソースが存在しない
+    - 409: 状態の競合
+    - 422: バリデーションエラー（フィールド別メッセージ付き）
+    - 500: 予期しないサーバーエラー
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: '{scheme}://{host}/api'
+    description: API Server
+    variables:
+      scheme:
+        default: http
+        enum:
+          - http
+          - https
+      host:
+        default: localhost:8000
+        enum:
+          - localhost:8000
+          - api.example.com
+security:
+  - BearerAuth: []
+tags:
+  - name: Auth
+    description: |
+      認証・セッション管理。
+      ユーザー登録・ログイン時に JWT を発行し、ログアウト時に無効化する。
+      `/auth/register` と `/auth/login` のみ認証不要。
+  - name: User
+    description: |
+      ユーザー管理。
+      ユーザー一覧・詳細取得を提供する。
+  - name: Food
+    description: |
+      食材マスタ管理。
+      食材の CRUD 操作を提供する。
+  - name: Category
+    description: |
+      カテゴリマスタ管理。
+      食材カテゴリの CRUD 操作を提供する。
+  - name: Container
+    description: |
+      保管場所管理。
+      冷蔵庫・冷凍庫・常温保管場所の CRUD 操作を提供する。
+  - name: Inventory
+    description: |
+      在庫管理。
+      在庫のCRUD操作と、消費・移動・期限切れ・廃棄のユースケース操作を提供する。
+  - name: History
+    description: |
+      在庫履歴。
+      在庫のイベントログを時系列で取得する。
+  - name: ImageAnalysis
+    description: |
+      画像解析。
+      画像アップロードによる非同期解析の受付と結果取得を提供する。
+  - name: RBAC
+    description: |
+      ロール・権限管理。
+      ロール一覧・権限一覧の取得と、ユーザーへのロール付与を提供する。
+paths:
+  /auth/register:
+    post:
+      operationId: register
+      tags:
+        - Auth
+      summary: ユーザー登録
+      description: 新規ユーザーを登録し、JWTトークンを返す。
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/RegisterBody'
+      responses:
+        '201':
+          description: 登録成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/register/email:
+    post:
+      operationId: registerEmail
+      tags:
+        - Auth
+      summary: 登録メール送信
+      description: 登録用の認証メールを送信する。
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/RegisterEmailBody'
+      responses:
+        '202':
+          description: 送信受付
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterEmailResponse'
+        '400':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/register/verify:
+    post:
+      operationId: verifyRegisterEmail
+      tags:
+        - Auth
+      summary: 登録メール認証
+      description: メールリンクのトークンを検証し、パスワード登録用トークンを発行する。
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/RegisterVerifyBody'
+      responses:
+        '200':
+          description: 検証成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterVerifyResponse'
+        '400':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/register/password:
+    post:
+      operationId: registerPassword
+      tags:
+        - Auth
+      summary: 登録パスワード設定
+      description: メール認証済みユーザーのパスワードを設定し、アカウントを有効化する。
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/RegisterPasswordBody'
+      responses:
+        '201':
+          description: 登録完了
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterPasswordResponse'
+        '400':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/login:
+    post:
+      operationId: login
+      tags:
+        - Auth
+      summary: ログイン
+      description: メールアドレスとパスワードで認証し、JWTトークンを返す。
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/LoginBody'
+      responses:
+        '200':
+          description: ログイン成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/logout:
+    post:
+      operationId: logout
+      tags:
+        - Auth
+      summary: ログアウト
+      description: 現在のJWTトークンを無効化する。
+      responses:
+        '200':
+          description: ログアウト成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/me:
+    get:
+      operationId: getMe
+      tags:
+        - Auth
+      summary: ログイン中ユーザー情報取得
+      description: 現在認証中のユーザー情報を返す。
+      responses:
+        '200':
+          description: 認証済みユーザー情報
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /users:
+    get:
+      operationId: listUsers
+      tags:
+        - User
+      summary: ユーザー一覧取得
+      description: ユーザー一覧をページネーション付きで返す。
+      parameters:
+        - $ref: '#/components/parameters/QueryPage'
+        - $ref: '#/components/parameters/QueryPerPage'
+      responses:
+        '200':
+          description: ユーザー一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - pageInfo
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/UserResponse'
+                  pageInfo:
+                    $ref: '#/components/schemas/PageInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /users/{userId}:
+    get:
+      operationId: getUser
+      tags:
+        - User
+      summary: ユーザー詳細取得
+      description: 指定ユーザーの詳細情報を返す。
+      parameters:
+        - $ref: '#/components/parameters/PathUserId'
+      responses:
+        '200':
+          description: ユーザー詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /foods:
+    get:
+      operationId: listFoods
+      tags:
+        - Food
+      summary: 食材一覧取得
+      description: 食材一覧をページネーション付きで返す。
+      parameters:
+        - $ref: '#/components/parameters/QueryPage'
+        - $ref: '#/components/parameters/QueryPerPage'
+        - $ref: '#/components/parameters/QuerySearch'
+        - $ref: '#/components/parameters/QueryOrder'
+        - $ref: '#/components/parameters/QueryFoodSort'
+      responses:
+        '200':
+          description: 食材一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - pageInfo
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FoodResponse'
+                  pageInfo:
+                    $ref: '#/components/schemas/PageInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      operationId: createFood
+      tags:
+        - Food
+      summary: 食材の新規登録
+      description: 食材をマスタに新規登録する。
+      requestBody:
+        $ref: '#/components/requestBodies/FoodStoreBody'
+      responses:
+        '201':
+          description: 登録成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoodResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /foods/{foodId}:
+    patch:
+      operationId: updateFood
+      tags:
+        - Food
+      summary: 食材の更新
+      description: 食材情報を更新する。
+      parameters:
+        - $ref: '#/components/parameters/PathFoodId'
+      requestBody:
+        $ref: '#/components/requestBodies/FoodUpdateBody'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FoodResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      operationId: deleteFood
+      tags:
+        - Food
+      summary: 食材の削除
+      description: 食材をマスタから削除する。在庫で使用中の場合は削除不可。
+      parameters:
+        - $ref: '#/components/parameters/PathFoodId'
+      responses:
+        '204':
+          description: 削除成功
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /categories:
+    get:
+      operationId: listCategories
+      tags:
+        - Category
+      summary: カテゴリ一覧取得
+      description: カテゴリ一覧をページネーション付きで返す。
+      parameters:
+        - $ref: '#/components/parameters/QueryPage'
+        - $ref: '#/components/parameters/QueryPerPage'
+        - $ref: '#/components/parameters/QuerySearch'
+        - $ref: '#/components/parameters/QueryOrder'
+        - $ref: '#/components/parameters/QueryCategorySort'
+      responses:
+        '200':
+          description: カテゴリ一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - pageInfo
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CategoryResponse'
+                  pageInfo:
+                    $ref: '#/components/schemas/PageInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      operationId: createCategory
+      tags:
+        - Category
+      summary: カテゴリの新規登録
+      description: カテゴリをマスタに新規登録する。
+      requestBody:
+        $ref: '#/components/requestBodies/CategoryStoreBody'
+      responses:
+        '201':
+          description: 登録成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /categories/{categoryId}:
+    patch:
+      operationId: updateCategory
+      tags:
+        - Category
+      summary: カテゴリの更新
+      description: カテゴリ情報を更新する。
+      parameters:
+        - $ref: '#/components/parameters/PathCategoryId'
+      requestBody:
+        $ref: '#/components/requestBodies/CategoryStoreBody'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      operationId: deleteCategory
+      tags:
+        - Category
+      summary: カテゴリの削除
+      description: カテゴリを削除する。
+      parameters:
+        - $ref: '#/components/parameters/PathCategoryId'
+      responses:
+        '204':
+          description: 削除成功
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /containers:
+    get:
+      operationId: listContainers
+      tags:
+        - Container
+      summary: 保管場所一覧取得
+      description: ログインユーザーの保管場所一覧をページネーション付きで返す。
+      parameters:
+        - $ref: '#/components/parameters/QueryPage'
+        - $ref: '#/components/parameters/QueryPerPage'
+        - $ref: '#/components/parameters/QuerySearch'
+        - $ref: '#/components/parameters/QueryOrder'
+        - $ref: '#/components/parameters/QueryContainerSort'
+      responses:
+        '200':
+          description: 保管場所一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - pageInfo
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ContainerResponse'
+                  pageInfo:
+                    $ref: '#/components/schemas/PageInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      operationId: createContainer
+      tags:
+        - Container
+      summary: 保管場所の新規登録
+      description: 保管場所を新規登録する。
+      requestBody:
+        $ref: '#/components/requestBodies/ContainerStoreBody'
+      responses:
+        '201':
+          description: 登録成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /containers/{containerId}:
+    patch:
+      operationId: updateContainer
+      tags:
+        - Container
+      summary: 保管場所の更新
+      description: 保管場所情報を更新する。
+      parameters:
+        - $ref: '#/components/parameters/PathContainerId'
+      requestBody:
+        $ref: '#/components/requestBodies/ContainerUpdateBody'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      operationId: deleteContainer
+      tags:
+        - Container
+      summary: 保管場所の削除
+      description: 保管場所を削除する。在庫が存在する場合は削除不可。
+      parameters:
+        - $ref: '#/components/parameters/PathContainerId'
+      responses:
+        '204':
+          description: 削除成功
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /inventories:
+    get:
+      operationId: listInventories
+      tags:
+        - Inventory
+      summary: 在庫一覧取得
+      description: ログインユーザーの在庫一覧をページネーション付きで返す。保管場所・食材・期限でフィルタ可能。
+      parameters:
+        - $ref: '#/components/parameters/QueryPage'
+        - $ref: '#/components/parameters/QueryPerPage'
+        - $ref: '#/components/parameters/QueryContainerId'
+        - $ref: '#/components/parameters/QueryFoodId'
+        - $ref: '#/components/parameters/QueryExpiredBefore'
+        - $ref: '#/components/parameters/QuerySearch'
+        - $ref: '#/components/parameters/QueryOrder'
+        - $ref: '#/components/parameters/QueryInventorySort'
+      responses:
+        '200':
+          description: 在庫一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - pageInfo
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InventoryResponse'
+                  pageInfo:
+                    $ref: '#/components/schemas/PageInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      operationId: createInventory
+      tags:
+        - Inventory
+      summary: 在庫の新規登録
+      description: 在庫レコードを新規作成する。
+      requestBody:
+        $ref: '#/components/requestBodies/InventoryStoreBody'
+      responses:
+        '201':
+          description: 登録成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /inventories/{inventoryId}:
+    get:
+      operationId: getInventory
+      tags:
+        - Inventory
+      summary: 在庫詳細取得
+      description: 指定在庫の詳細情報を返す。
+      parameters:
+        - $ref: '#/components/parameters/PathInventoryId'
+      responses:
+        '200':
+          description: 在庫詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      operationId: deleteInventory
+      tags:
+        - Inventory
+      summary: 在庫の削除
+      description: 在庫レコードを削除する。
+      parameters:
+        - $ref: '#/components/parameters/PathInventoryId'
+      responses:
+        '204':
+          description: 削除成功
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /inventories/{inventoryId}/consume:
+    post:
+      operationId: consumeInventory
+      tags:
+        - Inventory
+      summary: 在庫の消費
+      description: |
+        指定在庫から数量を消費する。
+        残量が0になった場合も在庫レコードは残る。
+        履歴に `consumed` イベントが記録される。
+      parameters:
+        - $ref: '#/components/parameters/PathInventoryId'
+      requestBody:
+        $ref: '#/components/requestBodies/InventoryConsumeBody'
+      responses:
+        '200':
+          description: 消費成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /inventories/{inventoryId}/move:
+    post:
+      operationId: moveInventory
+      tags:
+        - Inventory
+      summary: 在庫の移動
+      description: |
+        指定在庫を別の保管場所に移動する。
+        履歴に `moved` イベントが記録される。
+      parameters:
+        - $ref: '#/components/parameters/PathInventoryId'
+      requestBody:
+        $ref: '#/components/requestBodies/InventoryMoveBody'
+      responses:
+        '200':
+          description: 移動成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /inventories/{inventoryId}/expire:
+    post:
+      operationId: expireInventory
+      tags:
+        - Inventory
+      summary: 在庫の期限切れ処理
+      description: |
+        指定在庫を期限切れとしてマークする。
+        履歴に `expired` イベントが記録される。
+      parameters:
+        - $ref: '#/components/parameters/PathInventoryId'
+      responses:
+        '200':
+          description: 期限切れ処理成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /inventories/{inventoryId}/discard:
+    post:
+      operationId: discardInventory
+      tags:
+        - Inventory
+      summary: 在庫の廃棄
+      description: |
+        指定在庫を廃棄する。
+        数量を0にし、履歴に `discarded` イベントが記録される。
+      parameters:
+        - $ref: '#/components/parameters/PathInventoryId'
+      responses:
+        '200':
+          description: 廃棄成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /inventories/{inventoryId}/histories:
+    get:
+      operationId: listInventoryHistories
+      tags:
+        - History
+      summary: 在庫履歴一覧取得
+      description: 指定在庫のイベント履歴を時系列で返す。
+      parameters:
+        - $ref: '#/components/parameters/PathInventoryId'
+        - $ref: '#/components/parameters/QueryPage'
+        - $ref: '#/components/parameters/QueryPerPage'
+      responses:
+        '200':
+          description: 在庫履歴一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - pageInfo
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InventoryHistoryResponse'
+                  pageInfo:
+                    $ref: '#/components/schemas/PageInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /image-analyze:
+    post:
+      operationId: uploadImage
+      tags:
+        - ImageAnalysis
+      summary: 画像解析の受付
+      description: 画像をアップロードして非同期解析を開始する。
+      requestBody:
+        $ref: '#/components/requestBodies/ImageUploadBody'
+      responses:
+        '202':
+          description: 受付成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImageUploadResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /image-analyze/{analysisId}:
+    get:
+      operationId: getImageAnalysisResult
+      tags:
+        - ImageAnalysis
+      summary: 画像解析結果取得
+      description: 指定した解析IDの解析結果を返す。
+      parameters:
+        - $ref: '#/components/parameters/PathAnalysisId'
+      responses:
+        '200':
+          description: 解析結果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisResultResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /roles:
+    get:
+      operationId: listRoles
+      tags:
+        - RBAC
+      summary: ロール一覧取得
+      description: 全ロールの一覧を返す。
+      responses:
+        '200':
+          description: ロール一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RoleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /permissions:
+    get:
+      operationId: listPermissions
+      tags:
+        - RBAC
+      summary: 権限一覧取得
+      description: 全権限の一覧を返す。
+      responses:
+        '200':
+          description: 権限一覧
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PermissionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /users/{userId}/roles:
+    post:
+      operationId: assignRole
+      tags:
+        - RBAC
+      summary: ユーザーへのロール付与
+      description: 指定ユーザーにロールを付与する。
+      parameters:
+        - $ref: '#/components/parameters/PathUserId'
+      requestBody:
+        $ref: '#/components/requestBodies/AssignRoleBody'
+      responses:
+        '200':
+          description: ロール付与成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Role assigned successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+components:
+  schemas:
+    EventType:
+      type: string
+      description: 在庫履歴のイベント種別
+      enum:
+        - created
+        - consumed
+        - moved
+        - expired
+        - discarded
+        - deleted
+    ContainerType:
+      type: string
+      description: 保管場所の種別
+      enum:
+        - fridge
+        - freezer
+        - room
+    SortOrder:
+      type: string
+      description: 並び順の種別
+      enum:
+        - asc
+        - desc
+    AnalysisStatus:
+      type: string
+      description: 画像解析のステータス
+      enum:
+        - pending
+        - processing
+        - completed
+        - failed
+    RegisterRequest:
+      type: object
+      description: ユーザー登録のHTTPリクエスト
+      required:
+        - name
+        - email
+        - password
+        - password_confirmation
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: ユーザー名
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 255
+          description: メールアドレス
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 255
+          description: パスワード
+        password_confirmation:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 255
+          description: パスワード確認
+    RegisterEmailRequest:
+      type: object
+      description: 登録メール送信リクエスト
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 255
+          description: 登録メールアドレス
+    RegisterVerifyRequest:
+      type: object
+      description: 登録メール認証リクエスト
+      required:
+        - registrationId
+        - token
+      properties:
+        registrationId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: 登録フロー参照用ID
+        token:
+          type: string
+          minLength: 32
+          maxLength: 255
+          description: メールリンクの認証トークン
+    RegisterPasswordRequest:
+      type: object
+      description: 登録パスワード設定リクエスト
+      required:
+        - registrationId
+        - password
+        - password_confirmation
+      properties:
+        registrationId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: 登録フロー参照用ID
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 255
+          pattern: ^(?=.*[A-Za-z])(?=.*\d).+$
+          description: パスワード
+        password_confirmation:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 255
+          pattern: ^(?=.*[A-Za-z])(?=.*\d).+$
+          description: パスワード確認
+    LoginRequest:
+      type: object
+      description: ログインのHTTPリクエスト
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 255
+          description: メールアドレス
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 255
+          description: パスワード
+    LoginResponse:
+      type: object
+      description: ログイン成功のHTTPレスポンス
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          description: JWT access token
+    RegisterEmailResponse:
+      type: object
+      description: 登録メール送信レスポンス
+      required:
+        - success
+        - data
+        - error
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: object
+          required:
+            - message
+            - expiresIn
+            - registrationId
+          properties:
+            message:
+              type: string
+              example: 認証メールを送信しました
+            expiresIn:
+              type: integer
+              minimum: 1
+              description: 認証トークン有効期限（秒）
+            registrationId:
+              type: string
+              description: 登録フロー参照用ID
+        error:
+          nullable: true
+          type: object
+          example: null
+    RegisterVerifyResponse:
+      type: object
+      description: 登録メール認証レスポンス
+      required:
+        - success
+        - data
+        - error
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: object
+          required:
+            - message
+          properties:
+            message:
+              type: string
+              example: メール認証が完了しました
+        error:
+          nullable: true
+          type: object
+          example: null
+    RegisterPasswordResponse:
+      type: object
+      description: 登録パスワード設定レスポンス
+      required:
+        - success
+        - data
+        - error
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: object
+          required:
+            - message
+            - token
+            - token_type
+            - expires_in
+          properties:
+            message:
+              type: string
+              example: ユーザー登録が完了しました
+            token:
+              type: string
+              description: ログインJWT
+            token_type:
+              type: string
+              example: Bearer
+            expires_in:
+              type: integer
+              minimum: 1
+              description: トークン有効期限（秒）
+        error:
+          nullable: true
+          type: object
+          example: null
+    LogoutResponse:
+      type: object
+      description: ログアウト成功HTTPレスポンス
+      properties:
+        message:
+          type: string
+          example: Logged out successfully
+          description: JWT access tokenを無効化した後のレスポンスメッセージ
+    AuthUserResponse:
+      type: object
+      description: 認証済みユーザー情報
+      required:
+        - id
+        - name
+        - email
+        - roles
+      properties:
+        id:
+          type: string
+          description: ユーザーID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        name:
+          type: string
+          description: ユーザー名
+          example: 宮﨑 壮来
+        email:
+          type: string
+          format: email
+          description: メールアドレス
+          example: sora.miyazaki@example.com
+        roles:
+          type: array
+          description: 付与ロール名一覧
+          items:
+            type: string
+            example: admin
+          example:
+            - admin
+            - member
+        createdAt:
+          type: string
+          format: date-time
+          description: 登録日時
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新日時
+    UserResponse:
+      type: object
+      description: ユーザー情報のHTTPレスポンス
+      required:
+        - id
+        - name
+        - email
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: ユーザーID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        name:
+          type: string
+          description: ユーザー名
+          example: 宮﨑 壮来
+        email:
+          type: string
+          format: email
+          description: メールアドレス
+          example: sora.miyazaki@example.com
+        roles:
+          type: array
+          description: 付与ロール名一覧
+          items:
+            type: string
+          example:
+            - admin
+        createdAt:
+          type: string
+          format: date-time
+          description: 登録日時
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新日時
+    FoodResponse:
+      type: object
+      description: 食材情報のHTTPレスポンス
+      required:
+        - id
+        - name
+        - categoryId
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: 食材ID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        name:
+          type: string
+          description: 食材名
+          example: 鶏むね肉
+        categoryId:
+          type: string
+          nullable: true
+          description: カテゴリID
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        categoryName:
+          type: string
+          nullable: true
+          description: カテゴリ名
+          example: 肉類
+        createdAt:
+          type: string
+          format: date-time
+          description: 登録日時
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新日時
+    FoodStoreRequest:
+      type: object
+      description: 食材の新規作成のHTTPリクエスト
+      required:
+        - name
+        - categoryId
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: 食材名
+        categoryId:
+          type: string
+          minLength: 26
+          maxLength: 26
+          description: カテゴリID
+    FoodUpdateRequest:
+      type: object
+      description: 食材の更新のHTTPリクエスト
+      required:
+        - name
+        - categoryId
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: 食材名
+        categoryId:
+          type: string
+          minLength: 26
+          maxLength: 26
+          description: カテゴリID
+    ContainerResponse:
+      type: object
+      description: 保管場所情報のHTTPレスポンス
+      required:
+        - id
+        - userId
+        - name
+        - type
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: 保管場所ID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        userId:
+          type: string
+          description: 所有ユーザーID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        name:
+          type: string
+          description: 保管場所名
+          example: 冷蔵庫A
+        type:
+          $ref: '#/components/schemas/ContainerType'
+        createdAt:
+          type: string
+          format: date-time
+          description: 登録日時
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新日時
+    ContainerStoreRequest:
+      type: object
+      description: 保管場所の新規作成のHTTPリクエスト
+      required:
+        - name
+        - type
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: 保管場所名
+        type:
+          $ref: '#/components/schemas/ContainerType'
+    ContainerUpdateRequest:
+      type: object
+      description: 保管場所の更新のHTTPリクエスト
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: 保管場所名
+        type:
+          $ref: '#/components/schemas/ContainerType'
+    InventoryResponse:
+      type: object
+      description: 在庫情報のHTTPレスポンス
+      required:
+        - id
+        - userId
+        - foodId
+        - containerId
+        - unitId
+        - quantity
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: 在庫ID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        userId:
+          type: string
+          description: ユーザーID（ULID）
+        foodId:
+          type: string
+          description: 食材ID（ULID）
+        containerId:
+          type: string
+          description: 保管場所ID（ULID）
+        unitId:
+          type: string
+          description: 単位ID（ULID）
+        quantity:
+          type: integer
+          minimum: 0
+          description: 数量
+          example: 500
+        expiredAt:
+          type: string
+          format: date
+          nullable: true
+          description: 賞味期限
+          example: '2026-05-01'
+        lotNo:
+          type: string
+          nullable: true
+          description: ロット識別子
+          example: LOT-20260412-001
+        food:
+          $ref: '#/components/schemas/FoodResponse'
+        container:
+          $ref: '#/components/schemas/ContainerResponse'
+        createdAt:
+          type: string
+          format: date-time
+          description: 登録日時
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新日時
+    InventoryStoreRequest:
+      type: object
+      description: 在庫の新規登録のHTTPリクエスト
+      required:
+        - foodId
+      properties:
+        foodId:
+          type: string
+          minLength: 26
+          maxLength: 26
+          description: 食材ID（ULID）
+    InventoryConsumeRequest:
+      type: object
+      description: 在庫消費のHTTPリクエスト
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+          description: 消費する数量
+    InventoryMoveRequest:
+      type: object
+      description: 在庫移動のHTTPリクエスト
+      required:
+        - containerId
+      properties:
+        containerId:
+          type: string
+          minLength: 26
+          maxLength: 26
+          description: 移動先の保管場所ID（ULID）
+    InventoryHistoryResponse:
+      type: object
+      description: 在庫履歴のHTTPレスポンス
+      required:
+        - id
+        - inventoryId
+        - eventType
+        - payload
+        - operatedBy
+        - createdAt
+      properties:
+        id:
+          type: string
+          description: 履歴ID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        inventoryId:
+          type: string
+          description: 在庫ID（ULID）
+        eventType:
+          $ref: '#/components/schemas/EventType'
+        payload:
+          type: object
+          description: 変更内容（before/after）
+          example:
+            before:
+              quantity: 100
+              containerId: 01HXYZ0000000000000000AAAA
+            after:
+              quantity: 50
+              containerId: 01HXYZ0000000000000000BBBB
+        operatedBy:
+          type: string
+          description: 操作者ユーザーID（ULID）
+        createdAt:
+          type: string
+          format: date-time
+          description: イベント発生日時
+    ImageUploadRequest:
+      type: object
+      description: 画像解析受付のHTTPリクエスト
+      required:
+        - image
+      properties:
+        image:
+          type: string
+          format: binary
+          description: 解析対象画像
+          x-laravel-rules:
+            - mimes:jpeg,jpg,png,gif,webp
+            - max:5120
+    ImageUploadResponse:
+      type: object
+      description: 画像解析受付のHTTPレスポンス
+      required:
+        - id
+        - status
+      properties:
+        id:
+          type: string
+          description: 解析ID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        status:
+          $ref: '#/components/schemas/AnalysisStatus'
+    AnalysisCandidateItem:
+      type: object
+      description: 画像解析候補アイテムのHTTPレスポンス
+      required:
+        - name
+        - quantity
+      properties:
+        name:
+          type: string
+          description: 食材名
+          example: おにぎり
+        quantity:
+          type: integer
+          minimum: 1
+          description: 推定数量
+          example: 2
+    AnalysisResultResponse:
+      type: object
+      description: 画像解析結果のHTTPレスポンス
+      required:
+        - id
+        - status
+        - foods
+        - errorMessage
+      properties:
+        id:
+          type: string
+          description: 解析ID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        status:
+          $ref: '#/components/schemas/AnalysisStatus'
+        foods:
+          type: array
+          description: 推定された食材一覧
+          items:
+            $ref: '#/components/schemas/AnalysisCandidateItem'
+        errorMessage:
+          type: string
+          nullable: true
+          description: 解析失敗時のエラーメッセージ
+    RoleResponse:
+      type: object
+      description: ロール情報のHTTPレスポンス
+      required:
+        - id
+        - name
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: ロールID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        name:
+          type: string
+          description: ロール名
+          example: admin
+        createdAt:
+          type: string
+          format: date-time
+          description: 登録日時
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新日時
+    PermissionResponse:
+      type: object
+      description: 権限情報のHTTPレスポンス
+      required:
+        - id
+        - name
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: 権限ID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        name:
+          type: string
+          description: 権限名
+          example: inventory.create
+        createdAt:
+          type: string
+          format: date-time
+          description: 登録日時
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新日時
+    AssignRoleRequest:
+      type: object
+      description: ユーザーへのロール付与のHTTPリクエスト
+      required:
+        - roleId
+      properties:
+        roleId:
+          type: string
+          minLength: 26
+          maxLength: 26
+          description: 付与するロールID（ULID）
+    ErrorResponse:
+      type: object
+      description: エラー発生時のHTTPレスポンス
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: エラーが発生しました
+          description: ユーザー向けエラーメッセージ
+    ValidationErrorResponse:
+      type: object
+      description: バリデーションエラー発生時のHTTPレスポンス
+      required:
+        - message
+        - errors
+      properties:
+        message:
+          type: string
+          description: バリデーションエラーの総括メッセージ
+          example: バリデーションエラー
+        errors:
+          type: object
+          description: フィールド名 → エラーメッセージ配列のマップ
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            email:
+              - メールアドレスは必須です。
+            password:
+              - パスワードは8文字以上で入力してください。
+    PageInfo:
+      type: object
+      description: ページネーション情報。一覧系HTTPレスポンスに必ず付与される。
+      required:
+        - currentPage
+        - perPage
+        - totalItems
+        - totalPages
+      properties:
+        currentPage:
+          type: integer
+          minimum: 1
+          description: 現在のページ番号（1始まり）
+          example: 1
+        perPage:
+          type: integer
+          minimum: 1
+          description: 1ページあたりの件数
+          example: 20
+        totalItems:
+          type: integer
+          minimum: 0
+          description: フィルター条件に合致する全件数
+          example: 100
+        totalPages:
+          type: integer
+          minimum: 0
+          description: 全ページ数（ceil(totalItems / perPage)）
+          example: 5
+    FoodSort:
+      type: string
+      description: 食材一覧のソート対象カラム
+      enum:
+        - name
+        - created_at
+        - updated_at
+    CategorySort:
+      type: string
+      description: カテゴリ一覧のソート対象カラム
+      enum:
+        - name
+        - created_at
+        - updated_at
+    CategoryResponse:
+      type: object
+      description: カテゴリ情報のHTTPレスポンス
+      required:
+        - id
+        - name
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          description: カテゴリID（ULID）
+          example: 01HXYZ1234567890ABCDEFGHIJ
+        name:
+          type: string
+          description: カテゴリ名
+          example: 野菜
+        createdAt:
+          type: string
+          format: date-time
+          description: 登録日時
+        updatedAt:
+          type: string
+          format: date-time
+          description: 更新日時
+    CategoryStoreRequest:
+      type: object
+      description: カテゴリの新規作成のHTTPリクエスト
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: カテゴリ名
+    ContainerSort:
+      type: string
+      description: 保管場所一覧のソート対象カラム
+      enum:
+        - name
+        - created_at
+        - updated_at
+    InventorySort:
+      type: string
+      description: 在庫一覧のソート対象カラム
+      enum:
+        - quantity
+        - expired_at
+        - created_at
+        - updated_at
+  parameters:
+    QueryPage:
+      name: page
+      in: query
+      required: false
+      description: ページ番号（デフォルト1）
+      example: 1
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    QueryPerPage:
+      name: perPage
+      in: query
+      required: false
+      description: 1ページあたりの件数（デフォルト20）
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    PathUserId:
+      name: userId
+      in: path
+      required: true
+      description: ユーザーID（ULID）
+      schema:
+        type: string
+        minLength: 26
+        maxLength: 26
+    QuerySearch:
+      name: q
+      in: query
+      required: false
+      description: 部分一致のフリーワード検索文字列
+      example: apple
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+    QueryOrder:
+      name: order
+      in: query
+      required: false
+      description: ソート方向（昇順または降順）
+      example: asc
+      schema:
+        $ref: '#/components/schemas/SortOrder'
+    QueryFoodSort:
+      name: sort
+      in: query
+      required: false
+      description: 食材一覧のソート対象カラム
+      example: created_at
+      schema:
+        $ref: '#/components/schemas/FoodSort'
+    PathFoodId:
+      name: foodId
+      in: path
+      required: true
+      description: 食材ID（ULID）
+      schema:
+        type: string
+        minLength: 26
+        maxLength: 26
+    QueryCategorySort:
+      name: sort
+      in: query
+      required: false
+      description: カテゴリ一覧のソート対象カラム
+      example: created_at
+      schema:
+        $ref: '#/components/schemas/CategorySort'
+    PathCategoryId:
+      name: categoryId
+      in: path
+      required: true
+      description: カテゴリID（ULID）
+      schema:
+        type: string
+        minLength: 26
+        maxLength: 26
+    QueryContainerSort:
+      name: sort
+      in: query
+      required: false
+      description: 保管場所一覧のソート対象カラム
+      example: created_at
+      schema:
+        $ref: '#/components/schemas/ContainerSort'
+    PathContainerId:
+      name: containerId
+      in: path
+      required: true
+      description: 保管場所ID（ULID）
+      schema:
+        type: string
+        minLength: 26
+        maxLength: 26
+    QueryContainerId:
+      name: containerId
+      in: query
+      required: false
+      description: 保管場所でフィルタ
+      schema:
+        type: string
+        minLength: 26
+        maxLength: 26
+    QueryFoodId:
+      name: foodId
+      in: query
+      required: false
+      description: 食材でフィルタ
+      schema:
+        type: string
+        minLength: 26
+        maxLength: 26
+    QueryExpiredBefore:
+      name: expiredBefore
+      in: query
+      required: false
+      description: 指定日以前に期限切れの在庫を絞り込む
+      schema:
+        type: string
+        format: date
+    QueryInventorySort:
+      name: sort
+      in: query
+      required: false
+      description: 在庫一覧のソート対象カラム
+      example: created_at
+      schema:
+        $ref: '#/components/schemas/InventorySort'
+    PathInventoryId:
+      name: inventoryId
+      in: path
+      required: true
+      description: 在庫ID（ULID）
+      schema:
+        type: string
+        minLength: 26
+        maxLength: 26
+    PathAnalysisId:
+      name: analysisId
+      in: path
+      required: true
+      description: 解析ID（ULID）
+      schema:
+        type: string
+        minLength: 26
+        maxLength: 26
+  requestBodies:
+    RegisterBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RegisterRequest'
+    RegisterEmailBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RegisterEmailRequest'
+    RegisterVerifyBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RegisterVerifyRequest'
+    RegisterPasswordBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RegisterPasswordRequest'
+    LoginBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/LoginRequest'
+    FoodStoreBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/FoodStoreRequest'
+    FoodUpdateBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/FoodUpdateRequest'
+    CategoryStoreBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CategoryStoreRequest'
+    ContainerStoreBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ContainerStoreRequest'
+    ContainerUpdateBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ContainerUpdateRequest'
+    InventoryStoreBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InventoryStoreRequest'
+    InventoryConsumeBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InventoryConsumeRequest'
+    InventoryMoveBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InventoryMoveRequest'
+    ImageUploadBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: '#/components/schemas/ImageUploadRequest'
+    AssignRoleBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AssignRoleRequest'
+  responses:
+    ValidationError:
+      description: バリデーションエラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationErrorResponse'
+    InternalServerError:
+      description: サーバーエラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: 排他エラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: 認証エラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: 認可エラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: リソース未存在エラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,39 @@
+get:
+  operationId: getInventory
+  tags:
+    - Inventory
+  summary: 在庫詳細取得
+  description: 指定在庫の詳細情報を返す。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathInventoryId"
+  responses:
+    "200":
+      description: 在庫詳細
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/inventory/inventory-response.yaml#/InventoryRespon\
+              se"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"
+delete:
+  operationId: deleteInventory
+  tags:
+    - Inventory
+  summary: 在庫の削除
+  description: 在庫レコードを削除する。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathInventoryId"
+  responses:
+    "204":
+      description: 削除成功
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

@@ -1,0 +1,7 @@
+ContainerSort:
+  type: string
+  description: 保管場所一覧のソート対象カラム
+  enum:
+    - name
+    - created_at
+    - updated_at

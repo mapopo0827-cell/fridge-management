@@ -1,0 +1,10 @@
+InventoryConsumeRequest:
+  type: object
+  description: 在庫消費のHTTPリクエスト
+  required:
+    - quantity
+  properties:
+    quantity:
+      type: integer
+      minimum: 1
+      description: 消費する数量

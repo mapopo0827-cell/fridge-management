@@ -1,0 +1,113 @@
+# --- Auth ---
+RegisterBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/auth/register-request.yaml#/RegisterRequest"
+
+LoginBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/auth/login-request.yaml#/LoginRequest"
+
+RegisterEmailBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/auth/register-email-request.yaml#/RegisterEmailRequest"
+
+RegisterVerifyBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/auth/register-verify-request.yaml#/RegisterVerifyRequest"
+
+RegisterPasswordBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/auth/register-password-request.yaml#/RegisterPasswordRequest"
+
+# --- Food ---
+FoodStoreBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/food/food-store-request.yaml#/FoodStoreRequest"
+
+FoodUpdateBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/food/food-update-request.yaml#/FoodUpdateRequest"
+
+# --- Container ---
+ContainerStoreBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/container/container-store-request.yaml#/ContainerStoreRequest"
+
+ContainerUpdateBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/container/container-update-request.yaml#/ContainerUpdateReques\
+          t"
+
+# --- Inventory ---
+InventoryStoreBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/inventory/inventory-store-request.yaml#/InventoryStoreRequest"
+
+InventoryConsumeBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/inventory/inventory-consume-request.yaml#/InventoryConsumeRequ\
+          est"
+
+InventoryMoveBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/inventory/inventory-move-request.yaml#/InventoryMoveRequest"
+
+# --- ImageAnalysis ---
+ImageUploadBody:
+  required: true
+  content:
+    multipart/form-data:
+      schema:
+        $ref: "./schemas/image-analysis/image-upload-request.yaml#/ImageUploadRequest"
+
+# --- RBAC ---
+AssignRoleBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/rbac/assign-role-request.yaml#/AssignRoleRequest"
+
+# --- Category ---
+CategoryStoreBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/category/category-store-request.yaml#/CategoryStoreRequest"

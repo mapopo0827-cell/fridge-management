@@ -1,0 +1,11 @@
+*.log
+
+.env*
+.env.* 
+!.env.ci
+!.env.example
+!.env.*.example
+
+.phpunit.result.cache
+node_modules
+vendor

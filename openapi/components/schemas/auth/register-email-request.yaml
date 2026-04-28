@@ -1,0 +1,12 @@
+RegisterEmailRequest:
+  type: object
+  description: 登録メール送信リクエスト
+  required:
+    - email
+  properties:
+    email:
+      type: string
+      format: email
+      minLength: 1
+      maxLength: 255
+      description: 登録メールアドレス

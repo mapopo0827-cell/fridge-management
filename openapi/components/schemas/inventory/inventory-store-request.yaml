@@ -1,0 +1,11 @@
+InventoryStoreRequest:
+  type: object
+  description: 在庫の新規登録のHTTPリクエスト
+  required:
+    - foodId
+  properties:
+    foodId:
+      type: string
+      minLength: 26
+      maxLength: 26
+      description: 食材ID（ULID）

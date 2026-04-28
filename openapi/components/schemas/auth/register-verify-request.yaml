@@ -1,0 +1,17 @@
+RegisterVerifyRequest:
+  type: object
+  description: 登録メール認証リクエスト
+  required:
+    - registrationId
+    - token
+  properties:
+    registrationId:
+      type: string
+      minLength: 1
+      maxLength: 255
+      description: 登録フロー参照用ID
+    token:
+      type: string
+      minLength: 32
+      maxLength: 255
+      description: メールリンクの認証トークン

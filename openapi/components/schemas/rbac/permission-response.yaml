@@ -1,0 +1,25 @@
+PermissionResponse:
+  type: object
+  description: 権限情報のHTTPレスポンス
+  required:
+    - id
+    - name
+    - createdAt
+    - updatedAt
+  properties:
+    id:
+      type: string
+      description: 権限ID（ULID）
+      example: "01HXYZ1234567890ABCDEFGHIJ"
+    name:
+      type: string
+      description: 権限名
+      example: "inventory.create"
+    createdAt:
+      type: string
+      format: date-time
+      description: 登録日時
+    updatedAt:
+      type: string
+      format: date-time
+      description: 更新日時

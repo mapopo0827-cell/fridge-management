@@ -1,0 +1,13 @@
+export async function withTimeout<T>(
+    timeout: number,
+    fn: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+
+    try {
+        return await fn(controller.signal);
+    } finally {
+        clearTimeout(timer);
+    }
+}

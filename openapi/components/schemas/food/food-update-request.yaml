@@ -1,0 +1,17 @@
+FoodUpdateRequest:
+  type: object
+  description: 食材の更新のHTTPリクエスト
+  required:
+    - name
+    - categoryId
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 255
+      description: 食材名
+    categoryId:
+      type: string
+      minLength: 26
+      maxLength: 26
+      description: カテゴリID

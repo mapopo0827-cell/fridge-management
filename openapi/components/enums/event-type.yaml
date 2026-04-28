@@ -1,0 +1,10 @@
+EventType:
+  type: string
+  description: 在庫履歴のイベント種別
+  enum:
+    - created
+    - consumed
+    - moved
+    - expired
+    - discarded
+    - deleted

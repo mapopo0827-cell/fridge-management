@@ -1,0 +1,26 @@
+post:
+  operationId: expireInventory
+  tags:
+    - Inventory
+  summary: 在庫の期限切れ処理
+  description: |
+    指定在庫を期限切れとしてマークする。
+    履歴に `expired` イベントが記録される。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathInventoryId"
+  responses:
+    "200":
+      description: 期限切れ処理成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/inventory/inventory-response.yaml#/InventoryRespon\
+              se"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "409":
+      $ref: "../components/responses.yaml#/Conflict"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

@@ -1,0 +1,32 @@
+get:
+  operationId: listUsers
+  tags:
+    - User
+  summary: ユーザー一覧取得
+  description: ユーザー一覧をページネーション付きで返す。
+  parameters:
+    - $ref: "../components/parameters.yaml#/QueryPage"
+    - $ref: "../components/parameters.yaml#/QueryPerPage"
+  responses:
+    "200":
+      description: ユーザー一覧
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - items
+              - pageInfo
+            properties:
+              items:
+                type: array
+                items:
+                  $ref: "../components/schemas/user/user-response.yaml#/UserResponse"
+              pageInfo:
+                $ref: "../components/schemas/common/page-info.yaml#/PageInfo"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "403":
+      $ref: "../components/responses.yaml#/Forbidden"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

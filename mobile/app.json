@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "fridge-management-mobile",
+    "slug": "fridge-management-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "fridge-management",
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "カメラを使って食材を撮影します"
+        }
+      ],
+      "expo-router",
+      "expo-secure-store",
+      "expo-asset"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fridgemanagement.mobile"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.fridgemanagement.mobile"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+get:
+  operationId: listCategories
+  tags:
+    - Category
+  summary: カテゴリ一覧取得
+  description: カテゴリ一覧をページネーション付きで返す。
+  parameters:
+    - $ref: "../components/parameters.yaml#/QueryPage"
+    - $ref: "../components/parameters.yaml#/QueryPerPage"
+    - $ref: "../components/parameters.yaml#/QuerySearch"
+    - $ref: "../components/parameters.yaml#/QueryOrder"
+    - $ref: "../components/parameters.yaml#/QueryCategorySort"
+  responses:
+    "200":
+      description: カテゴリ一覧
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - items
+              - pageInfo
+            properties:
+              items:
+                type: array
+                items:
+                  $ref: "../components/schemas/category/category-response.yaml#/CategoryResponse"
+              pageInfo:
+                $ref: "../components/schemas/common/page-info.yaml#/PageInfo"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"
+post:
+  operationId: createCategory
+  tags:
+    - Category
+  summary: カテゴリの新規登録
+  description: カテゴリをマスタに新規登録する。
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/CategoryStoreBody"
+  responses:
+    "201":
+      description: 登録成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/category/category-response.yaml#/CategoryResponse"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

@@ -1,0 +1,22 @@
+post:
+  operationId: login
+  tags:
+    - Auth
+  summary: ログイン
+  description: メールアドレスとパスワードで認証し、JWTトークンを返す。
+  security: []
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/LoginBody"
+  responses:
+    "200":
+      description: ログイン成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/auth/login-response.yaml#/LoginResponse"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

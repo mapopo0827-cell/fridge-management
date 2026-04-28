@@ -1,0 +1,24 @@
+AnalysisResultResponse:
+  type: object
+  description: 画像解析結果のHTTPレスポンス
+  required:
+    - id
+    - status
+    - foods
+    - errorMessage
+  properties:
+    id:
+      type: string
+      description: 解析ID（ULID）
+      example: "01HXYZ1234567890ABCDEFGHIJ"
+    status:
+      $ref: "../../enums/analysis-status.yaml#/AnalysisStatus"
+    foods:
+      type: array
+      description: 推定された食材一覧
+      items:
+        $ref: "./analysis-candidate-item.yaml#/AnalysisCandidateItem"
+    errorMessage:
+      type: string
+      nullable: true
+      description: 解析失敗時のエラーメッセージ

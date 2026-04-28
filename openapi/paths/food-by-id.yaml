@@ -1,0 +1,44 @@
+patch:
+  operationId: updateFood
+  tags:
+    - Food
+  summary: 食材の更新
+  description: 食材情報を更新する。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathFoodId"
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/FoodUpdateBody"
+  responses:
+    "200":
+      description: 更新成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/food/food-response.yaml#/FoodResponse"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"
+delete:
+  operationId: deleteFood
+  tags:
+    - Food
+  summary: 食材の削除
+  description: 食材をマスタから削除する。在庫で使用中の場合は削除不可。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathFoodId"
+  responses:
+    "204":
+      description: 削除成功
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "409":
+      $ref: "../components/responses.yaml#/Conflict"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

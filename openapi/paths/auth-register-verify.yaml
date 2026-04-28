@@ -1,0 +1,23 @@
+post:
+  operationId: verifyRegisterEmail
+  tags:
+    - Auth
+  summary: 登録メール認証
+  description: メールリンクのトークンを検証し、パスワード登録用トークンを発行する。
+  security: []
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/RegisterVerifyBody"
+  responses:
+    "200":
+      description: 検証成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/auth/register-verify-response.yaml#/RegisterVerify\
+              Response"
+    "400":
+      $ref: "../components/responses.yaml#/Conflict"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

@@ -1,0 +1,31 @@
+post:
+  operationId: assignRole
+  tags:
+    - RBAC
+  summary: ユーザーへのロール付与
+  description: 指定ユーザーにロールを付与する。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathUserId"
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/AssignRoleBody"
+  responses:
+    "200":
+      description: ロール付与成功
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: "Role assigned successfully"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "403":
+      $ref: "../components/responses.yaml#/Forbidden"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

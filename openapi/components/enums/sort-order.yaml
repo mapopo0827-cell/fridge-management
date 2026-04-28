@@ -1,0 +1,6 @@
+SortOrder:
+  type: string
+  description: 並び順の種別
+  enum:
+    - asc
+    - desc

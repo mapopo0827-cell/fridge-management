@@ -1,0 +1,13 @@
+ImageUploadRequest:
+  type: object
+  description: 画像解析受付のHTTPリクエスト
+  required:
+    - image
+  properties:
+    image:
+      type: string
+      format: binary
+      description: 解析対象画像
+      x-laravel-rules:
+        - mimes:jpeg,jpg,png,gif,webp
+        - max:5120

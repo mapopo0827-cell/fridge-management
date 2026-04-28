@@ -1,0 +1,22 @@
+get:
+  operationId: getImageAnalysisResult
+  tags:
+    - ImageAnalysis
+  summary: 画像解析結果取得
+  description: 指定した解析IDの解析結果を返す。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathAnalysisId"
+  responses:
+    "200":
+      description: 解析結果
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/image-analysis/analysis-result-response.yaml#/Anal\
+              ysisResultResponse"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

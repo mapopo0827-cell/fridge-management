@@ -1,0 +1,166 @@
+PathUserId:
+  name: userId
+  in: path
+  required: true
+  description: ユーザーID（ULID）
+  schema:
+    type: string
+    minLength: 26
+    maxLength: 26
+
+PathFoodId:
+  name: foodId
+  in: path
+  required: true
+  description: 食材ID（ULID）
+  schema:
+    type: string
+    minLength: 26
+    maxLength: 26
+
+PathCategoryId:
+  name: categoryId
+  in: path
+  required: true
+  description: カテゴリID（ULID）
+  schema:
+    type: string
+    minLength: 26
+    maxLength: 26
+
+PathContainerId:
+  name: containerId
+  in: path
+  required: true
+  description: 保管場所ID（ULID）
+  schema:
+    type: string
+    minLength: 26
+    maxLength: 26
+
+PathInventoryId:
+  name: inventoryId
+  in: path
+  required: true
+  description: 在庫ID（ULID）
+  schema:
+    type: string
+    minLength: 26
+    maxLength: 26
+
+PathAnalysisId:
+  name: analysisId
+  in: path
+  required: true
+  description: 解析ID（ULID）
+  schema:
+    type: string
+    minLength: 26
+    maxLength: 26
+
+QueryPage:
+  name: page
+  in: query
+  required: false
+  description: ページ番号（デフォルト1）
+  example: 1
+  schema:
+    type: integer
+    minimum: 1
+    default: 1
+
+QueryPerPage:
+  name: perPage
+  in: query
+  required: false
+  description: 1ページあたりの件数（デフォルト20）
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 100
+    default: 20
+
+QueryContainerId:
+  name: containerId
+  in: query
+  required: false
+  description: 保管場所でフィルタ
+  schema:
+    type: string
+    minLength: 26
+    maxLength: 26
+
+QueryFoodId:
+  name: foodId
+  in: query
+  required: false
+  description: 食材でフィルタ
+  schema:
+    type: string
+    minLength: 26
+    maxLength: 26
+
+QueryExpiredBefore:
+  name: expiredBefore
+  in: query
+  required: false
+  description: 指定日以前に期限切れの在庫を絞り込む
+  schema:
+    type: string
+    format: date
+
+QuerySearch:
+  name: q
+  in: query
+  required: false
+  description: 部分一致のフリーワード検索文字列
+  example: apple
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 100
+
+QueryOrder:
+  name: order
+  in: query
+  required: false
+  description: ソート方向（昇順または降順）
+  example: asc
+  schema:
+    $ref: "./enums/sort-order.yaml#/SortOrder"
+
+QueryFoodSort:
+  name: sort
+  in: query
+  required: false
+  description: 食材一覧のソート対象カラム
+  example: created_at
+  schema:
+    $ref: "./enums/food-sort.yaml#/FoodSort"
+
+QueryContainerSort:
+  name: sort
+  in: query
+  required: false
+  description: 保管場所一覧のソート対象カラム
+  example: created_at
+  schema:
+    $ref: "./enums/container-sort.yaml#/ContainerSort"
+
+QueryInventorySort:
+  name: sort
+  in: query
+  required: false
+  description: 在庫一覧のソート対象カラム
+  example: created_at
+  schema:
+    $ref: "./enums/inventory-sort.yaml#/InventorySort"
+
+QueryCategorySort:
+  name: sort
+  in: query
+  required: false
+  description: カテゴリ一覧のソート対象カラム
+  example: created_at
+  schema:
+    $ref: "./enums/category-sort.yaml#/CategorySort"

@@ -1,0 +1,282 @@
+openapi: 3.0.3
+info:
+  title: FridgeManagement API
+  version: 1.0.0
+  description: |
+    AI冷蔵庫管理システムの REST API 定義。
+    食材の在庫管理・保管場所管理・消費/移動/廃棄のユースケース操作、
+    在庫履歴、RBAC を提供する。
+
+    ## 認証
+    JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
+    `/auth/register` と `/auth/login` のみ認証不要。それ以外は全て認証必須。
+
+    ## エラーハンドリング
+    - 401: トークン無効または期限切れ
+    - 403: 権限不足
+    - 404: 指定リソースが存在しない
+    - 409: 状態の競合
+    - 422: バリデーションエラー（フィールド別メッセージ付き）
+    - 500: 予期しないサーバーエラー
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: "{scheme}://{host}/api"
+    description: API Server
+    variables:
+      scheme:
+        default: http
+        enum: [ http, https ]
+      host:
+        default: localhost:8000
+        enum:
+          - localhost:8000
+          - api.example.com
+
+tags:
+  - name: Auth
+    description: |
+      認証・セッション管理。
+      ユーザー登録・ログイン時に JWT を発行し、ログアウト時に無効化する。
+      `/auth/register` と `/auth/login` のみ認証不要。
+  - name: User
+    description: |
+      ユーザー管理。
+      ユーザー一覧・詳細取得を提供する。
+  - name: Food
+    description: |
+      食材マスタ管理。
+      食材の CRUD 操作を提供する。
+  - name: Category
+    description: |
+      カテゴリマスタ管理。
+      食材カテゴリの CRUD 操作を提供する。
+  - name: Container
+    description: |
+      保管場所管理。
+      冷蔵庫・冷凍庫・常温保管場所の CRUD 操作を提供する。
+  - name: Inventory
+    description: |
+      在庫管理。
+      在庫のCRUD操作と、消費・移動・期限切れ・廃棄のユースケース操作を提供する。
+  - name: History
+    description: |
+      在庫履歴。
+      在庫のイベントログを時系列で取得する。
+  - name: ImageAnalysis
+    description: |
+      画像解析。
+      画像アップロードによる非同期解析の受付と結果取得を提供する。
+  - name: RBAC
+    description: |
+      ロール・権限管理。
+      ロール一覧・権限一覧の取得と、ユーザーへのロール付与を提供する。
+
+paths:
+  # --- Auth ---
+  /auth/register:
+    $ref: "./paths/auth-register.yaml"
+  /auth/register/email:
+    $ref: "./paths/auth-register-email.yaml"
+  /auth/register/verify:
+    $ref: "./paths/auth-register-verify.yaml"
+  /auth/register/password:
+    $ref: "./paths/auth-register-password.yaml"
+  /auth/login:
+    $ref: "./paths/auth-login.yaml"
+  /auth/logout:
+    $ref: "./paths/auth-logout.yaml"
+  /auth/me:
+    $ref: "./paths/auth-me.yaml"
+
+  # --- Users ---
+  /users:
+    $ref: "./paths/users.yaml"
+  /users/{userId}:
+    $ref: "./paths/user-by-id.yaml"
+
+  # --- Foods ---
+  /foods:
+    $ref: "./paths/foods.yaml"
+  /foods/{foodId}:
+    $ref: "./paths/food-by-id.yaml"
+
+  # --- Categories ---
+  /categories:
+    $ref: "./paths/categories.yaml"
+  /categories/{categoryId}:
+    $ref: "./paths/category-by-id.yaml"
+
+  # --- Containers ---
+  /containers:
+    $ref: "./paths/containers.yaml"
+  /containers/{containerId}:
+    $ref: "./paths/container-by-id.yaml"
+
+  # --- Inventories ---
+  /inventories:
+    $ref: "./paths/inventories.yaml"
+  /inventories/{inventoryId}:
+    $ref: "./paths/inventory-by-id.yaml"
+
+  # --- Inventory UseCases ---
+  /inventories/{inventoryId}/consume:
+    $ref: "./paths/inventory-consume.yaml"
+  /inventories/{inventoryId}/move:
+    $ref: "./paths/inventory-move.yaml"
+  /inventories/{inventoryId}/expire:
+    $ref: "./paths/inventory-expire.yaml"
+  /inventories/{inventoryId}/discard:
+    $ref: "./paths/inventory-discard.yaml"
+
+  # --- Histories ---
+  /inventories/{inventoryId}/histories:
+    $ref: "./paths/inventory-histories.yaml"
+
+  # --- ImageAnalysis ---
+  /image-analyze:
+    $ref: "./paths/image-analyze.yaml"
+  /image-analyze/{analysisId}:
+    $ref: "./paths/image-analyze-by-id.yaml"
+
+  # --- RBAC ---
+  /roles:
+    $ref: "./paths/roles.yaml"
+  /permissions:
+    $ref: "./paths/permissions.yaml"
+  /users/{userId}/roles:
+    $ref: "./paths/user-roles.yaml"
+
+components:
+  schemas:
+    # --- Enums ---
+    EventType:
+      $ref: "./components/enums/event-type.yaml#/EventType"
+    ContainerType:
+      $ref: "./components/enums/container-type.yaml#/ContainerType"
+    SortOrder:
+      $ref: "./components/enums/sort-order.yaml#/SortOrder"
+    AnalysisStatus:
+      $ref: "./components/enums/analysis-status.yaml#/AnalysisStatus"
+
+    # --- Auth ---
+    RegisterRequest:
+      $ref: "./components/schemas/auth/register-request.yaml#/RegisterRequest"
+    RegisterEmailRequest:
+      $ref: "./components/schemas/auth/register-email-request.yaml#/RegisterEmailRequ\
+        est"
+    RegisterVerifyRequest:
+      $ref: "./components/schemas/auth/register-verify-request.yaml#/RegisterVerifyRe\
+        quest"
+    RegisterPasswordRequest:
+      $ref: "./components/schemas/auth/register-password-request.yaml#/RegisterPasswo\
+        rdRequest"
+    LoginRequest:
+      $ref: "./components/schemas/auth/login-request.yaml#/LoginRequest"
+    LoginResponse:
+      $ref: "./components/schemas/auth/login-response.yaml#/LoginResponse"
+    RegisterEmailResponse:
+      $ref: "./components/schemas/auth/register-email-response.yaml#/RegisterEmailRes\
+        ponse"
+    RegisterVerifyResponse:
+      $ref: "./components/schemas/auth/register-verify-response.yaml#/RegisterVerifyR\
+        esponse"
+    RegisterPasswordResponse:
+      $ref: "./components/schemas/auth/register-password-response.yaml#/RegisterPassw\
+        ordResponse"
+    LogoutResponse:
+      $ref: "./components/schemas/auth/logout-response.yaml#/LogoutResponse"
+    AuthUserResponse:
+      $ref: "./components/schemas/auth/auth-user-response.yaml#/AuthUserResponse"
+
+    # --- User ---
+    UserResponse:
+      $ref: "./components/schemas/user/user-response.yaml#/UserResponse"
+
+    # --- Food ---
+    FoodResponse:
+      $ref: "./components/schemas/food/food-response.yaml#/FoodResponse"
+    FoodStoreRequest:
+      $ref: "./components/schemas/food/food-store-request.yaml#/FoodStoreRequest"
+    FoodUpdateRequest:
+      $ref: "./components/schemas/food/food-update-request.yaml#/FoodUpdateRequest"
+
+    # --- Container ---
+    ContainerResponse:
+      $ref: "./components/schemas/container/container-response.yaml#/ContainerRespons\
+        e"
+    ContainerStoreRequest:
+      $ref: "./components/schemas/container/container-store-request.yaml#/ContainerSt\
+        oreRequest"
+    ContainerUpdateRequest:
+      $ref: "./components/schemas/container/container-update-request.yaml#/ContainerU\
+        pdateRequest"
+
+    # --- Inventory ---
+    InventoryResponse:
+      $ref: "./components/schemas/inventory/inventory-response.yaml#/InventoryRespons\
+        e"
+    InventoryStoreRequest:
+      $ref: "./components/schemas/inventory/inventory-store-request.yaml#/InventorySt\
+        oreRequest"
+    InventoryConsumeRequest:
+      $ref: "./components/schemas/inventory/inventory-consume-request.yaml#/Inventory\
+        ConsumeRequest"
+    InventoryMoveRequest:
+      $ref: "./components/schemas/inventory/inventory-move-request.yaml#/InventoryMov\
+        eRequest"
+
+    # --- History ---
+    InventoryHistoryResponse:
+      $ref: "./components/schemas/history/inventory-history-response.yaml#/InventoryH\
+        istoryResponse"
+
+    # --- ImageAnalysis ---
+    ImageUploadRequest:
+      $ref: "./components/schemas/image-analysis/image-upload-request.yaml#/ImageUplo\
+        adRequest"
+    ImageUploadResponse:
+      $ref: "./components/schemas/image-analysis/image-upload-response.yaml#/ImageUpl\
+        oadResponse"
+    AnalysisCandidateItem:
+      $ref: "./components/schemas/image-analysis/analysis-candidate-item.yaml#/Analys\
+        isCandidateItem"
+    AnalysisResultResponse:
+      $ref: "./components/schemas/image-analysis/analysis-result-response.yaml#/Analy\
+        sisResultResponse"
+
+    # --- RBAC ---
+    RoleResponse:
+      $ref: "./components/schemas/rbac/role-response.yaml#/RoleResponse"
+    PermissionResponse:
+      $ref: "./components/schemas/rbac/permission-response.yaml#/PermissionResponse"
+    AssignRoleRequest:
+      $ref: "./components/schemas/rbac/assign-role-request.yaml#/AssignRoleRequest"
+
+    # --- Error ---
+    ErrorResponse:
+      $ref: "./components/schemas/common/error-response.yaml#/ErrorResponse"
+    ValidationErrorResponse:
+      $ref: "./components/schemas/common/validation-error-response.yaml#/ValidationEr\
+        rorResponse"
+
+    # --- Common ---
+    PageInfo:
+      $ref: "./components/schemas/common/page-info.yaml#/PageInfo"
+
+  parameters:
+    $ref: "./components/parameters.yaml"
+
+  requestBodies:
+    $ref: "./components/request-bodies.yaml"
+
+  responses:
+    $ref: "./components/responses.yaml"
+
+  securitySchemes:
+    $ref: "./components/security-schemes.yaml"
+
+security:
+  - BearerAuth: []

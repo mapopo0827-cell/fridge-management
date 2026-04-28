@@ -1,0 +1,204 @@
+user:
+  id:
+    type: ulid
+    label: ユーザーID
+    required: true
+    description: ユーザー識別子（ULID）
+  name:
+    type: string
+    label: ユーザー名
+    required: true
+    description: ユーザー表示名
+  email:
+    type: email
+    label: メールアドレス
+    required: true
+    description: ログインメール
+  password:
+    type: password
+    label: パスワード
+    required: true
+    description: ログインパスワード
+  roles:
+    type: array
+    label: ロール一覧
+    required: false
+    description: ユーザーのロール名一覧
+
+food:
+  id:
+    type: ulid
+    label: 食材ID
+    required: true
+    description: 食材識別子（ULID）
+  name:
+    type: string
+    label: 食材名
+    required: true
+    description: 食材の表示名
+  category:
+    type: string
+    label: カテゴリ
+    required: false
+    description: 食材カテゴリ
+
+container:
+  id:
+    type: ulid
+    label: 保管場所ID
+    required: true
+    description: 保管場所識別子（ULID）
+  user_id:
+    type: ulid
+    label: 所有ユーザーID
+    required: true
+    description: 所有者ユーザー
+  name:
+    type: string
+    label: 保管場所名
+    required: true
+    description: 保管場所の表示名
+  type:
+    type: enum
+    label: 保管場所種別
+    required: true
+    description: fridge / freezer / room
+
+inventory:
+  id:
+    type: ulid
+    label: 在庫ID
+    required: true
+    description: 在庫レコード識別子（ULID）
+  user_id:
+    type: ulid
+    label: ユーザーID
+    required: true
+    description: 在庫所有者
+  food_id:
+    type: ulid
+    label: 食材ID
+    required: true
+    description: 食材の参照
+  container_id:
+    type: ulid
+    label: 保管場所ID
+    required: true
+    description: 保管場所の参照
+  unit_id:
+    type: ulid
+    label: 単位ID
+    required: true
+    description: 数量単位の参照
+  quantity:
+    type: integer
+    label: 数量
+    required: true
+    description: 在庫数量
+  expired_at:
+    type: date
+    label: 賞味期限
+    required: false
+    description: 賞味期限日
+  lot_no:
+    type: string
+    label: ロット番号
+    required: false
+    description: ロット識別子
+
+inventory_history:
+  id:
+    type: ulid
+    label: 履歴ID
+    required: true
+    description: 履歴レコード識別子（ULID）
+  inventory_id:
+    type: ulid
+    label: 在庫ID
+    required: true
+    description: 紐付く在庫レコード
+  event_type:
+    type: enum
+    label: イベント種別
+    required: true
+    description: created / consumed / moved / expired / discarded / deleted
+  payload:
+    type: jsonb
+    label: 変更内容
+    required: true
+    description: before/after の変更データ
+  operated_by:
+    type: ulid
+    label: 操作者ID
+    required: true
+    description: 操作を行ったユーザー
+
+role:
+  id:
+    type: ulid
+    label: ロールID
+    required: true
+    description: ロール識別子（ULID）
+  name:
+    type: string
+    label: ロール名
+    required: true
+    description: ロール名称
+
+permission:
+  id:
+    type: ulid
+    label: 権限ID
+    required: true
+    description: 権限識別子（ULID）
+  name:
+    type: string
+    label: 権限名
+    required: true
+    description: 権限名称
+
+auth:
+  token:
+    type: string
+    label: 認証トークン
+    required: false
+    description: JWT トークン
+
+image_analysis:
+  image:
+    type: file
+    label: 画像
+    required: true
+    description: 解析対象の画像ファイル
+  status:
+    type: enum
+    label: ステータス
+    required: true
+    description: pending / processing / completed / failed
+  errorMessage:
+    type: string
+    label: エラーメッセージ
+    required: false
+    description: 解析失敗時のエラーメッセージ
+
+common:
+  success:
+    type: boolean
+    label: 成功フラグ
+    required: true
+    description: API 成否
+  message:
+    type: string
+    label: メッセージ
+    required: false
+    description: 応答メッセージ
+  data:
+    type: object
+    label: データ
+    required: false
+    description: 応答データ
+  errors:
+    type: object
+    label: エラー詳細
+    required: false
+    description: バリデーションエラー情報

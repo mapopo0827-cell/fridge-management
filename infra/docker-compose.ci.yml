@@ -1,0 +1,90 @@
+services:
+  # ── Laravel API（テスト実行主体）TODO:多分動かない ─────────────────────
+  app:
+    build:
+      context: ..
+      dockerfile: infra/php/Dockerfile
+    env_file:
+      - ../backend/.env
+    environment:
+      APP_ENV: testing
+      XDEBUG_MODE: off
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c " php artisan config:clear && php artisan migrate --force && php
+      artisan test "
+    networks:
+      - app-net
+
+  # ── Frontend（ビルド検証のみ） ──────────────────────
+  frontend:
+    build:
+      context: ..
+      dockerfile: infra/node/Dockerfile
+    env_file:
+      - ../frontend/.env
+    environment:
+      NODE_ENV: test
+    command: >
+      sh -c "npm run build"
+    depends_on:
+      app:
+        condition: service_started
+    networks:
+      - app-net
+
+  # ── PostgreSQL（CI用・揮発） ───────────────────────
+  db:
+    image: postgres:15-alpine
+    env_file:
+      - .env
+    environment:
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fridge_management}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - app-net
+
+  # ── Redis（CI用・揮発） ────────────────────────────
+  redis:
+    image: redis:7-alpine
+    command:
+      [
+        "redis-server",
+        "--maxmemory",
+        "128mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-net
+
+  # ── Terraform（CI/Local共通実行基盤） ───────────────
+  terraform:
+    image: hashicorp/terraform:1.8.5
+    working_dir: /workspace/infra/aws/terraform/envs/dev
+    volumes:
+      - ../:/workspace
+    environment:
+      AWS_REGION: ${AWS_REGION:-ap-northeast-1}
+      TF_IN_AUTOMATION: "true"
+    command: >
+      sh -c "terraform init -input=false && terraform plan -input=false"
+
+networks:
+  app-net:
+    driver: bridge

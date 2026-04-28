@@ -1,0 +1,44 @@
+patch:
+  operationId: updateCategory
+  tags:
+    - Category
+  summary: カテゴリの更新
+  description: カテゴリ情報を更新する。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathCategoryId"
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/CategoryStoreBody"
+  responses:
+    "200":
+      description: 更新成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/category/category-response.yaml#/CategoryResponse"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"
+delete:
+  operationId: deleteCategory
+  tags:
+    - Category
+  summary: カテゴリの削除
+  description: カテゴリを削除する。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathCategoryId"
+  responses:
+    "204":
+      description: 削除成功
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "409":
+      $ref: "../components/responses.yaml#/Conflict"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

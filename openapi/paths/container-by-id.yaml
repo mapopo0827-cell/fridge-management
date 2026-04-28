@@ -1,0 +1,45 @@
+patch:
+  operationId: updateContainer
+  tags:
+    - Container
+  summary: 保管場所の更新
+  description: 保管場所情報を更新する。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathContainerId"
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/ContainerUpdateBody"
+  responses:
+    "200":
+      description: 更新成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/container/container-response.yaml#/ContainerRespon\
+              se"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"
+delete:
+  operationId: deleteContainer
+  tags:
+    - Container
+  summary: 保管場所の削除
+  description: 保管場所を削除する。在庫が存在する場合は削除不可。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathContainerId"
+  responses:
+    "204":
+      description: 削除成功
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "409":
+      $ref: "../components/responses.yaml#/Conflict"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

@@ -1,0 +1,23 @@
+post:
+  operationId: registerEmail
+  tags:
+    - Auth
+  summary: 登録メール送信
+  description: 登録用の認証メールを送信する。
+  security: []
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/RegisterEmailBody"
+  responses:
+    "202":
+      description: 送信受付
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/auth/register-email-response.yaml#/RegisterEmailRe\
+              sponse"
+    "400":
+      $ref: "../components/responses.yaml#/Conflict"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

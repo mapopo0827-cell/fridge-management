@@ -1,0 +1,7 @@
+ContainerType:
+  type: string
+  description: 保管場所の種別
+  enum:
+    - fridge
+    - freezer
+    - room

@@ -1,0 +1,36 @@
+FoodResponse:
+  type: object
+  description: 食材情報のHTTPレスポンス
+  required:
+    - id
+    - name
+    - categoryId
+    - createdAt
+    - updatedAt
+  properties:
+    id:
+      type: string
+      description: 食材ID（ULID）
+      example: "01HXYZ1234567890ABCDEFGHIJ"
+    name:
+      type: string
+      description: 食材名
+      example: "鶏むね肉"
+    categoryId:
+      type: string
+      nullable: true
+      description: カテゴリID
+      example: "01HXYZ1234567890ABCDEFGHIJ"
+    categoryName:
+      type: string
+      nullable: true
+      description: カテゴリ名
+      example: "肉類"
+    createdAt:
+      type: string
+      format: date-time
+      description: 登録日時
+    updatedAt:
+      type: string
+      format: date-time
+      description: 更新日時

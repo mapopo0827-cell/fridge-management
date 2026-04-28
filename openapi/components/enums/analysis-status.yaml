@@ -1,0 +1,8 @@
+AnalysisStatus:
+  type: string
+  description: 画像解析のステータス
+  enum:
+    - pending
+    - processing
+    - completed
+    - failed

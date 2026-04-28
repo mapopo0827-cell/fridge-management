@@ -1,0 +1,77 @@
+name: CD
+
+on:
+  # main への push のみで CD を実行する
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cd:
+    name: CD Prepare Deployment Pipeline
+    runs-on: ubuntu-latest
+
+    # 将来のデプロイ先環境に紐づける想定
+    environment: production
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      AWS_REGION: ap-northeast-1
+
+    steps:
+      # 1) デプロイ対象のコードを取得
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2) デプロイ前の共通情報を収集（監査ログとして有用）
+      - name: Show release metadata
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: ${GITHUB_REF_NAME}"
+          echo "Commit: ${GITHUB_SHA}"
+
+      # 3) OIDC で一時認証情報を取得（長期アクセスキーは使わない）
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: github-actions-terraform
+          aws-region: ${{ env.AWS_REGION }}
+
+      # 4) Terraform（docker-compose.ci.yml を唯一の実行基盤として使用）
+      - name: Terraform plan via docker compose
+        env:
+          TF_VAR_github_org: ${{ github.repository_owner }}
+          TF_VAR_github_repo: ${{ github.event.repository.name }}
+          TF_VAR_github_branch: main
+          TF_VAR_s3_bucket_name: ${{ vars.APP_UPLOAD_BUCKET }}
+        run: |
+          docker compose -f infra/docker-compose.ci.yml run --rm terraform
+
+      # 5) ここから先に実デプロイを実装する
+      #    例）AWS / SSH / Kubernetes など
+      - name: Placeholder - build and push container image
+        run: |
+          echo "TODO: Build and push Docker image"
+          echo "- 例: ghcr.io or ECR に push"
+          echo "- Secrets 例: REGISTRY_TOKEN"
+
+      - name: Placeholder - deploy to runtime
+        run: |
+          echo "TODO: Deploy application"
+          echo "- ECS: サービス更新"
+          echo "- SSH: サーバーへ接続して compose pull/up"
+          echo "- S3/CloudFront: フロント成果物反映"
+
+      - name: Placeholder - post deploy verification
+        run: |
+          echo "TODO: Run smoke tests / health checks"
+          echo "- 例: /health エンドポイント確認"
+          echo "- 失敗時はロールバック手順を実行"

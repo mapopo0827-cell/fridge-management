@@ -1,0 +1,13 @@
+ImageUploadResponse:
+  type: object
+  description: 画像解析受付のHTTPレスポンス
+  required:
+    - id
+    - status
+  properties:
+    id:
+      type: string
+      description: 解析ID（ULID）
+      example: "01HXYZ1234567890ABCDEFGHIJ"
+    status:
+      $ref: "../../enums/analysis-status.yaml#/AnalysisStatus"

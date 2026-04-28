@@ -1,0 +1,573 @@
+﻿# A5:ER FORMAT:21
+# A5:ER ENCODING:UTF8
+# A5:ER Mk-1 Copyright © 2007 m.matsubara
+# A5:SQL Mk-2 Version 2.21.1 Copyright © 1997 - 2026 m.matsubara
+#  https://a5m2.mmatsubara.com
+
+[Manager]
+ProjectName=
+Author=
+MaxEntityRowShow=1000
+ReadOnlyRecommend=0
+PageInfo="Main",2,"A3Landscape",$FFFFFF
+LogicalView=1
+DecodeDomain=0
+ViewFormat=0
+UseNondependenceDashLine=0
+FontName=Tahoma
+FontSize=6
+PaperSize=A4Landscape
+HeaderLeft=
+HeaderCenter=
+HeaderRight=
+FooterLeft=
+FooterCenter=
+FooterRight=
+ShowPageoutRelation=1
+DefaultPkName=%0:s_PKC
+DefaultPkIndexName=%0:s_PKI
+DefaultIndexName=%0:s_IX%1:d
+DefaultFkName=%0:s_FK%1:d
+SqlSeparator=0
+UpperCaseKeyword=0
+ShowTag=1
+ShowCommonAttributes=0
+ShowDisableAttributes=0
+BugFixEntityWidth=1
+
+[Entity]
+PName=m_foods
+LName=食品マスタ
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=250
+Top=650
+Field="食品ID","id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="食品名","name","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="食品カテゴリ","category","character varying(255)",,,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+IndexInfo="m_foods_name_index",0,"name",""
+Index=m_foods_name_index=0,name
+EffectMode=None
+Color=$000000
+BkColor=$ADE787
+ModifiedDateTime=20260422115759
+Position="Main",250,650,155,146
+ZOrder=-1
+
+[Entity]
+PName=m_permissions
+LName=権限マスタ
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=1800
+Top=900
+Field="権限ID","id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="権限名","name","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+IndexInfo="m_permissions_name_unique",2,"name",""
+Index=m_permissions_name_unique=2,name
+EffectMode=None
+Color=$000000
+BkColor=$ADE787
+ModifiedDateTime=20260422115840
+Position="Main",1800,900,152,129
+ZOrder=-2
+
+[Entity]
+PName=m_roles
+LName=ロールマスタ
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=2100
+Top=600
+Field="ロールID","id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="ロール名","name","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+IndexInfo="m_roles_name_unique",2,"name",""
+Index=m_roles_name_unique=2,name
+EffectMode=None
+Color=$000000
+BkColor=$ADE787
+ModifiedDateTime=20260422115844
+Position="Main",2100,600,152,120
+ZOrder=-3
+
+[Entity]
+PName=m_units
+LName=単位マスタ
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=500
+Top=700
+Field="単位ID","id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="単位名","name","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="単位種別","type","character varying(20)","NOT NULL",,"","",$FFFFFFFF,""
+Field="基準換算比率","base_ratio","numeric(10, 4)","NOT NULL",,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+IndexInfo="m_units_name_unique",2,"name",""
+Index=m_units_name_unique=2,name
+EffectMode=None
+Color=$000000
+BkColor=$ADE787
+ModifiedDateTime=20260422115811
+Position="Main",500,700,178,169
+ZOrder=-4
+
+[Entity]
+PName=m_users
+LName=ユーザーマスタ
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=1400
+Top=600
+Field="ユーザーID","id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="ユーザー名","name","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="メールアドレス","email","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="パスワード","password","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+IndexInfo="m_users_email_unique",2,"email",""
+Index=m_users_email_unique=2,email
+EffectMode=None
+Color=$000000
+BkColor=$ADE787
+ModifiedDateTime=20260422115823
+Position="Main",1400,600,178,183
+ZOrder=-5
+
+[Entity]
+PName=password_reset_tokens
+LName=パスワード再設定トークン管理
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=1600
+Top=400
+Field="パスワード再設定対象メールアドレス","email","character varying(255)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="パスワード再設定用トークン","token","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="トークン発行日時","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$99FFFF
+ModifiedDateTime=20260422115932
+Position="Main",1600,400,369,92
+ZOrder=-6
+
+[Entity]
+PName=r_role_permission
+LName=ロール権限関連
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=2100
+Top=900
+Field="ロールID","role_id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="権限ID","permission_id","character(26)","NOT NULL",1,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$F0CAA6
+ModifiedDateTime=20260422115921
+Position="Main",2100,900,169,123
+ZOrder=-7
+
+[Entity]
+PName=r_user_roles
+LName=ユーザーロール関連
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=1800
+Top=600
+Field="ユーザーID","user_id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="ロールID","role_id","character(26)","NOT NULL",1,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$F0CAA6
+ModifiedDateTime=20260422115916
+Position="Main",1800,600,176,125
+ZOrder=-8
+
+[Entity]
+PName=t_analysis_results
+LName=解析結果
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=1150
+Top=300
+Field="解析結果ID","id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="ユーザーID","user_id","character(26)","NOT NULL",,"","",$FFFFFFFF,""
+Field="画像パス","image_path","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="解析状態","status","character varying(20)","NOT NULL",,"\qpending\q","",$FFFFFFFF,""
+Field="解析結果JSON","result_json","json",,,"","",$FFFFFFFF,""
+Field="エラーメッセージ","error_message","text",,,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+IndexInfo="idx_analysis_results_user_status",0,"user_id,status",""
+Index=idx_analysis_results_user_status=0,user_id,status
+EffectMode=None
+Color=$000000
+BkColor=$99FFFF
+ModifiedDateTime=20260422115903
+Position="Main",1150,300,182,219
+ZOrder=-9
+
+[Entity]
+PName=t_containers
+LName=保管場所
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=800
+Top=200
+Field="保管場所ID","id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="ユーザーID","user_id","character(26)","NOT NULL",,"","",$FFFFFFFF,""
+Field="保管場所名","name","character varying(255)","NOT NULL",,"","",$FFFFFFFF,""
+Field="保管場所種別","type","character varying(20)","NOT NULL",,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+EffectMode=None
+Color=$000000
+BkColor=$99FFFF
+ModifiedDateTime=20260422115857
+Position="Main",800,200,206,171
+ZOrder=-10
+
+[Entity]
+PName=t_inventories
+LName=在庫
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=800
+Top=600
+Field="在庫ID","id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="ユーザーID","user_id","character(26)","NOT NULL",,"","",$FFFFFFFF,""
+Field="食品ID","food_id","character(26)","NOT NULL",,"","",$FFFFFFFF,""
+Field="保管場所ID","container_id","character(26)","NOT NULL",,"","",$FFFFFFFF,""
+Field="単位ID","unit_id","character(26)","NOT NULL",,"","",$FFFFFFFF,""
+Field="数量","quantity","integer","NOT NULL",,"","",$FFFFFFFF,""
+Field="賞味期限","expired_at","date",,,"","",$FFFFFFFF,""
+Field="ロット番号","lot_no","character varying(50)",,,"","",$FFFFFFFF,""
+Field="created_at","created_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+Field="updated_at","updated_at","timestamp(0) without time zone",,,"","",$FFFFFFFF,""
+IndexInfo="t_inventories_expired_at_index",0,"expired_at",""
+Index=t_inventories_expired_at_index=0,expired_at
+IndexInfo="t_inventories_user_id_container_id_expired_at_index",0,"user_id,container_id,expired_at",""
+Index=t_inventories_user_id_container_id_expired_at_index=0,user_id,container_id,expired_at
+IndexInfo="t_inventories_user_id_food_id_container_id_index",0,"user_id,food_id,container_id",""
+Index=t_inventories_user_id_food_id_container_id_index=0,user_id,food_id,container_id
+EffectMode=None
+Color=$000000
+BkColor=$99FFFF
+ModifiedDateTime=20260422115909
+Position="Main",800,600,208,296
+ZOrder=-11
+
+[Entity]
+PName=t_inventory_histories
+LName=在庫履歴
+Comment=
+TableInnerOption=
+TableOption=
+Page=MAIN
+Left=1100
+Top=1150
+Field="在庫履歴ID","id","character(26)","NOT NULL",0,"","",$FFFFFFFF,""
+Field="在庫ID","inventory_id","character(26)","NOT NULL",,"","",$FFFFFFFF,""
+Field="イベント種別","event_type","character varying(20)","NOT NULL",,"","",$FFFFFFFF,""
+Field="履歴詳細データ","payload","jsonb","NOT NULL",,"","",$FFFFFFFF,""
+Field="操作ユーザーID","operated_by","character(26)","NOT NULL",,"","",$FFFFFFFF,""
+Field="作成日時","created_at","timestamp(0) without time zone","NOT NULL",,"","",$FFFFFFFF,""
+IndexInfo="idx_payload",0,"payload",""
+Index=idx_payload=0,payload
+IndexInfo="t_inventory_histories_created_at_index",0,"created_at",""
+Index=t_inventory_histories_created_at_index=0,created_at
+IndexInfo="t_inventory_histories_inventory_id_index",0,"inventory_id",""
+Index=t_inventory_histories_inventory_id_index=0,inventory_id
+IndexInfo="t_inventory_histories_operated_by_index",0,"operated_by",""
+Index=t_inventory_histories_operated_by_index=0,operated_by
+EffectMode=None
+Color=$000000
+BkColor=$99FFFF
+ModifiedDateTime=20260422115939
+Position="Main",1100,1150,233,175
+ZOrder=-12
+
+[Relation]
+Entity1=m_units
+Entity2=t_inventories
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=unit_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",9,827,4400,3851,R,R,""
+Dependence=0
+Caption=
+PName=
+LineMode=9
+Bar1=83
+Bar2=440
+Bar3=385
+TermPos1=R
+TermPos2=R
+ZOrder=-21
+
+[Relation]
+Entity1=m_foods
+Entity2=t_inventories
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=food_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",9,1089,5626,2226,R,R,""
+Dependence=0
+Caption=
+PName=
+LineMode=9
+Bar1=109
+Bar2=563
+Bar3=223
+TermPos1=R
+TermPos2=R
+ZOrder=-20
+
+[Relation]
+Entity1=t_containers
+Entity2=t_inventories
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=container_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",8,5379,5100,5327,R,R,""
+Dependence=0
+Caption=
+PName=
+LineMode=8
+Bar1=538
+Bar2=510
+Bar3=533
+TermPos1=R
+TermPos2=R
+ZOrder=-19
+
+[Relation]
+Entity1=m_users
+Entity2=t_inventory_histories
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=operated_by
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",3,6714,6766,8196,R,R,""
+Dependence=0
+Caption=
+PName=
+LineMode=3
+Bar1=671
+Bar2=677
+Bar3=820
+TermPos1=R
+TermPos2=R
+ZOrder=-24
+
+[Relation]
+Entity1=t_inventories
+Entity2=t_inventory_histories
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=inventory_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",3,5227,2550,1600,R,R,""
+Dependence=0
+Caption=
+PName=
+LineMode=3
+Bar1=523
+Bar2=255
+Bar3=160
+TermPos1=R
+TermPos2=R
+ZOrder=-23
+
+[Relation]
+Entity1=m_users
+Entity2=t_inventories
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=user_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",7,1372,400,848,R,R,""
+Dependence=0
+Caption=
+PName=
+LineMode=7
+Bar1=137
+Bar2=40
+Bar3=85
+TermPos1=R
+TermPos2=R
+ZOrder=-22
+
+[Relation]
+Entity1=m_roles
+Entity2=r_user_roles
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=role_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",9,3966,0,3807,L,R,""
+Dependence=1
+Caption=
+PName=
+ModifiedDateTime=20260422114949
+LineMode=9
+Bar1=397
+Bar2=0
+Bar3=381
+TermPos1=L
+TermPos2=R
+ZOrder=-15
+
+[Relation]
+Entity1=m_roles
+Entity2=r_role_permission
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=role_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",8,5230,5000,4704,R,R,""
+Dependence=1
+Caption=
+PName=
+LineMode=8
+Bar1=523
+Bar2=500
+Bar3=470
+TermPos1=R
+TermPos2=R
+ZOrder=-14
+
+[Relation]
+Entity1=m_permissions
+Entity2=r_role_permission
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=permission_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",9,1211,4100,1270,R,R,""
+Dependence=1
+Caption=
+PName=
+LineMode=9
+Bar1=121
+Bar2=410
+Bar3=127
+TermPos1=R
+TermPos2=R
+ZOrder=-13
+
+[Relation]
+Entity1=m_users
+Entity2=t_containers
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=user_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",3,6714,2502,3312,R,R,""
+Dependence=0
+Caption=
+PName=
+LineMode=3
+Bar1=671
+Bar2=250
+Bar3=331
+TermPos1=R
+TermPos2=R
+ZOrder=-18
+
+[Relation]
+Entity1=m_users
+Entity2=t_analysis_results
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=user_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",3,1664,2220,7266,R,R,""
+Dependence=0
+Caption=
+PName=
+LineMode=3
+Bar1=166
+Bar2=222
+Bar3=727
+TermPos1=R
+TermPos2=R
+ZOrder=-17
+
+[Relation]
+Entity1=m_users
+Entity2=r_user_roles
+RelationType1=2
+RelationType2=3
+Fields1=id
+Fields2=user_id
+Cardinarity1=
+Cardinarity2=
+Position="MAIN",9,1800,0,2635,R,R,""
+Dependence=1
+Caption=
+PName=
+LineMode=9
+Bar1=180
+Bar2=0
+Bar3=264
+TermPos1=R
+TermPos2=R
+ZOrder=-16

@@ -1,0 +1,26 @@
+get:
+  operationId: listRoles
+  tags:
+    - RBAC
+  summary: ロール一覧取得
+  description: 全ロールの一覧を返す。
+  responses:
+    "200":
+      description: ロール一覧
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - items
+            properties:
+              items:
+                type: array
+                items:
+                  $ref: "../components/schemas/rbac/role-response.yaml#/RoleResponse"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "403":
+      $ref: "../components/responses.yaml#/Forbidden"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

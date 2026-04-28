@@ -1,0 +1,11 @@
+AssignRoleRequest:
+  type: object
+  description: ユーザーへのロール付与のHTTPリクエスト
+  required:
+    - roleId
+  properties:
+    roleId:
+      type: string
+      minLength: 26
+      maxLength: 26
+      description: 付与するロールID（ULID）

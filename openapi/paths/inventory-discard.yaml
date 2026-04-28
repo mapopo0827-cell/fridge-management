@@ -1,0 +1,26 @@
+post:
+  operationId: discardInventory
+  tags:
+    - Inventory
+  summary: 在庫の廃棄
+  description: |
+    指定在庫を廃棄する。
+    数量を0にし、履歴に `discarded` イベントが記録される。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathInventoryId"
+  responses:
+    "200":
+      description: 廃棄成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/inventory/inventory-response.yaml#/InventoryRespon\
+              se"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "409":
+      $ref: "../components/responses.yaml#/Conflict"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

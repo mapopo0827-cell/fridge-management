@@ -1,0 +1,31 @@
+post:
+  operationId: consumeInventory
+  tags:
+    - Inventory
+  summary: 在庫の消費
+  description: |
+    指定在庫から数量を消費する。
+    残量が0になった場合も在庫レコードは残る。
+    履歴に `consumed` イベントが記録される。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathInventoryId"
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/InventoryConsumeBody"
+  responses:
+    "200":
+      description: 消費成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/inventory/inventory-response.yaml#/InventoryRespon\
+              se"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "409":
+      $ref: "../components/responses.yaml#/Conflict"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"

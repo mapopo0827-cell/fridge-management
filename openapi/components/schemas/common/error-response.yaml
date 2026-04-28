@@ -1,0 +1,10 @@
+ErrorResponse:
+  type: object
+  description: エラー発生時のHTTPレスポンス
+  required:
+    - message
+  properties:
+    message:
+      type: string
+      example: エラーが発生しました
+      description: ユーザー向けエラーメッセージ
