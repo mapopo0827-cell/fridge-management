@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Models\Permission;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class PermissionSeeder extends Seeder
 {
@@ -22,8 +23,13 @@ class PermissionSeeder extends Seeder
             'user.delete',
         ];
 
-        foreach ($permissions as $permission) {
-            Permission::factory()->create(['name' => $permission]);
+        foreach ($permissions as $name) {
+            Permission::firstOrCreate(
+                ['name' => $name],
+                [
+                    'id' => Str::ulid(),
+                ]
+            );
         }
     }
 }

@@ -1,8 +1,3 @@
-# ============================================================
-# Node / Next.js multi-stage build
-# context: project root (../)  — set in docker-compose.yml
-# ============================================================
-
 # ---------- base ----------
 FROM node:20-alpine AS base
 WORKDIR /app

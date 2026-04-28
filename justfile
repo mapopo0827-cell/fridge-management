@@ -1,26 +1,20 @@
 set shell := ["bash", "-euc"]
 
-# ============================================================
-#  fridge-management — justfile
-# ============================================================
-#
 #  使い方:
-#    just setup        初回セットアップ（.env → build → init）
+#    just setup        初回セットアップ
 #    just up           コンテナ起動
 #    just down         コンテナ停止
 #    just logs         ログ閲覧
 #    just test         テスト実行
 #    just openapi      OpenAPI 全生成
 #
-#  環境切替:
-#    ENV=prod just up  本番用 compose で起動
-#
 # ============================================================
+
 # ────────────────────────────────────────
 #  Variables
 # ────────────────────────────────────────
 
-env := env("ENV", "dev")
+env := env("APP_ENV", "dev")
 dc := if env == "prod" { "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.prod.yml" } else { "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml" }
 app := dc + " exec app"
 artisan := app + " php artisan"
@@ -34,18 +28,24 @@ bundle_json := openapi_dir + "/build/bundle.json"
 
 # 初回セットアップ（.env 生成 → ビルド → アプリ初期化）
 setup:
-    @echo "── .env 生成 ──"
-    [ -f .env ]                || cp .env.example .env
-    [ -f backend/.env ]        || cp backend/.env.example backend/.env
-    [ -f frontend/.env ] || cp frontend/example.env frontend/.env
-    @echo "── コンテナビルド ──"
-    just build
-    @echo "── アプリ初期化 ──"
-    just init
-    @echo "✔ setup 完了"
+	@echo "── .env 生成 ──"
+	test -f backend/.env || cp backend/.env.example backend/.env
+	test -f frontend/.env || cp frontend/.env.example frontend/.env
+	test -f infra/.env || cp infra/.env.example infra/.env
+	@echo "── Install ──"
+	pnpm install
+	@echo "── backend install ──"
+	cd backend && composer install
+	@echo "── frontend install ──"
+	cd frontend && pnpm install
+	@echo "── コンテナビルド ──"
+	just build
+	@echo "── アプリ初期化 ──"
+	just init
+	@echo "✔ setup 完了"
 
 # ════════════════════════════════════════
-#  Infra（Docker）
+#  Infra
 # ════════════════════════════════════════
 
 # コンテナ起動
@@ -65,7 +65,7 @@ restart:
     {{ dc }} down
     {{ dc }} up -d
 
-# コンテナログ（サービス指定可: just logs app）
+# コンテナログ
 logs *services:
     {{ dc }} logs -f --tail=200 {{ services }}
 
@@ -93,10 +93,10 @@ health:
     {{ dc }} exec redis redis-cli ping
 
 # ════════════════════════════════════════
-#  App（Laravel）
+#  App
 # ════════════════════════════════════════
 
-# アプリ初期化（key 生成・JWT secret・マイグレーション＆シード）
+# アプリ初期化
 init:
     {{ artisan }} key:generate --ansi
     {{ artisan }} jwt:secret --force --ansi
@@ -110,7 +110,7 @@ migrate:
 seed:
     {{ artisan }} db:seed --force
 
-# DB リセット（migrate:fresh --seed）⚠ データ全削除
+# DB リセット
 fresh:
     {{ artisan }} migrate:fresh --seed --force
 
@@ -118,23 +118,27 @@ fresh:
 test:
     {{ artisan }} test
 
-# artisan コマンド（例: just artisan route:list）
+# artisan コマンド
 artisan *args:
     {{ artisan }} {{ args }}
 
-# キャッシュクリア（config / route / view / event）
+# キャッシュクリア
 cache-clear:
+    {{ artisan }} optimize:clear
+    {{ artisan }} cache:clear
     {{ artisan }} config:clear
     {{ artisan }} route:clear
     {{ artisan }} view:clear
     {{ artisan }} event:clear
+    {{ artisan }} clear-compiled
+    {{ artisan }} queue:restart
 
 # 本番用キャッシュ最適化
 optimize:
     {{ artisan }} optimize
 
 # ════════════════════════════════════════
-#  Frontend（Docker 内の Next.js）
+#  Frontend
 # ════════════════════════════════════════
 
 # コンテナ内で pnpm install
@@ -161,7 +165,7 @@ front-build:
 openapi-lint:
     npx @redocly/cli lint {{ openapi_dir }}/openapi.yaml
 
-# バンドル（lint → YAML + JSON）
+# バンドル
 openapi-bundle: openapi-lint
     mkdir -p {{ openapi_dir }}/build
     npx @redocly/cli bundle {{ openapi_dir }}/openapi.yaml -o {{ bundle_yaml }}
@@ -173,7 +177,7 @@ openapi-clean:
     rm -rf frontend/src/__generated__/*
     rm -rf backend/app/__Generated__/*
 
-# OpenAPI 全生成（lint → bundle → enums → DTO → zod → client → validators）
+# OpenAPI 全生成
 openapi: openapi-bundle
     @echo "── Enum 生成 ──"
     node {{ openapi_dir }}/scripts/generators/php-enums.mjs

@@ -1,7 +1,3 @@
-# ============================================================
-# PHP-FPM multi-stage build
-# ============================================================
-
 # ---------- base ----------
 FROM php:8.4-fpm-bookworm AS base
 
@@ -42,12 +38,14 @@ RUN set -eux; \
 
 COPY infra/php/php.ini /usr/local/etc/php/conf.d/99-custom.ini
 
-# ---------- vendor ----------
+
+# ---------- vendor (optimized) ----------
 FROM composer:2 AS vendor
 
 WORKDIR /app
 
 COPY backend/composer.json backend/composer.lock ./
+
 RUN composer install \
     --no-dev \
     --no-interaction \
@@ -56,16 +54,14 @@ RUN composer install \
     --no-scripts
 
 COPY backend/ .
-RUN composer install \
-    --no-dev \
-    --no-interaction \
-    --no-ansi \
-    --prefer-dist \
-    --optimize-autoloader
+
+RUN composer dump-autoload --optimize
+
 
 # ---------- dev ----------
 FROM base AS dev
 
+# composer
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 RUN set -eux; \
@@ -73,29 +69,42 @@ RUN set -eux; \
     apt-get install -y --no-install-recommends $PHPIZE_DEPS; \
     pecl install xdebug; \
     docker-php-ext-enable xdebug; \
-    apt-get purge -y --auto-remove \
-    -o APT::AutoRemove::RecommendsImportant=false $PHPIZE_DEPS; \
-    rm -rf /var/lib/apt/lists/* /tmp/pear
+    apt-get purge -y --auto-remove $PHPIZE_DEPS; \
+    rm -rf /var/lib/apt/lists/*
 
 ENV APP_ENV=local
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
+COPY backend/ .
+
 CMD ["php-fpm", "-F"]
+
 
 # ---------- prod ----------
 FROM base AS prod
 
-COPY infra/php/php.prod.ini /usr/local/etc/php/conf.d/99-custom.ini
-
 ENV APP_ENV=production
 
+# アプリコード
 COPY backend/ .
+
+# vendor
 COPY --from=vendor /app/vendor /var/www/html/vendor
 
-RUN set -eux; \
-    mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache; \
-    chown -R www-data:www-data storage bootstrap/cache; \
-    chmod -R ug+rwX storage bootstrap/cache
+# entrypoint
+COPY infra/docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
+# ディレクトリ準備
+RUN mkdir -p \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache
+
+# セキュリティ：non-root実行
 USER www-data
+
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["php-fpm", "-F"]

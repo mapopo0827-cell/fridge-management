@@ -1,7 +1,7 @@
 import type { InventoryResponse } from '@/__generated__/model';
 import type { InventoryDetailCardView } from '@/features/inventory/view-models/InventoryDetailCardView';
 import { CONTAINER_TYPE_VIEW_MAP } from '@/shared/presentation/container/containerType';
-import { formatQuantity } from '@/shared/utils/format';
+import { formatJapaneseDate } from '@/shared/utils/format';
 
 export const buildInventoryDetailCardViewModel = (
     inv: InventoryResponse,
@@ -17,11 +17,10 @@ export const buildInventoryDetailCardViewModel = (
         containerName: inv.container?.name ?? '-',
         containerTypeLabel: containerBadge.label,
         containerTypeColor: containerBadge.badgeClass,
-        quantity: formatQuantity(inv.quantity),
-        rawQuantity: inv.quantity,
-        expiredAt: inv.expiredAt ?? null,
+        quantity: inv.quantity,
+        expiredAt: formatJapaneseDate(inv.expiredAt),
         lotNo: inv.lotNo ?? null,
-        createdAt: inv.createdAt,
-        updatedAt: inv.updatedAt,
+        createdAt: formatJapaneseDate(inv.createdAt),
+        updatedAt: formatJapaneseDate(inv.updatedAt),
     };
 };

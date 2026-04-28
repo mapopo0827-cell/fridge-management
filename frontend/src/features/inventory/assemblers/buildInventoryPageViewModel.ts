@@ -4,7 +4,6 @@ import type { InventoryPageView } from '@/features/inventory/view-models/Invento
 import { CONTAINER_TYPE_VIEW_MAP } from '@/shared/presentation/container/containerType';
 import { calcDaysUntilExpiry } from '@/shared/utils/date';
 import { resolveExpiryStatus } from '@/shared/presentation/inventory/expiryStatus';
-import { formatQuantity } from '@/shared/utils/format';
 
 export const buildInventoryListView = (
     inventories: InventoryResponse[],
@@ -23,7 +22,7 @@ export const buildInventoryListView = (
             containerName: inv.container?.name ?? '-',
             containerTypeLabel: containerBadge.label,
             containerTypeColor: containerBadge.badgeClass,
-            quantity: formatQuantity(inv.quantity),
+            quantity: inv.quantity,
             expiredAt: inv.expiredAt ?? null,
             daysUntilExpiry,
             expiryStatus: resolveExpiryStatus(daysUntilExpiry),

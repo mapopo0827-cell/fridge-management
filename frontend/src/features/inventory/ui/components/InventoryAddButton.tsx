@@ -2,8 +2,8 @@
 
 import { Camera } from 'lucide-react';
 import { useInventoryModal } from '@/features/inventory/hooks/useInventoryModal';
-import { ImageAnalysisModal } from '@/features/image-analysis/ui/components/ImageAnalysisModal/ImageAnalysisModal';
-import { ImageAnalysisResultModal } from '@/features/image-analysis/components/ImageAnalysisResultModal';
+import { ImageAnalysisModal } from '@/features/image-analysis/ui/components/ImageAnalysisModal';
+import { ImageAnalysisResultModal } from '@/features/image-analysis/ui/components/ImageAnalysisResultModal';
 import { Button } from '@/shared/components';
 
 export const InventoryAddButton = () => {

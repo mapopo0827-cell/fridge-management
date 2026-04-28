@@ -14,34 +14,34 @@ class RolePermissionSeeder extends Seeder
     {
         $allPermissions = Permission::all();
 
-        $admin = Role::where('name', 'admin')->first();
-        $admin->permissions()->attach($allPermissions);
+        $admin = Role::where('name', 'admin')->firstOrFail();
+        $admin->permissions()->sync($allPermissions->pluck('id')->toArray());
 
-        $manager = Role::where('name', 'manager')->first();
-        $manager->permissions()->attach(
-            $allPermissions->whereIn('name', [
+        $manager = Role::where('name', 'manager')->firstOrFail();
+        $manager->permissions()->sync(
+            Permission::whereIn('name', [
                 'inventory.view',
                 'inventory.create',
                 'inventory.update',
                 'inventory.delete',
                 'user.view',
-            ])
+            ])->pluck('id')->toArray()
         );
 
-        $member = Role::where('name', 'member')->first();
-        $member->permissions()->attach(
-            $allPermissions->whereIn('name', [
+        $member = Role::where('name', 'member')->firstOrFail();
+        $member->permissions()->sync(
+            Permission::whereIn('name', [
                 'inventory.view',
                 'inventory.create',
                 'inventory.update',
-            ])
+            ])->pluck('id')->toArray()
         );
 
-        $viewer = Role::where('name', 'viewer')->first();
-        $viewer->permissions()->attach(
-            $allPermissions->whereIn('name', [
+        $viewer = Role::where('name', 'viewer')->firstOrFail();
+        $viewer->permissions()->sync(
+            Permission::whereIn('name', [
                 'inventory.view',
-            ])
+            ])->pluck('id')->toArray()
         );
     }
 }

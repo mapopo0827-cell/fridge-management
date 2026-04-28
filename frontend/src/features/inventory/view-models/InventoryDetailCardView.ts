@@ -5,8 +5,7 @@ export interface InventoryDetailCardView {
     containerName: string;
     containerTypeLabel: string;
     containerTypeColor: string;
-    quantity: string;
-    rawQuantity: number;
+    quantity: number;
     expiredAt: string | null;
     lotNo: string | null;
     createdAt: string;

@@ -12,16 +12,17 @@ class UserRoleSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminRole = Role::where('name', 'admin')->first();
-        $memberRole = Role::where('name', 'member')->first();
+        $adminRole = Role::where('name', 'admin')->firstOrFail();
+        $memberRole = Role::where('name', 'member')->firstOrFail();
 
-        $testUser = User::where('email', 'test@example.com')->first();
-        $testUser->roles()->attach($adminRole);
+        $testUser = User::where('email', 'test@example.com')->firstOrFail();
+
+        $testUser->roles()->sync([$adminRole->id]);
 
         User::where('email', '!=', 'test@example.com')
             ->get()
             ->each(function (User $user) use ($memberRole) {
-                $user->roles()->attach($memberRole);
+                $user->roles()->sync([$memberRole->id]);
             });
     }
 }

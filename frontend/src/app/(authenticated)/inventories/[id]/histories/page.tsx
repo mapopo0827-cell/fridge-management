@@ -2,9 +2,11 @@ import { HistoryPage } from '@/features/history/ui/pages/HistoryPage';
 
 // TODO: これも searchParams にするべきかも
 type Props = {
-    params: { id: string };
+    params: Promise<{ id: string }>;
 };
 
 export default async function Page({ params }: Props) {
-    return <HistoryPage inventoryId={params.id} />;
+    const { id } = await params;
+
+    return <HistoryPage inventoryId={id} />;
 }
