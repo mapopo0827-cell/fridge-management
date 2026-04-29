@@ -100,7 +100,7 @@ export const ContainerListCard = ({ onEdit, onDelete, table }: Props) => {
                                 <div className="w-36 flex justify-end gap-1.5">
                                     <Button
                                         variant="ghost"
-                                        intent="primary"
+                                        intent="edit"
                                         size="sm"
                                         onClick={() => onEdit(container)}
                                         unstableClassName="opacity-0 group-hover:opacity-100 transition-opacity duration-150"
