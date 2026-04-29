@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast as sonner } from 'sonner';
 
-import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useActionErrorHandler } from '@/shared/hooks/useActionErrorHandler';
 import { AppRoutePath } from '@/config/routes';
 import { loginAction } from '@/features/auth/server/authAction';

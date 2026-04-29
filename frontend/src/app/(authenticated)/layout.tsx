@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
-import { AuthUserHydration } from '@/features/auth/ui/layout/AuthUserHydration';
+import { AuthProvider } from '@/features/auth/ui/providers/AuthProvider';
+import { AuthenticatedAppShell } from '@/features/auth/ui/layout/AuthenticatedAppShell';
 import { loadAuthUser } from '@/features/auth/server/loader';
 import { AppRoutePath } from '@/config/routes';
 
@@ -11,12 +12,12 @@ export default async function AuthenticatedLayout({
     const user = await loadAuthUser();
 
     if (!user) {
-        null;
+        redirect(AppRoutePath.Login);
     }
 
     return (
-        <AuthUserHydration initialUser={user}>
-            {children}
-        </AuthUserHydration>
+        <AuthProvider user={user}>
+            <AuthenticatedAppShell>{children}</AuthenticatedAppShell>
+        </AuthProvider>
     );
 }

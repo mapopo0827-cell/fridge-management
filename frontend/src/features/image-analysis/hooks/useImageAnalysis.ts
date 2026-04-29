@@ -15,7 +15,6 @@ import {
 
 const POLLING_INTERVAL_MS = 2000;
 
-// TODO: image-analysis自体要確認
 export const useImageAnalysis = () => {
     const [isPending, startTransition] = useTransition();
 

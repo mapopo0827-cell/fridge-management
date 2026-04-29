@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from "react";
-
 import { cn } from "@/shared/utils/style";
 import { Sidebar } from "@/shared/components/sidebar/Sidebar";
 import type { SidebarMenuItem, UserInfo } from "@/shared/components/sidebar/types";
+import { uiStore, selectSidebarCollapsed } from '@/shared/stores/uiStore';
 
 export interface Props {
     children: React.ReactNode;
@@ -14,7 +13,8 @@ export interface Props {
 }
 
 export const PrivateLayout = ({ children, menuItems, user, onLogout }: Props) => {
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const sidebarCollapsed = uiStore(selectSidebarCollapsed);
+    const setSidebarCollapsed = uiStore((state) => state.setSidebarCollapsed);
 
     return (
         <div className="flex min-h-screen bg-gray-100">

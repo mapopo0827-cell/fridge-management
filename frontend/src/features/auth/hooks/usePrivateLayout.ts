@@ -1,11 +1,13 @@
 'use client';
 
+import { useTransition } from 'react';
 import { useRouter } from "next/navigation";
 import { Package, Archive, ClipboardList, LayoutDashboard } from "lucide-react";
 
 import type { SidebarMenuItem } from "@/shared/components/sidebar/types";
 import { AppRoutePath } from "@/config/routes";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { logoutAction } from '@/features/auth/server/authAction';
 
 const menuItems: SidebarMenuItem[] = [
     { icon: LayoutDashboard, label: "ダッシュボード", href: AppRoutePath.Dashboard },
@@ -16,22 +18,25 @@ const menuItems: SidebarMenuItem[] = [
 
 export const usePrivateLayout = () => {
     const router = useRouter();
-    const { user: storeUser, handleLogout } = useAuth();
+    const [, startTransition] = useTransition();
+    const { user } = useAuth();
 
-    const user = {
-        name: storeUser?.name ?? '',
-        email: storeUser?.email ?? '',
+    const sidebarUser = {
+        name: user.name ?? '',
+        email: user.email ?? '',
     };
 
     const handleLogoutClick = () => {
-        handleLogout(() => {
-            //router.replace(AppRoutePath.Login);
+        startTransition(async () => {
+            await logoutAction();
+            router.replace(AppRoutePath.Login);
+            router.refresh();
         });
     };
 
     return {
         menuItems,
-        user,
+        user: sidebarUser,
         onLogout: handleLogoutClick,
     };
 };
