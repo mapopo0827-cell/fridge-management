@@ -3,11 +3,12 @@ import type { RawSearchParamsInput } from '@/shared/types/searchParams';
 
 type Props = {
     params: Promise<{ id: string }>;
-    searchParams: RawSearchParamsInput;
+    searchParams: Promise<RawSearchParamsInput>;
 };
 
 export default async function Page({ params, searchParams }: Props) {
     const { id } = await params;
+    const sp = await searchParams;
 
-    return <HistoryPage inventoryId={id} searchParams={searchParams} />;
+    return <HistoryPage inventoryId={id} searchParams={sp} />;
 }

@@ -10,9 +10,8 @@ export default async function AuthenticatedLayout({
 }) {
     const user = await loadAuthUser();
 
-    // 未認証ならログイン画面へ
     if (!user) {
-        redirect(AppRoutePath.Login);
+        null;
     }
 
     return (

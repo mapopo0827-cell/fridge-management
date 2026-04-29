@@ -7,6 +7,7 @@ import { AUTH_COOKIE_NAME } from '@/features/auth/server/authCookie';
  * 認証不要でアクセス可能なパス
  */
 const PUBLIC_PATHS = [
+    '/',
     AppRoutePath.Login,
     AppRoutePath.RegisterEmail,
     AppRoutePath.RegisterVerify,

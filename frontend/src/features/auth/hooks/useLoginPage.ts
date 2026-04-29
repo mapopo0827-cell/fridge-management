@@ -18,16 +18,9 @@ interface LoginPageProps {
 
 export const useLoginPage = (): LoginPageProps => {
     const router = useRouter();
-    const { isAuthenticated, isInitializing } = useAuth();
     const [actionResult, setActionResult] = useState<ActionResult | null>(null);
 
     useActionErrorHandler(actionResult);
-
-    useEffect(() => {
-        if (!isInitializing && isAuthenticated) {
-            router.replace(AppRoutePath.Dashboard);
-        }
-    }, [isAuthenticated, isInitializing, router]);
 
     const handleSubmit = async (data: LoginRequest) => {
         setActionResult(null);

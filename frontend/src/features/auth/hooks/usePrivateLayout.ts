@@ -25,7 +25,7 @@ export const usePrivateLayout = () => {
 
     const handleLogoutClick = () => {
         handleLogout(() => {
-            router.replace(AppRoutePath.Login);
+            //router.replace(AppRoutePath.Login);
         });
     };
 
