@@ -9,6 +9,12 @@ variable "environment" {
 }
 
 variable "vpc_id" {
-  description = "Target VPC ID for the EC2 security group."
+  description = "Target VPC ID for security groups."
   type        = string
+}
+
+variable "enable_admin_sg" {
+  description = "Create admin security group for SSM Session Manager access."
+  type        = bool
+  default     = true
 }

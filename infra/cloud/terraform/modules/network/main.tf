@@ -2,12 +2,12 @@ data "aws_ec2_managed_prefix_list" "cloudfront_origin_facing" {
   name = "com.amazonaws.global.cloudfront.origin-facing"
 }
 
-resource "aws_security_group" "ec2" {
-  name        = "${var.project}-${var.environment}-ec2-sg"
-  description = "Ingress only from CloudFront origin-facing network"
+# App-tier security group: origin connectivity only (CloudFront).
+resource "aws_security_group" "app" {
+  name        = "${var.project}-${var.environment}-app-sg"
+  description = "Ingress from CloudFront origin-facing network"
   vpc_id      = var.vpc_id
 
-  # Only CloudFront can reach origin ports.
   ingress {
     description     = "HTTP from CloudFront"
     from_port       = 80
@@ -16,16 +16,8 @@ resource "aws_security_group" "ec2" {
     prefix_list_ids = [data.aws_ec2_managed_prefix_list.cloudfront_origin_facing.id]
   }
 
-  # Optional TLS passthrough origin path.
-  ingress {
-    description     = "HTTPS from CloudFront"
-    from_port       = 443
-    to_port         = 443
-    protocol        = "tcp"
-    prefix_list_ids = [data.aws_ec2_managed_prefix_list.cloudfront_origin_facing.id]
-  }
-
   egress {
+    description = "Allow all outbound"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
@@ -33,8 +25,33 @@ resource "aws_security_group" "ec2" {
   }
 
   tags = {
-    Name        = "${var.project}-${var.environment}-ec2-sg"
+    Name        = "${var.project}-${var.environment}-app-sg"
     Project     = var.project
     Environment = var.environment
+    Role        = "app-tier"
+  }
+}
+
+# Admin security group: SSM Session Manager (intentionally no SSH ingress).
+resource "aws_security_group" "admin" {
+  name        = "${var.project}-${var.environment}-admin-sg"
+  description = "Admin and SSM access for debugging"
+  vpc_id      = var.vpc_id
+
+  # No ingress: SSM uses agent outbound only (VPC endpoint or NAT).
+
+  egress {
+    description = "Allow all outbound for SSM and system calls"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name        = "${var.project}-${var.environment}-admin-sg"
+    Project     = var.project
+    Environment = var.environment
+    Role        = "admin"
   }
 }

@@ -1,6 +1,11 @@
-output "ec2_security_group_id" {
-  description = "Security group ID for EC2 Docker host."
-  value       = aws_security_group.ec2.id
+output "app_security_group_id" {
+  description = "Application-tier security group ID (CloudFront origin)."
+  value       = aws_security_group.app.id
+}
+
+output "admin_security_group_id" {
+  description = "Admin security group ID (SSM Session Manager)."
+  value       = aws_security_group.admin.id
 }
 
 output "cloudfront_prefix_list_id" {

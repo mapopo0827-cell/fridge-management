@@ -34,9 +34,9 @@ variable "iam_instance_profile" {
   type        = string
 }
 
-variable "security_group_id" {
-  description = "Security group ID created by the network module."
-  type        = string
+variable "security_group_ids" {
+  description = "List of security group IDs to attach to EC2 instance (app + admin)."
+  type        = list(string)
 }
 
 variable "user_data" {
