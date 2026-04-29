@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { AuthProvider } from '@/features/auth/ui/providers/AuthProvider';
+import { AuthProvider } from '@/providers/AuthProvider';
 import { AuthenticatedAppShell } from '@/features/auth/ui/layout/AuthenticatedAppShell';
 import { loadAuthUser } from '@/features/auth/server/loader';
 import { AppRoutePath } from '@/config/routes';

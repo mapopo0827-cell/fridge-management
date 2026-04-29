@@ -1,7 +1,7 @@
 'use client';
 
 import { useContext } from 'react';
-import { AuthContext } from '@/features/auth/ui/providers/AuthProvider';
+import { AuthContext } from '@/providers/AuthProvider';
 
 export const useAuth = () => {
     const user = useContext(AuthContext);
