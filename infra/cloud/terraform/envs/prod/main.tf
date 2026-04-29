@@ -129,7 +129,7 @@ module "ec2" {
   instance_type        = var.instance_type
   key_name             = var.key_name
   iam_instance_profile = module.iam.instance_profile_name
-  security_group_ids   = [module.network.ec2_security_group_id]
+  security_group_ids   = [module.network.app_security_group_id]
   user_data            = local.ec2_user_data
 }
 
