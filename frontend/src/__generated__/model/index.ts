@@ -97,7 +97,6 @@ export * from "./queryOrderParameter";
 export * from "./queryPageParameter";
 export * from "./queryPerPageParameter";
 export * from "./querySearchParameter";
-export * from "./querySortParameter";
 export * from "./registerBodyBody";
 export * from "./registerEmailBodyBody";
 export * from "./registerEmailRequest";

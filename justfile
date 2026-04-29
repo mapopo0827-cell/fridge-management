@@ -18,7 +18,7 @@ env := env("APP_ENV", "dev")
 dc := if env == "prod" { "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.prod.yml" } else { "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml" }
 app := dc + " exec app"
 artisan := app + " php artisan"
-openapi_dir := "openapi"
+openapi_dir := "schema/openapi"
 bundle_yaml := openapi_dir + "/build/bundle.yaml"
 bundle_json := openapi_dir + "/build/bundle.json"
 
@@ -179,6 +179,7 @@ openapi-clean:
 
 # OpenAPI 全生成
 openapi: openapi-bundle
+    @echo "── OpenAPI validate completed ──"
     @echo "── Enum 生成 ──"
     node {{ openapi_dir }}/scripts/generators/php-enums.mjs
     @echo "── PHP Response DTO 生成 ──"
@@ -187,7 +188,12 @@ openapi: openapi-bundle
     npx --prefix frontend openapi-zod {{ bundle_yaml }} -o frontend/src/__generated__/zod.ts
     @echo "── API クライアント生成 ──"
     npx --prefix frontend orval
-    @echo "── バリデーター生成 ──"
+    @echo "── バリデーター生成（OpenAPI起点） ──"
     node {{ openapi_dir }}/scripts/generators/validators.mjs
+    @echo "── field-labels 同期（frontend/backend） ──"
+    node {{ openapi_dir }}/scripts/generators/sync-field-labels.mjs
     npx prettier --write frontend/src/__generated__/zod.validation.ts
+    @echo "── 再生成検証（必要工程） ──"
+    test -f frontend/src/__generated__/field-labels.json
+    test -f backend/app/__Generated__/field-labels.json
     @echo "✔ openapi 全生成完了"

@@ -5,7 +5,7 @@
  *
  * openapi/build/bundle.json + frontend/src/__generated__/zod.ts
  *   → frontend/src/__generated__/zod.validation.ts
- *   → frontend/src/__generated__/field-labels.json
+ *   → schema/field-labels.json
  *   → backend/app/__Generated__/OpenApiGeneratedRules.php
  *
  * 使い方: node openapi/scripts/generators/validators.mjs
@@ -19,7 +19,7 @@ import {
     fieldsYamlPath,
     zodGeneratedPath,
     zodValidationPath,
-    fieldLabelsPath,
+    sourceFieldLabelsPath,
     phpValidationPath,
 } from '../lib/paths.mjs';
 
@@ -188,6 +188,19 @@ const buildLabelMap = (schemaNames, schemas, resolve, fieldSpecs) => {
 
     for (const name of schemaNames) walk(schemas[name], [name]);
     return labels;
+};
+
+const mergeWithSourceLabels = async (generatedLabels) => {
+    let sourceLabels = {};
+    try {
+        sourceLabels = await readJson(sourceFieldLabelsPath);
+    } catch {
+        sourceLabels = {};
+    }
+    return {
+        ...generatedLabels,
+        ...sourceLabels,
+    };
 };
 
 // ────────────────────────────────────────
@@ -516,7 +529,8 @@ run('Validator generation', async () => {
         .sort();
 
     const resolved = Object.fromEntries(candidates.map((n) => [n, resolve(schemas[n])]));
-    const labels = buildLabelMap(candidates, resolved, resolve, fieldSpecs);
+    const inferredLabels = buildLabelMap(candidates, resolved, resolve, fieldSpecs);
+    const labels = await mergeWithSourceLabels(inferredLabels);
 
     // Laravel ルール構築
     const ruleMap = {};
@@ -531,11 +545,11 @@ run('Validator generation', async () => {
     const backFile = await renderBackFile(candidates, ruleMap, labels);
 
     await writeFile(zodValidationPath, frontFile);
-    await writeFile(fieldLabelsPath, `${JSON.stringify(labels, null, 2)}\n`);
+    await writeFile(sourceFieldLabelsPath, `${JSON.stringify(labels, null, 2)}\n`);
     await writeFile(phpValidationPath, backFile);
 
     console.log(`✅ Validators generated for ${candidates.length} schemas`);
     console.log(`   → ${zodValidationPath}`);
-    console.log(`   → ${fieldLabelsPath}`);
+    console.log(`   → ${sourceFieldLabelsPath}`);
     console.log(`   → ${phpValidationPath}`);
 });

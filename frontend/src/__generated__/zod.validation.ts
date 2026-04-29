@@ -1,5 +1,5 @@
 // This file is auto-generated. Do not edit manually.
-// Source: openapi/build/bundle.json + frontend/src/__generated__/zod.ts + field-labels.json
+// Source: schema/openapi/build/bundle.json + frontend/src/__generated__/zod.ts + schema/field-labels.json
 
 import { z } from "zod";
 import { components as generatedComponents } from "./zod";
