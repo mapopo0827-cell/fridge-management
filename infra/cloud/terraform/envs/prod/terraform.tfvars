@@ -6,7 +6,7 @@ vpc_id    = "vpc-xxxxxxxx"
 subnet_id = "subnet-xxxxxxxx"
 ami_id    = "ami-xxxxxxxx"
 
-instance_type = "t3.micro"
+instance_type = "t3.small"
 key_name      = null
 enable_cloudwatch_logs = true
 enable_app_storage_access = true
