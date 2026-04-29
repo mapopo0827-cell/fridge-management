@@ -134,7 +134,7 @@ export const InventoryListCard = ({ onConsume, onDiscard, onExpire, table }: Pro
                                             <div className="flex justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                                                 <Button
                                                     variant="ghost"
-                                                    intent="primary"
+                                                    intent="delete"
                                                     size="sm"
                                                     onClick={() => onConsume(inv.id, 1)}
                                                 >

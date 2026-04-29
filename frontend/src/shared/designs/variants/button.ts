@@ -16,10 +16,12 @@ export const buttonVariants = cva(
             },
             intent: {
                 primary: "",
+                edit: "bg-green-600 text-white hover:bg-green-700 border-transparent",
+                delete: "bg-gray-100 text-black hover:bg-gray-200 border-transparent",
                 secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200 border-transparent",
                 success: "bg-green-600 text-white hover:bg-green-700 border-transparent",
                 danger: "bg-red-600 text-white hover:bg-red-700 border-transparent",
-                warning: "bg-amber-500 text-white hover:bg-amber-600 border-transparent",
+                warning: "bg-amber-100 text-amber-600 hover:bg-amber-200 border-transparent",
             },
             size: {
                 sm: "h-10 px-4 text-sm",

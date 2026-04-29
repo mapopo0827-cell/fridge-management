@@ -22,7 +22,7 @@ export const DashboardPage = async ({ searchParams }: Props) => {
             <PageHeader
                 iconName="layoutDashboard"
                 title="ダッシュボード"
-                description="在庫・保管場所・期限状況を俯瞰できます"
+                description="在庫・保管場所・期限状況を確認できます"
             />
 
             <Suspense fallback={<SkeletonCard cards={4} className="md:grid-cols-2 lg:grid-cols-4" />}>
