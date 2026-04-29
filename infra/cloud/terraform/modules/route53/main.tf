@@ -1,5 +1,5 @@
-resource "aws_route53_record" "app" {
-  zone_id = data.aws_route53_zone.main.zone_id
+resource "aws_route53_record" "app_a" {
+  zone_id = var.zone_id
   name    = var.app_domain_name
   type    = "A"
 

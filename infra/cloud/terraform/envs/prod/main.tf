@@ -25,7 +25,6 @@ provider "aws" {
   }
 }
 
-# CloudFront certificates must be created in us-east-1.
 provider "aws" {
   alias  = "us_east_1"
   region = "us-east-1"
@@ -39,17 +38,16 @@ provider "aws" {
   }
 }
 
+resource "aws_route53_zone" "main" {
+  name = var.route53_zone_name
+}
+
 locals {
   ec2_user_data = templatefile("${path.root}/../../user_data/ec2_bootstrap.sh", {
     compose_config_bucket     = var.compose_config_bucket_name
     compose_config_key        = var.compose_config_key
     origin_verify_header_value = random_string.origin_verify.result
   })
-}
-
-data "aws_route53_zone" "selected" {
-  name         = var.route53_zone_name
-  private_zone = false
 }
 
 resource "random_string" "origin_verify" {
@@ -78,7 +76,7 @@ resource "aws_route53_record" "acm_validation" {
     }
   }
 
-  zone_id = data.aws_route53_zone.selected.zone_id
+  zone_id = aws_route53_zone.main.zone_id
   name    = each.value.name
   type    = each.value.type
   records = [each.value.record]
@@ -151,48 +149,16 @@ module "cloudfront" {
 module "route53" {
   source = "../../modules/route53"
 
-  zone_id                   = data.aws_route53_zone.selected.zone_id
+  zone_id                   = aws_route53_zone.main.zone_id
   app_domain_name           = var.app_domain_name
   cloudfront_domain_name    = module.cloudfront.domain_name
   cloudfront_hosted_zone_id = module.cloudfront.hosted_zone_id
 }
 
-output "ec2_public_ip" {
-  description = "Public IP of application EC2 instance."
-  value       = module.ec2.public_ip
-}
-
-output "ec2_public_dns" {
-  description = "Public DNS of EC2 origin host."
-  value       = module.ec2.public_dns
-}
-
-output "network_ec2_security_group_id" {
-  description = "EC2 security group managed by network module."
-  value       = module.network.ec2_security_group_id
-}
-
-output "s3_bucket_name" {
-  description = "S3 bucket name for application uploads."
-  value       = module.s3.bucket_name
-}
-
-output "s3_bucket_arn" {
-  description = "S3 bucket ARN for application uploads."
-  value       = module.s3.bucket_arn
-}
-
-output "ec2_instance_profile_name" {
-  description = "EC2 instance profile managed by IAM module."
-  value       = module.iam.instance_profile_name
-}
-
 output "cloudfront_domain_name" {
-  description = "CloudFront distribution domain name."
-  value       = module.cloudfront.domain_name
+  value = module.cloudfront.domain_name
 }
 
 output "application_fqdn" {
-  description = "Route53 application DNS name fronted by CloudFront."
-  value       = module.route53.fqdn
+  value = module.route53.fqdn
 }
