@@ -2,9 +2,9 @@ aws_region = "ap-northeast-1"
 project    = "fridge-management"
 environment = "dev"
 
-vpc_id    = "vpc-xxxxxxxx"
-subnet_id = "subnet-xxxxxxxx"
-ami_id    = "ami-xxxxxxxx"
+vpc_id    = "vpc-0208ec83faa574981"
+subnet_id = "subnet-0bedb21a8721c5b6d"
+ami_id    = "ami-06e372c0bae1185d1"
 
 instance_type = "t3.small"
 key_name      = null
