@@ -1,0 +1,6 @@
+InventoryHistorySort:
+  type: string
+  description: 在庫履歴一覧のソート対象カラム
+  enum:
+    - event_type
+    - created_at

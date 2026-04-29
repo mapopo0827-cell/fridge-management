@@ -156,6 +156,15 @@ QueryInventorySort:
   schema:
     $ref: "./enums/inventory-sort.yaml#/InventorySort"
 
+QueryInventoryHistorySort:
+  name: sort
+  in: query
+  required: false
+  description: 在庫履歴一覧のソート対象カラム
+  example: created_at
+  schema:
+    $ref: "./enums/inventory-history-sort.yaml#/InventoryHistorySort"
+
 QueryCategorySort:
   name: sort
   in: query

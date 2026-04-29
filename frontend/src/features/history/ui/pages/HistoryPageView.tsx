@@ -1,6 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import type { PageInfo } from '@/__generated__/model';
+import { useHistoryTable } from '@/features/history/hooks/useHistoryTable';
 import { HistoryListCard } from '@/features/history/ui/components/HistoryListCard';
 import type { HistoryListItem } from '@/features/history/view-models/HistoryListItem';
 import { Container, PageHeader } from '@/shared/components';
@@ -10,9 +12,12 @@ import { transitionNormal } from '@/shared/designs/animations/transitions';
 
 interface Props {
     histories: HistoryListItem[];
+    pageInfo: PageInfo;
 }
 
-export const HistoryPageView = ({ histories }: Props) => {
+export const HistoryPageView = ({ histories, pageInfo }: Props) => {
+    const table = useHistoryTable({ histories, pageInfo });
+
     return (
         <Container size="md">
             <motion.div
@@ -24,10 +29,16 @@ export const HistoryPageView = ({ histories }: Props) => {
                 <PageHeader
                     iconName="history"
                     title="在庫履歴"
-                    description={`${histories.length}件の操作記録`}
+                    description={`${pageInfo.totalItems}件の操作記録`}
                 />
                 <motion.div variants={fadeUp} transition={transitionNormal}>
-                    <HistoryListCard histories={histories} />
+                    <HistoryListCard
+                        table={table.table}
+                        searchQuery={table.searchQuery}
+                        onSearchChange={table.onSearchChange}
+                        pageInfo={pageInfo}
+                        onPageChange={table.onPageChange}
+                    />
                 </motion.div>
             </motion.div>
         </Container>

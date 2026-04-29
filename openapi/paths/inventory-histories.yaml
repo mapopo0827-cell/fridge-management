@@ -8,6 +8,9 @@ get:
     - $ref: "../components/parameters.yaml#/PathInventoryId"
     - $ref: "../components/parameters.yaml#/QueryPage"
     - $ref: "../components/parameters.yaml#/QueryPerPage"
+    - $ref: "../components/parameters.yaml#/QuerySearch"
+    - $ref: "../components/parameters.yaml#/QueryOrder"
+    - $ref: "../components/parameters.yaml#/QueryInventoryHistorySort"
   responses:
     "200":
       description: 在庫履歴一覧

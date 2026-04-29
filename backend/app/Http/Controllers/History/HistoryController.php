@@ -39,10 +39,9 @@ final class HistoryController extends BaseController
     {
         return ApiResponse::success(
             data: $this->factory->fromList(
-                result: $this->query->paginate(
+                result: $this->query->list(
                     inventoryId: $inventory->id,
-                    page: $request->page(),
-                    perPage: $request->perPage(),
+                    query: $request->listQuery(),
                 ),
             ),
         );

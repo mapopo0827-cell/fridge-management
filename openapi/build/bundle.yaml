@@ -803,6 +803,9 @@ paths:
         - $ref: '#/components/parameters/PathInventoryId'
         - $ref: '#/components/parameters/QueryPage'
         - $ref: '#/components/parameters/QueryPerPage'
+        - $ref: '#/components/parameters/QuerySearch'
+        - $ref: '#/components/parameters/QueryOrder'
+        - $ref: '#/components/parameters/QueryInventoryHistorySort'
       responses:
         '200':
           description: 在庫履歴一覧
@@ -1792,6 +1795,12 @@ components:
         - expired_at
         - created_at
         - updated_at
+    InventoryHistorySort:
+      type: string
+      description: 在庫履歴一覧のソート対象カラム
+      enum:
+        - event_type
+        - created_at
   parameters:
     QueryPage:
       name: page
@@ -1934,6 +1943,14 @@ components:
         type: string
         minLength: 26
         maxLength: 26
+    QueryInventoryHistorySort:
+      name: sort
+      in: query
+      required: false
+      description: 在庫履歴一覧のソート対象カラム
+      example: created_at
+      schema:
+        $ref: '#/components/schemas/InventoryHistorySort'
     PathAnalysisId:
       name: analysisId
       in: path

@@ -5822,6 +5822,48 @@
               "maximum": 100,
               "default": 20
             }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "部分一致のフリーワード検索文字列",
+            "example": "apple",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "ソート方向（昇順または降順）",
+            "example": "asc",
+            "schema": {
+              "type": "string",
+              "description": "並び順の種別",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "在庫履歴一覧のソート対象カラム",
+            "example": "created_at",
+            "schema": {
+              "type": "string",
+              "description": "在庫履歴一覧のソート対象カラム",
+              "enum": [
+                "event_type",
+                "created_at"
+              ]
+            }
           }
         ],
         "responses": {
@@ -7982,6 +8024,14 @@
           "created_at",
           "updated_at"
         ]
+      },
+      "InventoryHistorySort": {
+        "type": "string",
+        "description": "在庫履歴一覧のソート対象カラム",
+        "enum": [
+          "event_type",
+          "created_at"
+        ]
       }
     },
     "parameters": {
@@ -8186,6 +8236,21 @@
           "type": "string",
           "minLength": 26,
           "maxLength": 26
+        }
+      },
+      "QueryInventoryHistorySort": {
+        "name": "sort",
+        "in": "query",
+        "required": false,
+        "description": "在庫履歴一覧のソート対象カラム",
+        "example": "created_at",
+        "schema": {
+          "type": "string",
+          "description": "在庫履歴一覧のソート対象カラム",
+          "enum": [
+            "event_type",
+            "created_at"
+          ]
         }
       },
       "PathAnalysisId": {

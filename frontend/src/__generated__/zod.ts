@@ -269,6 +269,11 @@ export namespace components.schemas {
    * @enum {string}
    */
   export const InventorySort = z.enum(["quantity", "expired_at", "created_at", "updated_at"]);
+  /**
+   * @description 在庫履歴一覧のソート対象カラム 
+   * @enum {string}
+   */
+  export const InventoryHistorySort = z.enum(["event_type", "created_at"]);
 }
 export namespace components.responses {
   /** @description バリデーションエラー */
@@ -362,6 +367,11 @@ export namespace components.parameters {
   export const QueryInventorySort = components["schemas"]["InventorySort"];
   /** @description 在庫ID（ULID） */
   export const PathInventoryId = z.string();
+  /**
+   * @description 在庫履歴一覧のソート対象カラム 
+   * @example created_at
+   */
+  export const QueryInventoryHistorySort = components["schemas"]["InventoryHistorySort"];
   /** @description 解析ID（ULID） */
   export const PathAnalysisId = z.string();
 }

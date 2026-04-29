@@ -22,6 +22,9 @@ JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信
  */
 import type { QueryPageParameter } from "./queryPageParameter";
 import type { QueryPerPageParameter } from "./queryPerPageParameter";
+import type { QuerySearchParameter } from "./querySearchParameter";
+import type { QueryOrderParameter } from "./queryOrderParameter";
+import type { QueryInventoryHistorySortParameter } from "./queryInventoryHistorySortParameter";
 
 export type ListInventoryHistoriesParams = {
   /**
@@ -32,4 +35,16 @@ export type ListInventoryHistoriesParams = {
    * 1ページあたりの件数（デフォルト20）
    */
   perPage?: QueryPerPageParameter;
+  /**
+   * 部分一致のフリーワード検索文字列
+   */
+  q?: QuerySearchParameter;
+  /**
+   * ソート方向（昇順または降順）
+   */
+  order?: QueryOrderParameter;
+  /**
+   * 在庫履歴一覧のソート対象カラム
+   */
+  sort?: QueryInventoryHistorySortParameter;
 };
