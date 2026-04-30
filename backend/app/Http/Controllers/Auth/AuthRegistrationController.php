@@ -56,6 +56,7 @@ final class AuthRegistrationController extends BaseController
             data: $this->service->registerPassword(
                 registrationId: (string) $validated['registrationId'],
                 password: new Password($validated['password']),
+                passwordConfirmation: new Password($validated['password_confirmation']),
                 ipAddress: (string) $request->ip(),
             ),
             status: Response::HTTP_CREATED,

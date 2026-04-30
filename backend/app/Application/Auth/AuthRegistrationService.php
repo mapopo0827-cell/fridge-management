@@ -104,8 +104,13 @@ final class AuthRegistrationService extends BaseService
     public function registerPassword(
         string $registrationId,
         Password $password,
+        Password $passwordConfirmation,
         string $ipAddress,
     ): array {
+        if ($password->value() !== $passwordConfirmation->value()) {
+            throw new DomainException('パスワードが一致しません', 'PASSWORD_MISMATCH');
+        }
+
         $this->guard->assertPasswordRateLimit($registrationId, $ipAddress);
 
         $registration = $this->getRequiredRegistration($registrationId);
