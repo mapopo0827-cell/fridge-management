@@ -13,22 +13,28 @@ use App\Models\Food;
  */
 final class FoodQuery extends BaseQuery
 {
-    public function findById(string $foodId): ?Food
+    public function findById(string $foodId, string $userId): ?Food
     {
         return Food::query()
             ->with('categoryMaster')
-            ->find($foodId);
+            ->where('id', $foodId)
+            ->where('user_id', $userId)
+            ->first();
     }
 
-    /**
-     * 食材一覧をページネーション付きで取得する。
-     *
-     * @param ListQuery $query 一覧取得クエリ
-     * @return array{items: Food[], paginator: LengthAwarePaginator} 食材一覧
-     */
-    public function list(ListQuery $query): array
+    public function existsById(string $foodId, string $userId): bool
     {
-        $builder = Food::query()->with('categoryMaster');
+        return Food::query()
+            ->where('id', $foodId)
+            ->where('user_id', $userId)
+            ->exists();
+    }
+
+    public function list(ListQuery $query, string $userId): array
+    {
+        $builder = Food::query()
+            ->with('categoryMaster')
+            ->where('user_id', $userId);
 
         $builder = $this->applySearch(
             query: $builder,

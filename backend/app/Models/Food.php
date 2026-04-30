@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Food extends BaseModel
 {
-    protected $table = 'm_foods';
+    protected $table = 't_foods';
 
     protected $fillable = [
         'name',
         'category_id',
+        'user_id',
     ];
 
     protected function casts(): array

@@ -73,7 +73,7 @@ final class InventoryService extends BaseService
     public function store(User $user, string $foodId): Inventory
     {
         return $this->transaction(function () use ($user, $foodId): Inventory {
-            $food = $this->foodQuery->findById($foodId);
+            $food = $this->foodQuery->findById($foodId, $user->id);
             if ($food === null) {
                 throw new DomainException('食材が見つかりません', 'FOOD_NOT_FOUND');
             }

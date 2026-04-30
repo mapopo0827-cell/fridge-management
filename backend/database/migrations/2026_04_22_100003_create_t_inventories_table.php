@@ -24,7 +24,7 @@ return new class extends Migration
 
             $table->foreignUlid('food_id')
                 ->comment('食品ID')
-                ->constrained('m_foods')
+                ->constrained('t_foods')
                 ->restrictOnDelete();
 
             $table->foreignUlid('container_id')

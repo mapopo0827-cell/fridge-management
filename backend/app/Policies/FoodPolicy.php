@@ -11,10 +11,10 @@ use App\Models\User;
  * 食材の認可ポリシー
  *
  * 設計判断:
- * - Food は user_id を持たない「共有マスタデータ」
- * - 誰でも閲覧可能（マスタ参照）
+ * - Food は user_id を持つユーザー専有データ
+ * - 閲覧・更新・削除は所有者のみ許可
  * - 作成・更新・削除は認証済みユーザー全員に許可
- * - 将来的に管理者のみに制限したい場合は create/update/delete を admin チェックに変更
+ * - 将来的に管理者のみに制限したい場合は create を admin チェックに変更
  */
 class FoodPolicy
 {
@@ -25,7 +25,7 @@ class FoodPolicy
 
     public function view(User $user, Food $food): bool
     {
-        return true;
+        return $food->user_id === $user->id;
     }
 
     public function create(User $user): bool
@@ -35,11 +35,11 @@ class FoodPolicy
 
     public function update(User $user, Food $food): bool
     {
-        return true;
+        return $food->user_id === $user->id;
     }
 
     public function delete(User $user, Food $food): bool
     {
-        return true;
+        return $food->user_id === $user->id;
     }
 }

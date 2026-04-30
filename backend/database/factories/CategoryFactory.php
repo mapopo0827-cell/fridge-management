@@ -28,7 +28,7 @@ class CategoryFactory extends Factory
         ];
 
         return [
-            'name' => fake()->randomElement($categories),
+            'name' => $this->faker->randomElement($categories),
         ];
     }
 }

@@ -15,11 +15,11 @@ class InventorySeeder extends Seeder
     public function run(): void
     {
         $users = User::all();
-        $foods = Food::all();
 
-        $users->each(function (User $user) use ($foods) {
+        $users->each(function (User $user) {
             $containers = Container::where('user_id', $user->id)->get();
-            $selectedFoods = $foods->random(min(5, $foods->count()));
+            $foods = Food::query()->where('user_id', $user->id)->get();
+            $selectedFoods = $foods->random(min(50, $foods->count()));
 
             $selectedFoods->each(function (Food $food) use ($user, $containers) {
                 Inventory::factory()->create([

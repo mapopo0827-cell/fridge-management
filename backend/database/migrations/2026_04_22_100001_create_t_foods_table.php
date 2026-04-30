@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('m_foods', function (Blueprint $table) {
+        Schema::create('t_foods', function (Blueprint $table) {
             $table->comment('食品マスタ');
 
             $table->ulid('id')
@@ -20,18 +20,26 @@ return new class extends Migration
             $table->string('name')
                 ->comment('食品名');
 
-            $table->string('category')
-                ->nullable()
-                ->comment('食品カテゴリ');
+            $table->foreignUlid('user_id')
+                ->comment('ユーザーID')
+                ->constrained('m_users')
+                ->cascadeOnDelete();
+
+            $table->foreignUlid('category_id')
+                ->comment('カテゴリID')
+                ->constrained('m_categories')
+                ->restrictOnDelete();
 
             $table->timestamps();
 
             $table->index('name');
+            $table->index('user_id');
+            $table->index('category_id');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('m_foods');
+        Schema::dropIfExists('t_foods');
     }
 };
