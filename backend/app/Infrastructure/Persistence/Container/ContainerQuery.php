@@ -11,6 +11,14 @@ use App\Models\User;
 
 final class ContainerQuery extends BaseQuery
 {
+    public function findById(string $containerId, User $user): ?Container
+    {
+        return Container::query()
+            ->where('id', $containerId)
+            ->where('user_id', $user->id)
+            ->first();
+    }
+
     public function findDefaultByUser(User $user): ?Container
     {
         return Container::query()

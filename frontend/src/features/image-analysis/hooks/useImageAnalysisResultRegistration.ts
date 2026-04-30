@@ -119,6 +119,7 @@ export const useImageAnalysisResultRegistration = () => {
                     const foodPayload = {
                         name,
                         categoryId,
+                        containerId: values.containerId,
                     };
 
                     const foodParse = validationSchemas.FoodStoreRequest.safeParse(foodPayload);

@@ -1329,6 +1329,7 @@ components:
       required:
         - name
         - categoryId
+        - containerId
       properties:
         name:
           type: string
@@ -1340,6 +1341,11 @@ components:
           minLength: 26
           maxLength: 26
           description: カテゴリID
+        containerId:
+          type: string
+          minLength: 26
+          maxLength: 26
+          description: 保管場所ID
     FoodUpdateRequest:
       type: object
       description: 食材の更新のHTTPリクエスト

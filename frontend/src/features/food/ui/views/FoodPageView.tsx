@@ -14,18 +14,19 @@ import { tableStagger } from '@/shared/designs/animations/stagger';
 interface Props {
     foods: FoodListItem[];
     categories: CategorySelectOption[];
+    containers: CategorySelectOption[];
     pageInfo: PageInfo;
 }
 
-export const FoodPageView = ({ foods, categories, pageInfo }: Props) => {
-    const { table, modal, actions } = useFoodPage({ foods, pageInfo });
+export const FoodPageView = ({ foods, categories, containers, pageInfo }: Props) => {
+    const { table, modal, actions, selectedContainerId } = useFoodPage({ foods, pageInfo, containers });
 
     return (
         <motion.div variants={tableStagger} initial="initial" animate="animate">
             <div className="space-y-10">
                 <PageHeader
                     iconName="package"
-                    title="食材マスタ"
+                    title="食材管理"
                     description={`${pageInfo.totalItems}件の食材`}
                     actions={(
                         <Button variant="solid" intent="primary" size="sm" onClick={actions.openCreate}>
@@ -40,6 +41,9 @@ export const FoodPageView = ({ foods, categories, pageInfo }: Props) => {
                     onEdit={actions.openEdit}
                     onDelete={actions.deleteFood}
                     onAddInventory={actions.addInventory}
+                    containerOptions={containers}
+                    selectedContainerId={selectedContainerId}
+                    onContainerChange={actions.setSelectedContainerId}
                     searchQuery={table.searchQuery}
                     onSearchChange={table.onSearchChange}
                     pageInfo={pageInfo}

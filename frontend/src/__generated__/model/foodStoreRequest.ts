@@ -32,6 +32,12 @@ export interface FoodStoreRequest {
    */
   categoryId: string;
   /**
+   * 保管場所ID
+   * @minLength 26
+   * @maxLength 26
+   */
+  containerId: string;
+  /**
    * 食材名
    * @minLength 1
    * @maxLength 255

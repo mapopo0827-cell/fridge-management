@@ -122,6 +122,7 @@ export namespace components.schemas {
   export const FoodStoreRequest = z.object({
     name: z.string(),
     categoryId: z.string(),
+    containerId: z.string(),
   });
   /** @description 食材の更新のHTTPリクエスト */
   export const FoodUpdateRequest = z.object({

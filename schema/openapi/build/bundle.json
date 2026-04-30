@@ -1679,7 +1679,8 @@
                 "description": "食材の新規作成のHTTPリクエスト",
                 "required": [
                   "name",
-                  "categoryId"
+                  "categoryId",
+                  "containerId"
                 ],
                 "properties": {
                   "name": {
@@ -1693,6 +1694,12 @@
                     "minLength": 26,
                     "maxLength": 26,
                     "description": "カテゴリID"
+                  },
+                  "containerId": {
+                    "type": "string",
+                    "minLength": 26,
+                    "maxLength": 26,
+                    "description": "保管場所ID"
                   }
                 }
               }
@@ -7229,7 +7236,8 @@
         "description": "食材の新規作成のHTTPリクエスト",
         "required": [
           "name",
-          "categoryId"
+          "categoryId",
+          "containerId"
         ],
         "properties": {
           "name": {
@@ -7243,6 +7251,12 @@
             "minLength": 26,
             "maxLength": 26,
             "description": "カテゴリID"
+          },
+          "containerId": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26,
+            "description": "保管場所ID"
           }
         }
       },
@@ -8404,7 +8418,8 @@
               "description": "食材の新規作成のHTTPリクエスト",
               "required": [
                 "name",
-                "categoryId"
+                "categoryId",
+                "containerId"
               ],
               "properties": {
                 "name": {
@@ -8418,6 +8433,12 @@
                   "minLength": 26,
                   "maxLength": 26,
                   "description": "カテゴリID"
+                },
+                "containerId": {
+                  "type": "string",
+                  "minLength": 26,
+                  "maxLength": 26,
+                  "description": "保管場所ID"
                 }
               }
             }

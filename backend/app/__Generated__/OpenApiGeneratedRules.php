@@ -94,6 +94,7 @@ final class OpenApiGeneratedRules
         'FoodStoreRequest' => [
             'name' => ['required', 'string', 'min:1', 'max:255'],
             'categoryId' => ['required', 'string', 'min:26', 'max:26'],
+            'containerId' => ['required', 'string', 'min:26', 'max:26'],
         ],
         'FoodUpdateRequest' => [
             'name' => ['required', 'string', 'min:1', 'max:255'],
@@ -302,6 +303,7 @@ final class OpenApiGeneratedRules
         'FoodStoreRequest' => [
             'name' => '名前',
             'categoryId' => 'カテゴリID',
+            'containerId' => 'コンテナID',
         ],
         'FoodUpdateRequest' => [
             'name' => '名前',

@@ -8,6 +8,7 @@ use App\Application\BaseService;
 use App\Data\ListQuery;
 use App\Exceptions\DomainException;
 use App\Infrastructure\Persistence\Category\CategoryQuery;
+use App\Infrastructure\Persistence\Container\ContainerQuery;
 use App\Infrastructure\Persistence\Food\FoodRepository;
 use App\Infrastructure\Persistence\Food\FoodQuery;
 use App\Models\Food;
@@ -19,6 +20,7 @@ final class FoodService extends BaseService
         private readonly FoodQuery $query,
         private readonly FoodRepository $repository,
         private readonly CategoryQuery $categoryQuery,
+        private readonly ContainerQuery $containerQuery,
     ) {}
 
     /**
@@ -39,6 +41,14 @@ final class FoodService extends BaseService
     {
         return $this->transaction(function () use ($input, $user): Food {
             $category = $this->categoryQuery->findById($input['categoryId']);
+            $container = $this->containerQuery->findById(
+                containerId: $input['containerId'],
+                user: $user,
+            );
+
+            if ($container === null) {
+                throw new DomainException('保管場所が見つかりません', 'CONTAINER_NOT_FOUND');
+            }
 
             return $this->repository->createForUser(
                 attributes: [

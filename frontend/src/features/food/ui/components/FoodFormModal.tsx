@@ -1,7 +1,6 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { FoodStoreBodyBody } from '@/__generated__/model';
 import { validationSchemas } from '@/__generated__/zod.validation';
 import { CategorySelect, Form, Input, SubmitButton, FormModal } from '@/shared/components';
 import type { CategorySelectOption } from '@/shared/components/CategorySelect';
@@ -16,7 +15,7 @@ interface Props {
     defaultValues?: FoodFormValues;
     categoryOptions: CategorySelectOption[];
     onClose: () => void;
-    onSubmit: (data: FoodStoreBodyBody) => Promise<void>;
+    onSubmit: (data: FoodFormValues) => Promise<void>;
 }
 
 export const FoodFormModal = ({ open, defaultValues, categoryOptions, onClose, onSubmit }: Props) => {
@@ -28,10 +27,10 @@ export const FoodFormModal = ({ open, defaultValues, categoryOptions, onClose, o
             onClose={onClose}
             title={isEdit ? '食材を編集' : '食材を追加'}
         >
-            <Form<FoodStoreBodyBody>
+            <Form<FoodFormValues>
                 key={defaultValues?.name ?? '__new__'}
                 formOptions={{
-                    resolver: zodResolver(validationSchemas.FoodStoreRequest),
+                    resolver: zodResolver(validationSchemas.FoodUpdateRequest),
                     defaultValues: isEdit
                         ? { name: defaultValues.name, categoryId: defaultValues.categoryId }
                         : { name: '', categoryId: '' },

@@ -179,6 +179,11 @@ export const validationSchemas = {
       .trim()
       .min(26, `${labelOf("categoryId")}は必須です。`)
       .max(26, `${labelOf("categoryId")}は26文字以内で入力してください。`),
+    containerId: z
+      .string()
+      .trim()
+      .min(26, `${labelOf("containerId")}は必須です。`)
+      .max(26, `${labelOf("containerId")}は26文字以内で入力してください。`),
   }),
   FoodUpdateRequest: generatedComponents.schemas.FoodUpdateRequest.extend({
     name: z
