@@ -9,6 +9,7 @@ import { fadeUp } from '@/shared/designs/animations/presets';
 import { transitionFast } from '@/shared/designs/animations/transitions';
 import { tableStagger } from '@/shared/designs/animations/stagger';
 import { ContainerType } from '@/__generated__/model/containerType';
+import { useSafeRowDoubleClick } from '@/shared/hooks/useSafeRowDoubleClick';
 
 export interface Props {
     onEdit: (container: ContainerListItem) => void;
@@ -32,6 +33,10 @@ export const ContainerListCard = ({ onEdit, onDelete, table }: Props) => {
     const headerGroups = table.getHeaderGroups();
     const rows = table.getRowModel().rows;
 
+    const handleRowDoubleClick = useSafeRowDoubleClick<ContainerListItem>({
+        onDoubleClick: onEdit,
+    });
+
     return (
         <div className="rounded-xl border border-gray-200/60 bg-white shadow-sm overflow-hidden">
             {rows.length === 0 ? (
@@ -45,6 +50,7 @@ export const ContainerListCard = ({ onEdit, onDelete, table }: Props) => {
                     variants={tableStagger}
                     initial="initial"
                     animate="animate"
+
                 >
                     {/* ヘッダ行 */}
                     <div className="grid grid-cols-[1fr_auto_auto] items-center gap-5 px-8 py-3.5 bg-gray-50/80 border-b border-gray-100">
@@ -74,6 +80,7 @@ export const ContainerListCard = ({ onEdit, onDelete, table }: Props) => {
                                 key={row.id}
                                 variants={fadeUp}
                                 transition={transitionFast}
+                                onDoubleClick={(e) => handleRowDoubleClick(container, e)}
                                 className="group grid grid-cols-[1fr_auto_auto] items-center gap-5 px-8 py-5 border-b last:border-b-0 border-gray-100/60 transition-colors hover:bg-gray-50/50"
                             >
                                 {/* 名称 + アイコン */}

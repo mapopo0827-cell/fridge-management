@@ -8,6 +8,7 @@ import { fadeUp } from '@/shared/designs/animations/presets';
 import { transitionFast } from '@/shared/designs/animations/transitions';
 import type { FoodListItem } from '@/features/food/view-models/FoodListItem';
 import { tableStagger } from '@/shared/designs/animations/stagger';
+import { useSafeRowDoubleClick } from '@/shared/hooks/useSafeRowDoubleClick';
 
 export interface Props {
     onEdit: (food: FoodListItem) => void;
@@ -19,6 +20,10 @@ export interface Props {
 export const FoodListCard = ({ onEdit, onDelete, onAddInventory, table }: Props) => {
     const headerGroups = table.getHeaderGroups();
     const rows = table.getRowModel().rows;
+
+    const handleRowDoubleClick = useSafeRowDoubleClick<FoodListItem>({
+        onDoubleClick: onEdit,
+    });
 
     return (
         <div className="rounded-xl border border-gray-200/60 bg-white shadow-sm overflow-hidden">
@@ -60,6 +65,7 @@ export const FoodListCard = ({ onEdit, onDelete, onAddInventory, table }: Props)
                                 key={row.id}
                                 variants={fadeUp}
                                 transition={transitionFast}
+                                onDoubleClick={(e) => handleRowDoubleClick(food, e)}
                                 className="group grid grid-cols-[1fr_auto_auto] items-center gap-5 px-8 py-5 border-b last:border-b-0 border-gray-100/60 transition-colors hover:bg-gray-50/50"
                             >
                                 {/* 名称 + アイコン */}

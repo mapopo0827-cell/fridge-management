@@ -11,6 +11,7 @@ import { AppRoutePath } from '@/config/routes';
 import type { InventoryListItem } from '@/features/inventory/view-models/InventoryListItem';
 import type { Table } from '@tanstack/react-table';
 import { tableStagger } from '@/shared/designs/animations/stagger';
+import { useSafeRowDoubleClick } from '@/shared/hooks/useSafeRowDoubleClick';
 
 export interface Props {
     onConsume: (id: string, quantity: number) => void;
@@ -23,6 +24,10 @@ export interface Props {
 export const InventoryListCard = ({ onConsume, onDiscard, onExpire, onEdit, table }: Props) => {
     const headerGroups = table.getHeaderGroups();
     const rows = table.getRowModel().rows;
+
+    const handleRowDoubleClick = useSafeRowDoubleClick<InventoryListItem>({
+        onDoubleClick: onEdit,
+    });
 
     return (
         <div className="rounded-xl border border-gray-200/60 bg-white shadow-sm overflow-hidden">
@@ -83,6 +88,7 @@ export const InventoryListCard = ({ onConsume, onDiscard, onExpire, onEdit, tabl
                                         key={row.id}
                                         variants={fadeUp}
                                         transition={transitionFast}
+                                        onDoubleClick={(e) => handleRowDoubleClick(inv, e)}
                                         className="group border-b border-gray-100/60 last:border-b-0 transition-colors hover:bg-gray-50/50"
                                     >
                                         {/* ステータスバー */}
