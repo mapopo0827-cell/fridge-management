@@ -33,7 +33,7 @@ Route::middleware(['auth:api', 'throttle:60,1'])->group(function () {
     // ユーザー
     Route::get('/user', [UserProfileController::class, 'show']);
     Route::put('/user', [UserProfileController::class, 'update']);
-    // TODO:使ってない
+    // TODO:これから使う
     Route::get('/users', [UserController::class, 'index']);
     Route::get('/users/{user}', [UserController::class, 'show']);
 

@@ -97,7 +97,6 @@ final class ContainerController extends BaseController
      */
     public function destroy(Container $container): JsonResponse
     {
-        // TODO:権限の設定位置ここでいいの？→権限実装時に一緒に修正
         $this->authorize('delete', $container);
 
         $this->service->delete(container: $container);

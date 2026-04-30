@@ -15,7 +15,6 @@ final class FoodIndexRequest extends BaseRequest
 {
     public function rules(): array
     {
-        // TODO: 自動出力で出したい
         return array_merge(parent::rules(), [
             'sort' => ['nullable', 'string', Rule::in(array_column(FoodSort::cases(), 'value'))],
             'order' => ['nullable', 'string', 'in:asc,desc'],

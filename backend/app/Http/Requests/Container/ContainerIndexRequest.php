@@ -15,7 +15,6 @@ final class ContainerIndexRequest extends BaseRequest
 {
     public function rules(): array
     {
-        // TODO:これ自動生成いける？
         return array_merge(parent::rules(), [
             'sort' => ['nullable', 'string', Rule::in(array_column(ContainerSort::cases(), 'value'))],
             'order' => ['nullable', 'string', 'in:asc,desc'],

@@ -18,17 +18,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
-/**
- * 画像解析ジョブ
- *
- * 薄いジョブ。ロジックはInfrastructure層に委譲する。
- * - 冪等性チェック（completed/failedはスキップ）
- * - status更新（pending → processing → completed / failed）
- * - リトライ不要な例外は即 fail()
- * - 画像削除はJob完了後のみ
- * 
- * TODO:確認
- */
 final class AnalyzeImageJob implements ShouldQueue
 {
     use Dispatchable;
