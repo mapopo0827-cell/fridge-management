@@ -1,0 +1,20 @@
+InventoryUpdateRequest:
+  type: object
+  description: 在庫の編集のHTTPリクエスト
+  required:
+    - containerId
+    - quantity
+  properties:
+    containerId:
+      type: string
+      minLength: 26
+      maxLength: 26
+      description: 保管場所ID（ULID）
+    quantity:
+      type: integer
+      minimum: 0
+      description: 数量
+    expiredAt:
+      type: string
+      format: date
+      description: 消費期限（YYYY-MM-DD）

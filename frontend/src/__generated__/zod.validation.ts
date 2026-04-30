@@ -228,6 +228,7 @@ export const validationSchemas = {
         "expired",
         "discarded",
         "deleted",
+        "updated",
       ]),
       payload: z.record(z.string(), z.unknown()),
       operatedBy: z
@@ -267,7 +268,6 @@ export const validationSchemas = {
       .min(1, `${labelOf("containerId")}は必須です。`),
     quantity: z.number().int().min(0),
     expiredAt: z.string().trim().nullable().optional(),
-    lotNo: z.string().trim().nullable().optional(),
     food: z
       .object({
         id: z
@@ -335,6 +335,16 @@ export const validationSchemas = {
         .trim()
         .min(26, `${labelOf("foodId")}は必須です。`)
         .max(26, `${labelOf("foodId")}は26文字以内で入力してください。`),
+    }),
+  InventoryUpdateRequest:
+    generatedComponents.schemas.InventoryUpdateRequest.extend({
+      containerId: z
+        .string()
+        .trim()
+        .min(26, `${labelOf("containerId")}は必須です。`)
+        .max(26, `${labelOf("containerId")}は26文字以内で入力してください。`),
+      quantity: z.number().int().min(0),
+      expiredAt: z.string().trim().optional(),
     }),
   LoginRequest: generatedComponents.schemas.LoginRequest.extend({
     email: z

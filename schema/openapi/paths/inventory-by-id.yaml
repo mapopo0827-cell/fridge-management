@@ -1,3 +1,31 @@
+patch:
+  operationId: updateInventory
+  tags:
+    - Inventory
+  summary: 在庫の編集
+  description: |
+    在庫の保管場所・数量・消費期限を直接更新する。
+    履歴に `updated` イベントが記録される。
+  parameters:
+    - $ref: "../components/parameters.yaml#/PathInventoryId"
+  requestBody:
+    $ref: "../components/request-bodies.yaml#/InventoryUpdateBody"
+  responses:
+    "200":
+      description: 更新成功
+      content:
+        application/json:
+          schema:
+            $ref: "../components/schemas/inventory/inventory-response.yaml#/InventoryRespon\
+              se"
+    "401":
+      $ref: "../components/responses.yaml#/Unauthorized"
+    "404":
+      $ref: "../components/responses.yaml#/NotFound"
+    "422":
+      $ref: "../components/responses.yaml#/ValidationError"
+    "500":
+      $ref: "../components/responses.yaml#/InternalServerError"
 get:
   operationId: getInventory
   tags:

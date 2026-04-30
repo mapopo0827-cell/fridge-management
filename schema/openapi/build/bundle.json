@@ -3718,12 +3718,6 @@
                             "description": "賞味期限",
                             "example": "2026-05-01"
                           },
-                          "lotNo": {
-                            "type": "string",
-                            "nullable": true,
-                            "description": "ロット識別子",
-                            "example": "LOT-20260412-001"
-                          },
                           "food": {
                             "type": "object",
                             "description": "食材情報のHTTPレスポンス",
@@ -4032,12 +4026,6 @@
                       "description": "賞味期限",
                       "example": "2026-05-01"
                     },
-                    "lotNo": {
-                      "type": "string",
-                      "nullable": true,
-                      "description": "ロット識別子",
-                      "example": "LOT-20260412-001"
-                    },
                     "food": {
                       "type": "object",
                       "description": "食材情報のHTTPレスポンス",
@@ -4232,6 +4220,320 @@
       }
     },
     "/inventories/{inventoryId}": {
+      "patch": {
+        "operationId": "updateInventory",
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "在庫の編集",
+        "description": "在庫の保管場所・数量・消費期限を直接更新する。\n履歴に `updated` イベントが記録される。\n",
+        "parameters": [
+          {
+            "name": "inventoryId",
+            "in": "path",
+            "required": true,
+            "description": "在庫ID（ULID）",
+            "schema": {
+              "type": "string",
+              "minLength": 26,
+              "maxLength": 26
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "在庫の編集のHTTPリクエスト",
+                "required": [
+                  "containerId",
+                  "quantity"
+                ],
+                "properties": {
+                  "containerId": {
+                    "type": "string",
+                    "minLength": 26,
+                    "maxLength": 26,
+                    "description": "保管場所ID（ULID）"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "数量"
+                  },
+                  "expiredAt": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "消費期限（YYYY-MM-DD）"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "在庫情報のHTTPレスポンス",
+                  "required": [
+                    "id",
+                    "userId",
+                    "foodId",
+                    "containerId",
+                    "quantity",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "在庫ID（ULID）",
+                      "example": "01HXYZ1234567890ABCDEFGHIJ"
+                    },
+                    "userId": {
+                      "type": "string",
+                      "description": "ユーザーID（ULID）"
+                    },
+                    "foodId": {
+                      "type": "string",
+                      "description": "食材ID（ULID）"
+                    },
+                    "containerId": {
+                      "type": "string",
+                      "description": "保管場所ID（ULID）"
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "数量",
+                      "example": 500
+                    },
+                    "expiredAt": {
+                      "type": "string",
+                      "format": "date",
+                      "nullable": true,
+                      "description": "賞味期限",
+                      "example": "2026-05-01"
+                    },
+                    "food": {
+                      "type": "object",
+                      "description": "食材情報のHTTPレスポンス",
+                      "required": [
+                        "id",
+                        "name",
+                        "categoryId",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "食材ID（ULID）",
+                          "example": "01HXYZ1234567890ABCDEFGHIJ"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "食材名",
+                          "example": "鶏むね肉"
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "カテゴリID",
+                          "example": "01HXYZ1234567890ABCDEFGHIJ"
+                        },
+                        "categoryName": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "カテゴリ名",
+                          "example": "肉類"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "登録日時"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "更新日時"
+                        }
+                      }
+                    },
+                    "container": {
+                      "type": "object",
+                      "description": "保管場所情報のHTTPレスポンス",
+                      "required": [
+                        "id",
+                        "userId",
+                        "name",
+                        "type",
+                        "createdAt",
+                        "updatedAt"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "保管場所ID（ULID）",
+                          "example": "01HXYZ1234567890ABCDEFGHIJ"
+                        },
+                        "userId": {
+                          "type": "string",
+                          "description": "所有ユーザーID（ULID）",
+                          "example": "01HXYZ1234567890ABCDEFGHIJ"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "保管場所名",
+                          "example": "冷蔵庫A"
+                        },
+                        "type": {
+                          "type": "string",
+                          "description": "保管場所の種別",
+                          "enum": [
+                            "fridge",
+                            "freezer",
+                            "room"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "登録日時"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "更新日時"
+                        }
+                      }
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "登録日時"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "更新日時"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "認証エラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "エラー発生時のHTTPレスポンス",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "エラーが発生しました",
+                      "description": "ユーザー向けエラーメッセージ"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "リソース未存在エラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "エラー発生時のHTTPレスポンス",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "エラーが発生しました",
+                      "description": "ユーザー向けエラーメッセージ"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "バリデーションエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "バリデーションエラー発生時のHTTPレスポンス",
+                  "required": [
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "バリデーションエラーの総括メッセージ",
+                      "example": "バリデーションエラー"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "description": "フィールド名 → エラーメッセージ配列のマップ",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "example": {
+                        "email": [
+                          "メールアドレスは必須です。"
+                        ],
+                        "password": [
+                          "パスワードは8文字以上で入力してください。"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "エラー発生時のHTTPレスポンス",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "エラーが発生しました",
+                      "description": "ユーザー向けエラーメッセージ"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "operationId": "getInventory",
         "tags": [
@@ -4299,12 +4601,6 @@
                       "nullable": true,
                       "description": "賞味期限",
                       "example": "2026-05-01"
-                    },
-                    "lotNo": {
-                      "type": "string",
-                      "nullable": true,
-                      "description": "ロット識別子",
-                      "example": "LOT-20260412-001"
                     },
                     "food": {
                       "type": "object",
@@ -4659,12 +4955,6 @@
                       "description": "賞味期限",
                       "example": "2026-05-01"
                     },
-                    "lotNo": {
-                      "type": "string",
-                      "nullable": true,
-                      "description": "ロット識別子",
-                      "example": "LOT-20260412-001"
-                    },
                     "food": {
                       "type": "object",
                       "description": "食材情報のHTTPレスポンス",
@@ -4991,12 +5281,6 @@
                       "description": "賞味期限",
                       "example": "2026-05-01"
                     },
-                    "lotNo": {
-                      "type": "string",
-                      "nullable": true,
-                      "description": "ロット識別子",
-                      "example": "LOT-20260412-001"
-                    },
                     "food": {
                       "type": "object",
                       "description": "食材情報のHTTPレスポンス",
@@ -5280,12 +5564,6 @@
                       "description": "賞味期限",
                       "example": "2026-05-01"
                     },
-                    "lotNo": {
-                      "type": "string",
-                      "nullable": true,
-                      "description": "ロット識別子",
-                      "example": "LOT-20260412-001"
-                    },
                     "food": {
                       "type": "object",
                       "description": "食材情報のHTTPレスポンス",
@@ -5549,12 +5827,6 @@
                       "nullable": true,
                       "description": "賞味期限",
                       "example": "2026-05-01"
-                    },
-                    "lotNo": {
-                      "type": "string",
-                      "nullable": true,
-                      "description": "ロット識別子",
-                      "example": "LOT-20260412-001"
                     },
                     "food": {
                       "type": "object",
@@ -5882,7 +6154,8 @@
                               "moved",
                               "expired",
                               "discarded",
-                              "deleted"
+                              "deleted",
+                              "updated"
                             ]
                           },
                           "payload": {
@@ -6770,7 +7043,8 @@
           "moved",
           "expired",
           "discarded",
-          "deleted"
+          "deleted",
+          "updated"
         ]
       },
       "ContainerType": {
@@ -7419,12 +7693,6 @@
             "description": "賞味期限",
             "example": "2026-05-01"
           },
-          "lotNo": {
-            "type": "string",
-            "nullable": true,
-            "description": "ロット識別子",
-            "example": "LOT-20260412-001"
-          },
           "food": {
             "type": "object",
             "description": "食材情報のHTTPレスポンス",
@@ -7604,7 +7872,8 @@
               "moved",
               "expired",
               "discarded",
-              "deleted"
+              "deleted",
+              "updated"
             ]
           },
           "payload": {
@@ -7998,6 +8267,32 @@
           "created_at",
           "updated_at"
         ]
+      },
+      "InventoryUpdateRequest": {
+        "type": "object",
+        "description": "在庫の編集のHTTPリクエスト",
+        "required": [
+          "containerId",
+          "quantity"
+        ],
+        "properties": {
+          "containerId": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26,
+            "description": "保管場所ID（ULID）"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "数量"
+          },
+          "expiredAt": {
+            "type": "string",
+            "format": "date",
+            "description": "消費期限（YYYY-MM-DD）"
+          }
+        }
       },
       "InventoryHistorySort": {
         "type": "string",
@@ -8572,6 +8867,39 @@
                   "minLength": 26,
                   "maxLength": 26,
                   "description": "食材ID（ULID）"
+                }
+              }
+            }
+          }
+        }
+      },
+      "InventoryUpdateBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "在庫の編集のHTTPリクエスト",
+              "required": [
+                "containerId",
+                "quantity"
+              ],
+              "properties": {
+                "containerId": {
+                  "type": "string",
+                  "minLength": 26,
+                  "maxLength": 26,
+                  "description": "保管場所ID（ULID）"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "数量"
+                },
+                "expiredAt": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "消費期限（YYYY-MM-DD）"
                 }
               }
             }

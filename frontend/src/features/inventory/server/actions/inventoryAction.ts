@@ -8,6 +8,7 @@ import type {
     InventoryStoreBodyBody,
     InventoryConsumeBodyBody,
     InventoryMoveBodyBody,
+    InventoryUpdateBodyBody,
 } from '@/__generated__/model';
 
 /** 在庫登録 */
@@ -18,6 +19,27 @@ export async function createInventoryAction(
         () =>
             serverFetch('/inventories', {
                 method: 'POST',
+                body: JSON.stringify(payload),
+                cache: 'no-store',
+            }),
+        {
+            revalidate: [
+                { path: AppRoutePath.Inventories, type: 'layout' },
+                AppRoutePath.Dashboard,
+            ],
+        },
+    );
+}
+
+/** 在庫更新 */
+export async function updateInventoryAction(
+    id: string,
+    payload: InventoryUpdateBodyBody,
+) {
+    return runServerAction<InventoryResponse>(
+        () =>
+            serverFetch(`/inventories/${encodeURIComponent(id)}`, {
+                method: 'PATCH',
                 body: JSON.stringify(payload),
                 cache: 'no-store',
             }),

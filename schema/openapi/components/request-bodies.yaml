@@ -88,6 +88,14 @@ InventoryMoveBody:
       schema:
         $ref: "./schemas/inventory/inventory-move-request.yaml#/InventoryMoveRequest"
 
+InventoryUpdateBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/inventory/inventory-update-request.yaml#/InventoryUpdateReques\
+          t"
+
 # --- ImageAnalysis ---
 ImageUploadBody:
   required: true

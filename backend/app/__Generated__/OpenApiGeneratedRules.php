@@ -113,7 +113,7 @@ final class OpenApiGeneratedRules
         'InventoryHistoryResponse' => [
             'id' => ['required', 'string'],
             'inventoryId' => ['required', 'string'],
-            'eventType' => ['required', 'in:created,consumed,moved,expired,discarded,deleted'],
+            'eventType' => ['required', 'in:created,consumed,moved,expired,discarded,deleted,updated'],
             'payload' => ['required', 'array'],
             'operatedBy' => ['required', 'string'],
             'createdAt' => ['required', 'string'],
@@ -128,7 +128,6 @@ final class OpenApiGeneratedRules
             'containerId' => ['required', 'string'],
             'quantity' => ['required', 'integer', 'min:0'],
             'expiredAt' => ['sometimes', 'nullable', 'string'],
-            'lotNo' => ['sometimes', 'nullable', 'string'],
             'food' => ['sometimes', 'array'],
             'food.id' => ['required', 'string'],
             'food.name' => ['required', 'string'],
@@ -148,6 +147,11 @@ final class OpenApiGeneratedRules
         ],
         'InventoryStoreRequest' => [
             'foodId' => ['required', 'string', 'min:26', 'max:26'],
+        ],
+        'InventoryUpdateRequest' => [
+            'containerId' => ['required', 'string', 'min:26', 'max:26'],
+            'quantity' => ['required', 'integer', 'min:0'],
+            'expiredAt' => ['sometimes', 'string'],
         ],
         'LoginRequest' => [
             'email' => ['required', 'string', 'min:1', 'max:255', 'email'],
@@ -337,7 +341,6 @@ final class OpenApiGeneratedRules
             'containerId' => 'コンテナID',
             'quantity' => '数量',
             'expiredAt' => '有効期限',
-            'lotNo' => 'ロット番号',
             'food' => '食材',
             'food.id' => 'ID',
             'food.name' => '名前',
@@ -357,6 +360,11 @@ final class OpenApiGeneratedRules
         ],
         'InventoryStoreRequest' => [
             'foodId' => '食材ID',
+        ],
+        'InventoryUpdateRequest' => [
+            'containerId' => 'コンテナID',
+            'quantity' => '数量',
+            'expiredAt' => '有効期限',
         ],
         'LoginRequest' => [
             'email' => 'メールアドレス',

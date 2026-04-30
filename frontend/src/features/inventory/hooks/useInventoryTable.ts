@@ -53,5 +53,6 @@ export const useInventoryTable = ({ inventories, pageInfo }: UseInventoryTablePa
         consume: commands.consume,
         discard: commands.discard,
         expire: commands.expire,
+        update: commands.update,
     };
 };

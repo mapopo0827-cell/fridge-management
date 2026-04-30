@@ -120,3 +120,5 @@ export * from "./unauthorizedResponse";
 export * from "./userResponse";
 export * from "./validationErrorResponse";
 export * from "./validationErrorResponseErrors";
+export * from "./inventoryUpdateBodyBody";
+export * from "./inventoryUpdateRequest";

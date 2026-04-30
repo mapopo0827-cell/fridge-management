@@ -11,7 +11,7 @@ export namespace components.schemas {
    * @description 在庫履歴のイベント種別 
    * @enum {string}
    */
-  export const EventType = z.enum(["created", "consumed", "moved", "expired", "discarded", "deleted"]);
+  export const EventType = z.enum(["created", "consumed", "moved", "expired", "discarded", "deleted", "updated"]);
   /**
    * @description 保管場所の種別 
    * @enum {string}
@@ -156,7 +156,6 @@ export namespace components.schemas {
     containerId: z.string(),
     quantity: z.number().int(),
     expiredAt: z.string().nullable().optional(),
-    lotNo: z.string().nullable().optional(),
     food: components["schemas"]["FoodResponse"].optional(),
     container: components["schemas"]["ContainerResponse"].optional(),
     createdAt: z.string(),
@@ -269,6 +268,12 @@ export namespace components.schemas {
    * @enum {string}
    */
   export const InventorySort = z.enum(["quantity", "expired_at", "created_at", "updated_at"]);
+  /** @description 在庫の編集のHTTPリクエスト */
+  export const InventoryUpdateRequest = z.object({
+    containerId: z.string(),
+    quantity: z.number().int(),
+    expiredAt: z.string().optional(),
+  });
   /**
    * @description 在庫履歴一覧のソート対象カラム 
    * @enum {string}
@@ -429,6 +434,11 @@ export namespace components.requestBodies {
   export const InventoryStoreBody = {
     content: {
       "application/json": components["schemas"]["InventoryStoreRequest"],
+    },
+  };
+  export const InventoryUpdateBody = {
+    content: {
+      "application/json": components["schemas"]["InventoryUpdateRequest"],
     },
   };
   export const InventoryConsumeBody = {
@@ -892,6 +902,26 @@ export const operations = {
       500: components["responses"]["InternalServerError"],
     },
   },
+  updateInventory: {
+    /**
+     * 在庫の編集 
+     * @description 在庫の保管場所・数量・消費期限を直接更新する。
+     * 履歴に `updated` イベントが記録される。
+     */
+    requestBody: components["requestBodies"]["InventoryUpdateBody"],
+    responses: {
+      /** @description 更新成功 */
+      200: {
+        content: {
+          "application/json": components["schemas"]["InventoryResponse"],
+        },
+      },
+      401: components["responses"]["Unauthorized"],
+      404: components["responses"]["NotFound"],
+      422: components["responses"]["ValidationError"],
+      500: components["responses"]["InternalServerError"],
+    },
+  },
   consumeInventory: {
     /**
      * 在庫の消費 
@@ -1248,6 +1278,12 @@ export const paths = {
      * @description 在庫レコードを削除する。
      */
     delete: operations["deleteInventory"],
+    /**
+     * 在庫の編集 
+     * @description 在庫の保管場所・数量・消費期限を直接更新する。
+     * 履歴に `updated` イベントが記録される。
+     */
+    patch: operations["updateInventory"],
   },
   "/inventories/{inventoryId}/consume": {
     /**

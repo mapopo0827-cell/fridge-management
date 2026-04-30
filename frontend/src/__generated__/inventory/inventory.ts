@@ -27,6 +27,7 @@ import type {
   InventoryMoveBodyBody,
   InventoryResponse,
   InventoryStoreBodyBody,
+  InventoryUpdateBodyBody,
   ListInventories200,
   ListInventoriesParams,
 } from ".././model";
@@ -53,6 +54,23 @@ export const createInventory = <TData = AxiosResponse<InventoryResponse>>(
   options?: AxiosRequestConfig,
 ): Promise<TData> => {
   return axios.post(`/inventories`, inventoryStoreBodyBody, options);
+};
+/**
+ * 在庫の保管場所・数量・消費期限を直接更新する。
+履歴に `updated` イベントが記録される。
+
+ * @summary 在庫の編集
+ */
+export const updateInventory = <TData = AxiosResponse<InventoryResponse>>(
+  inventoryId: string,
+  inventoryUpdateBodyBody: InventoryUpdateBodyBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.patch(
+    `/inventories/${inventoryId}`,
+    inventoryUpdateBodyBody,
+    options,
+  );
 };
 /**
  * 指定在庫の詳細情報を返す。
@@ -135,6 +153,7 @@ export const discardInventory = <TData = AxiosResponse<InventoryResponse>>(
 };
 export type ListInventoriesResult = AxiosResponse<ListInventories200>;
 export type CreateInventoryResult = AxiosResponse<InventoryResponse>;
+export type UpdateInventoryResult = AxiosResponse<InventoryResponse>;
 export type GetInventoryResult = AxiosResponse<InventoryResponse>;
 export type DeleteInventoryResult = AxiosResponse<void>;
 export type ConsumeInventoryResult = AxiosResponse<InventoryResponse>;

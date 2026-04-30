@@ -19,4 +19,5 @@ enum EventType: string
     case EXPIRED = 'expired';
     case DISCARDED = 'discarded';
     case DELETED = 'deleted';
+    case UPDATED = 'updated';
 }

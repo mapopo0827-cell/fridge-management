@@ -239,6 +239,61 @@ final class InventoryService extends BaseService
     }
 
     /**
+     * 在庫を編集する
+     *
+     * @param Inventory $inventory 在庫
+     * @param string $containerId 保管場所ID
+     * @param int $quantity 数量
+     * @param string|null $expiredAt 消費期限
+     * @param User $user 操作ユーザー
+     * @return Inventory 在庫
+     */
+    public function update(Inventory $inventory, string $containerId, int $quantity, ?string $expiredAt, User $user): Inventory
+    {
+        return $this->transaction(function () use ($inventory, $containerId, $quantity, $expiredAt, $user): Inventory {
+            if ($quantity < 0) {
+                throw new DomainException('数量は0以上で指定してください', 'INVALID_QUANTITY');
+            }
+
+            $container = $this->containerQuery->findById($containerId, $user);
+            if ($container === null) {
+                throw new DomainException('指定された保管場所が見つかりません', 'CONTAINER_NOT_FOUND');
+            }
+
+            $before = [
+                'containerId' => $inventory->container_id,
+                'quantity' => $inventory->quantity,
+                'expiredAt' => $inventory->expired_at,
+            ];
+
+            $inventory = $this->repository->update(
+                model: $inventory,
+                attributes: [
+                    'container_id' => $containerId,
+                    'quantity' => $quantity,
+                    'expired_at' => $expiredAt,
+                ],
+            );
+
+            $this->repository->createHistory(
+                inventory: $inventory,
+                eventType: EventType::UPDATED,
+                user: $user,
+                payload: [
+                    'before' => $before,
+                    'after' => [
+                        'containerId' => $inventory->container_id,
+                        'quantity' => $inventory->quantity,
+                        'expiredAt' => $inventory->expired_at,
+                    ],
+                ],
+            );
+
+            return $inventory->load(['food', 'container']);
+        });
+    }
+
+    /**
      * 在庫を廃棄する
      *
      * @param Inventory $inventory 在庫

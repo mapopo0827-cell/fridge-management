@@ -59,6 +59,7 @@ Route::middleware(['auth:api', 'throttle:60,1'])->group(function () {
     Route::get('/inventories', [InventoryController::class, 'index']);
     Route::post('/inventories', [InventoryController::class, 'store']);
     Route::get('/inventories/{inventory}', [InventoryController::class, 'show']);
+    Route::patch('/inventories/{inventory}', [InventoryController::class, 'update']);
     Route::delete('/inventories/{inventory}', [InventoryController::class, 'destroy']);
     Route::post('/inventories/{inventory}/consume', [InventoryController::class, 'consume']);
     Route::post('/inventories/{inventory}/move', [InventoryController::class, 'move']);

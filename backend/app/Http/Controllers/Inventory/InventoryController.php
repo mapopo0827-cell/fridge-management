@@ -10,6 +10,7 @@ use App\Http\Requests\Inventory\InventoryIndexRequest;
 use App\Http\Requests\Inventory\InventoryStoreRequest;
 use App\Http\Requests\Inventory\InventoryConsumeRequest;
 use App\Http\Requests\Inventory\InventoryMoveRequest;
+use App\Http\Requests\Inventory\InventoryUpdateRequest;
 use App\Http\Responses\ApiResponse;
 use App\Http\Responses\Factories\InventoryResponseFactory;
 use App\Models\Inventory;
@@ -108,6 +109,31 @@ final class InventoryController extends BaseController
         );
 
         return ApiResponse::success(status: Response::HTTP_NO_CONTENT);
+    }
+
+    /**
+     * 在庫を編集する。
+     *
+     * @param InventoryUpdateRequest $request HTTPリクエスト
+     * @param Inventory $inventory 在庫
+     * @return JsonResponse JSONレスポンス
+     */
+    public function update(InventoryUpdateRequest $request, Inventory $inventory): JsonResponse
+    {
+        $this->authorize('operate', $inventory);
+        $validated = $request->validated();
+
+        return ApiResponse::success(
+            data: $this->factory->fromInventory(
+                inventory: $this->service->update(
+                    inventory: $inventory,
+                    containerId: (string) $validated['containerId'],
+                    quantity: (int) $validated['quantity'],
+                    expiredAt: isset($validated['expiredAt']) ? (string) $validated['expiredAt'] : null,
+                    user: $this->resolveAuthUser(),
+                ),
+            ),
+        );
     }
 
     /**

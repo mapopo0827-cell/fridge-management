@@ -43,11 +43,6 @@ export interface InventoryResponse {
   /** 在庫ID（ULID） */
   id: string;
   /**
-   * ロット識別子
-   * @nullable
-   */
-  lotNo?: string | null;
-  /**
    * 数量
    * @minimum 0
    */

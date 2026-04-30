@@ -24,7 +24,6 @@ final readonly class InventoryResponse
         public string $createdAt,
         public string $updatedAt,
         public ?string $expiredAt = null,
-        public ?string $lotNo = null,
         public ?FoodResponse $food = null,
         public ?ContainerResponse $container = null,
     ) {}

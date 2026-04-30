@@ -16,10 +16,11 @@ export interface Props {
     onConsume: (id: string, quantity: number) => void;
     onDiscard: (id: string) => void;
     onExpire: (id: string) => void;
+    onEdit: (item: InventoryListItem) => void;
     table: Table<InventoryListItem>;
 }
 
-export const InventoryListCard = ({ onConsume, onDiscard, onExpire, table }: Props) => {
+export const InventoryListCard = ({ onConsume, onDiscard, onExpire, onEdit, table }: Props) => {
     const headerGroups = table.getHeaderGroups();
     const rows = table.getRowModel().rows;
 
@@ -132,6 +133,14 @@ export const InventoryListCard = ({ onConsume, onDiscard, onExpire, table }: Pro
                                         {/* 操作ボタン: hover で表示 */}
                                         <td className="px-7 py-5">
                                             <div className="flex justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                                                <Button
+                                                    variant="ghost"
+                                                    intent="primary"
+                                                    size="sm"
+                                                    onClick={() => onEdit(inv)}
+                                                >
+                                                    編集
+                                                </Button>
                                                 <Button
                                                     variant="ghost"
                                                     intent="delete"

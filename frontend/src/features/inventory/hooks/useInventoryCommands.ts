@@ -10,6 +10,7 @@ import {
     moveInventoryAction,
     expireInventoryAction,
     discardInventoryAction,
+    updateInventoryAction,
 } from '@/features/inventory/server/actions/inventoryAction';
 import type { ActionResult } from '@/shared/actions/type';
 
@@ -72,11 +73,30 @@ export const useInventoryCommands = () => {
         });
     };
 
+    const update = (
+        id: string,
+        payload: { containerId: string; quantity: number; expiredAt?: string },
+        onSuccess?: () => void,
+    ) => {
+        startTransition(async () => {
+            setActionResult(null);
+            const result = await updateInventoryAction(id, payload);
+            if (result.ok) {
+                router.refresh();
+                sonner.success('在庫を更新しました');
+                onSuccess?.();
+            } else {
+                setActionResult(result);
+            }
+        });
+    };
+
     return {
         consume,
         move,
         expire,
         discard,
+        update,
         isPending,
     };
 };

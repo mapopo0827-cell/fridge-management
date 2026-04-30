@@ -14,6 +14,7 @@ interface Props {
     onConsume: (id: string, quantity: number) => void;
     onDiscard: (id: string) => void;
     onExpire: (id: string) => void;
+    onEdit: (item: InventoryListItem) => void;
     searchQuery: string;
     onSearchChange: (value: string) => void;
     pageInfo: PageInfo;
@@ -25,6 +26,7 @@ export const InventoryTableView = ({
     onConsume,
     onDiscard,
     onExpire,
+    onEdit,
     searchQuery,
     onSearchChange,
     pageInfo,
@@ -45,6 +47,7 @@ export const InventoryTableView = ({
                 onConsume={onConsume}
                 onDiscard={onDiscard}
                 onExpire={onExpire}
+                onEdit={onEdit}
                 table={table}
             />
             <Pagination pageInfo={pageInfo} onPageChange={onPageChange} />

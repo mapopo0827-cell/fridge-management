@@ -34,4 +34,5 @@ export const EventType = {
   expired: "expired",
   discarded: "discarded",
   deleted: "deleted",
+  updated: "updated",
 } as const;
