@@ -34,11 +34,6 @@ InventoryResponse:
       nullable: true
       description: 賞味期限
       example: "2026-05-01"
-    lotNo:
-      type: string
-      nullable: true
-      description: ロット識別子
-      example: "LOT-20260412-001"
     food:
       $ref: "../food/food-response.yaml#/FoodResponse"
     container:

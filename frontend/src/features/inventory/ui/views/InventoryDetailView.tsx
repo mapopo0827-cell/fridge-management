@@ -60,13 +60,6 @@ export const InventoryDetailView = ({ inventory }: Props) => {
                                 {inventory.expiredAt ?? '未設定'}
                             </Typography>
                         </DetailRow>
-                        {inventory.lotNo && (
-                            <DetailRow label="ロット番号">
-                                <Typography variant="small" unstableClassName="font-mono tabular-nums">
-                                    {inventory.lotNo}
-                                </Typography>
-                            </DetailRow>
-                        )}
                         <DetailRow label="登録日時">
                             <Typography variant="small" intent="muted" unstableClassName="tabular-nums">
                                 {inventory.createdAt}

@@ -22,7 +22,7 @@ info:
     name: MIT
     url: https://opensource.org/licenses/MIT
 servers:
-  - url: '{scheme}://{host}/api'
+  - url: "{scheme}://{host}/api"
     description: API Server
     variables:
       scheme:
@@ -85,18 +85,18 @@ paths:
       description: 新規ユーザーを登録し、JWTトークンを返す。
       security: []
       requestBody:
-        $ref: '#/components/requestBodies/RegisterBody'
+        $ref: "#/components/requestBodies/RegisterBody"
       responses:
-        '201':
+        "201":
           description: 登録成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LoginResponse'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/LoginResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /auth/register/email:
     post:
       operationId: registerEmail
@@ -106,20 +106,20 @@ paths:
       description: 登録用の認証メールを送信する。
       security: []
       requestBody:
-        $ref: '#/components/requestBodies/RegisterEmailBody'
+        $ref: "#/components/requestBodies/RegisterEmailBody"
       responses:
-        '202':
+        "202":
           description: 送信受付
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RegisterEmailResponse'
-        '400':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/RegisterEmailResponse"
+        "400":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /auth/register/verify:
     post:
       operationId: verifyRegisterEmail
@@ -129,20 +129,20 @@ paths:
       description: メールリンクのトークンを検証し、パスワード登録用トークンを発行する。
       security: []
       requestBody:
-        $ref: '#/components/requestBodies/RegisterVerifyBody'
+        $ref: "#/components/requestBodies/RegisterVerifyBody"
       responses:
-        '200':
+        "200":
           description: 検証成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RegisterVerifyResponse'
-        '400':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/RegisterVerifyResponse"
+        "400":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /auth/register/password:
     post:
       operationId: registerPassword
@@ -152,20 +152,20 @@ paths:
       description: メール認証済みユーザーのパスワードを設定し、アカウントを有効化する。
       security: []
       requestBody:
-        $ref: '#/components/requestBodies/RegisterPasswordBody'
+        $ref: "#/components/requestBodies/RegisterPasswordBody"
       responses:
-        '201':
+        "201":
           description: 登録完了
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RegisterPasswordResponse'
-        '400':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/RegisterPasswordResponse"
+        "400":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /auth/login:
     post:
       operationId: login
@@ -175,20 +175,20 @@ paths:
       description: メールアドレスとパスワードで認証し、JWTトークンを返す。
       security: []
       requestBody:
-        $ref: '#/components/requestBodies/LoginBody'
+        $ref: "#/components/requestBodies/LoginBody"
       responses:
-        '200':
+        "200":
           description: ログイン成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LoginResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /auth/logout:
     post:
       operationId: logout
@@ -197,16 +197,16 @@ paths:
       summary: ログアウト
       description: 現在のJWTトークンを無効化する。
       responses:
-        '200':
+        "200":
           description: ログアウト成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LogoutResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/LogoutResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /auth/me:
     get:
       operationId: getMe
@@ -215,16 +215,16 @@ paths:
       summary: ログイン中ユーザー情報取得
       description: 現在認証中のユーザー情報を返す。
       responses:
-        '200':
+        "200":
           description: 認証済みユーザー情報
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthUserResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/AuthUserResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /users:
     get:
       operationId: listUsers
@@ -233,10 +233,10 @@ paths:
       summary: ユーザー一覧取得
       description: ユーザー一覧をページネーション付きで返す。
       parameters:
-        - $ref: '#/components/parameters/QueryPage'
-        - $ref: '#/components/parameters/QueryPerPage'
+        - $ref: "#/components/parameters/QueryPage"
+        - $ref: "#/components/parameters/QueryPerPage"
       responses:
-        '200':
+        "200":
           description: ユーザー一覧
           content:
             application/json:
@@ -249,15 +249,15 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/UserResponse'
+                      $ref: "#/components/schemas/UserResponse"
                   pageInfo:
-                    $ref: '#/components/schemas/PageInfo'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                    $ref: "#/components/schemas/PageInfo"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /users/{userId}:
     get:
       operationId: getUser
@@ -266,22 +266,22 @@ paths:
       summary: ユーザー詳細取得
       description: 指定ユーザーの詳細情報を返す。
       parameters:
-        - $ref: '#/components/parameters/PathUserId'
+        - $ref: "#/components/parameters/PathUserId"
       responses:
-        '200':
+        "200":
           description: ユーザー詳細
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/UserResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /foods:
     get:
       operationId: listFoods
@@ -290,13 +290,13 @@ paths:
       summary: 食材一覧取得
       description: 食材一覧をページネーション付きで返す。
       parameters:
-        - $ref: '#/components/parameters/QueryPage'
-        - $ref: '#/components/parameters/QueryPerPage'
-        - $ref: '#/components/parameters/QuerySearch'
-        - $ref: '#/components/parameters/QueryOrder'
-        - $ref: '#/components/parameters/QueryFoodSort'
+        - $ref: "#/components/parameters/QueryPage"
+        - $ref: "#/components/parameters/QueryPerPage"
+        - $ref: "#/components/parameters/QuerySearch"
+        - $ref: "#/components/parameters/QueryOrder"
+        - $ref: "#/components/parameters/QueryFoodSort"
       responses:
-        '200':
+        "200":
           description: 食材一覧
           content:
             application/json:
@@ -309,13 +309,13 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/FoodResponse'
+                      $ref: "#/components/schemas/FoodResponse"
                   pageInfo:
-                    $ref: '#/components/schemas/PageInfo'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                    $ref: "#/components/schemas/PageInfo"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
     post:
       operationId: createFood
       tags:
@@ -323,20 +323,20 @@ paths:
       summary: 食材の新規登録
       description: 食材をマスタに新規登録する。
       requestBody:
-        $ref: '#/components/requestBodies/FoodStoreBody'
+        $ref: "#/components/requestBodies/FoodStoreBody"
       responses:
-        '201':
+        "201":
           description: 登録成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FoodResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/FoodResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /foods/{foodId}:
     patch:
       operationId: updateFood
@@ -345,24 +345,24 @@ paths:
       summary: 食材の更新
       description: 食材情報を更新する。
       parameters:
-        - $ref: '#/components/parameters/PathFoodId'
+        - $ref: "#/components/parameters/PathFoodId"
       requestBody:
-        $ref: '#/components/requestBodies/FoodUpdateBody'
+        $ref: "#/components/requestBodies/FoodUpdateBody"
       responses:
-        '200':
+        "200":
           description: 更新成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FoodResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/FoodResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
     delete:
       operationId: deleteFood
       tags:
@@ -370,18 +370,18 @@ paths:
       summary: 食材の削除
       description: 食材をマスタから削除する。在庫で使用中の場合は削除不可。
       parameters:
-        - $ref: '#/components/parameters/PathFoodId'
+        - $ref: "#/components/parameters/PathFoodId"
       responses:
-        '204':
+        "204":
           description: 削除成功
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /categories:
     get:
       operationId: listCategories
@@ -390,13 +390,13 @@ paths:
       summary: カテゴリ一覧取得
       description: カテゴリ一覧をページネーション付きで返す。
       parameters:
-        - $ref: '#/components/parameters/QueryPage'
-        - $ref: '#/components/parameters/QueryPerPage'
-        - $ref: '#/components/parameters/QuerySearch'
-        - $ref: '#/components/parameters/QueryOrder'
-        - $ref: '#/components/parameters/QueryCategorySort'
+        - $ref: "#/components/parameters/QueryPage"
+        - $ref: "#/components/parameters/QueryPerPage"
+        - $ref: "#/components/parameters/QuerySearch"
+        - $ref: "#/components/parameters/QueryOrder"
+        - $ref: "#/components/parameters/QueryCategorySort"
       responses:
-        '200':
+        "200":
           description: カテゴリ一覧
           content:
             application/json:
@@ -409,13 +409,13 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/CategoryResponse'
+                      $ref: "#/components/schemas/CategoryResponse"
                   pageInfo:
-                    $ref: '#/components/schemas/PageInfo'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                    $ref: "#/components/schemas/PageInfo"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
     post:
       operationId: createCategory
       tags:
@@ -423,20 +423,20 @@ paths:
       summary: カテゴリの新規登録
       description: カテゴリをマスタに新規登録する。
       requestBody:
-        $ref: '#/components/requestBodies/CategoryStoreBody'
+        $ref: "#/components/requestBodies/CategoryStoreBody"
       responses:
-        '201':
+        "201":
           description: 登録成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CategoryResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/CategoryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /categories/{categoryId}:
     patch:
       operationId: updateCategory
@@ -445,24 +445,24 @@ paths:
       summary: カテゴリの更新
       description: カテゴリ情報を更新する。
       parameters:
-        - $ref: '#/components/parameters/PathCategoryId'
+        - $ref: "#/components/parameters/PathCategoryId"
       requestBody:
-        $ref: '#/components/requestBodies/CategoryStoreBody'
+        $ref: "#/components/requestBodies/CategoryStoreBody"
       responses:
-        '200':
+        "200":
           description: 更新成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CategoryResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/CategoryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
     delete:
       operationId: deleteCategory
       tags:
@@ -470,18 +470,18 @@ paths:
       summary: カテゴリの削除
       description: カテゴリを削除する。
       parameters:
-        - $ref: '#/components/parameters/PathCategoryId'
+        - $ref: "#/components/parameters/PathCategoryId"
       responses:
-        '204':
+        "204":
           description: 削除成功
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /containers:
     get:
       operationId: listContainers
@@ -490,13 +490,13 @@ paths:
       summary: 保管場所一覧取得
       description: ログインユーザーの保管場所一覧をページネーション付きで返す。
       parameters:
-        - $ref: '#/components/parameters/QueryPage'
-        - $ref: '#/components/parameters/QueryPerPage'
-        - $ref: '#/components/parameters/QuerySearch'
-        - $ref: '#/components/parameters/QueryOrder'
-        - $ref: '#/components/parameters/QueryContainerSort'
+        - $ref: "#/components/parameters/QueryPage"
+        - $ref: "#/components/parameters/QueryPerPage"
+        - $ref: "#/components/parameters/QuerySearch"
+        - $ref: "#/components/parameters/QueryOrder"
+        - $ref: "#/components/parameters/QueryContainerSort"
       responses:
-        '200':
+        "200":
           description: 保管場所一覧
           content:
             application/json:
@@ -509,13 +509,13 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/ContainerResponse'
+                      $ref: "#/components/schemas/ContainerResponse"
                   pageInfo:
-                    $ref: '#/components/schemas/PageInfo'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                    $ref: "#/components/schemas/PageInfo"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
     post:
       operationId: createContainer
       tags:
@@ -523,20 +523,20 @@ paths:
       summary: 保管場所の新規登録
       description: 保管場所を新規登録する。
       requestBody:
-        $ref: '#/components/requestBodies/ContainerStoreBody'
+        $ref: "#/components/requestBodies/ContainerStoreBody"
       responses:
-        '201':
+        "201":
           description: 登録成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ContainerResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/ContainerResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /containers/{containerId}:
     patch:
       operationId: updateContainer
@@ -545,24 +545,24 @@ paths:
       summary: 保管場所の更新
       description: 保管場所情報を更新する。
       parameters:
-        - $ref: '#/components/parameters/PathContainerId'
+        - $ref: "#/components/parameters/PathContainerId"
       requestBody:
-        $ref: '#/components/requestBodies/ContainerUpdateBody'
+        $ref: "#/components/requestBodies/ContainerUpdateBody"
       responses:
-        '200':
+        "200":
           description: 更新成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ContainerResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/ContainerResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
     delete:
       operationId: deleteContainer
       tags:
@@ -570,18 +570,18 @@ paths:
       summary: 保管場所の削除
       description: 保管場所を削除する。在庫が存在する場合は削除不可。
       parameters:
-        - $ref: '#/components/parameters/PathContainerId'
+        - $ref: "#/components/parameters/PathContainerId"
       responses:
-        '204':
+        "204":
           description: 削除成功
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /inventories:
     get:
       operationId: listInventories
@@ -590,16 +590,16 @@ paths:
       summary: 在庫一覧取得
       description: ログインユーザーの在庫一覧をページネーション付きで返す。保管場所・食材・期限でフィルタ可能。
       parameters:
-        - $ref: '#/components/parameters/QueryPage'
-        - $ref: '#/components/parameters/QueryPerPage'
-        - $ref: '#/components/parameters/QueryContainerId'
-        - $ref: '#/components/parameters/QueryFoodId'
-        - $ref: '#/components/parameters/QueryExpiredBefore'
-        - $ref: '#/components/parameters/QuerySearch'
-        - $ref: '#/components/parameters/QueryOrder'
-        - $ref: '#/components/parameters/QueryInventorySort'
+        - $ref: "#/components/parameters/QueryPage"
+        - $ref: "#/components/parameters/QueryPerPage"
+        - $ref: "#/components/parameters/QueryContainerId"
+        - $ref: "#/components/parameters/QueryFoodId"
+        - $ref: "#/components/parameters/QueryExpiredBefore"
+        - $ref: "#/components/parameters/QuerySearch"
+        - $ref: "#/components/parameters/QueryOrder"
+        - $ref: "#/components/parameters/QueryInventorySort"
       responses:
-        '200':
+        "200":
           description: 在庫一覧
           content:
             application/json:
@@ -612,15 +612,15 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/InventoryResponse'
+                      $ref: "#/components/schemas/InventoryResponse"
                   pageInfo:
-                    $ref: '#/components/schemas/PageInfo'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                    $ref: "#/components/schemas/PageInfo"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
     post:
       operationId: createInventory
       tags:
@@ -628,20 +628,20 @@ paths:
       summary: 在庫の新規登録
       description: 在庫レコードを新規作成する。
       requestBody:
-        $ref: '#/components/requestBodies/InventoryStoreBody'
+        $ref: "#/components/requestBodies/InventoryStoreBody"
       responses:
-        '201':
+        "201":
           description: 登録成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InventoryResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/InventoryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /inventories/{inventoryId}:
     get:
       operationId: getInventory
@@ -650,20 +650,20 @@ paths:
       summary: 在庫詳細取得
       description: 指定在庫の詳細情報を返す。
       parameters:
-        - $ref: '#/components/parameters/PathInventoryId'
+        - $ref: "#/components/parameters/PathInventoryId"
       responses:
-        '200':
+        "200":
           description: 在庫詳細
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InventoryResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/InventoryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
     delete:
       operationId: deleteInventory
       tags:
@@ -671,16 +671,16 @@ paths:
       summary: 在庫の削除
       description: 在庫レコードを削除する。
       parameters:
-        - $ref: '#/components/parameters/PathInventoryId'
+        - $ref: "#/components/parameters/PathInventoryId"
       responses:
-        '204':
+        "204":
           description: 削除成功
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /inventories/{inventoryId}/consume:
     post:
       operationId: consumeInventory
@@ -692,26 +692,26 @@ paths:
         残量が0になった場合も在庫レコードは残る。
         履歴に `consumed` イベントが記録される。
       parameters:
-        - $ref: '#/components/parameters/PathInventoryId'
+        - $ref: "#/components/parameters/PathInventoryId"
       requestBody:
-        $ref: '#/components/requestBodies/InventoryConsumeBody'
+        $ref: "#/components/requestBodies/InventoryConsumeBody"
       responses:
-        '200':
+        "200":
           description: 消費成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InventoryResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/InventoryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /inventories/{inventoryId}/move:
     post:
       operationId: moveInventory
@@ -722,24 +722,24 @@ paths:
         指定在庫を別の保管場所に移動する。
         履歴に `moved` イベントが記録される。
       parameters:
-        - $ref: '#/components/parameters/PathInventoryId'
+        - $ref: "#/components/parameters/PathInventoryId"
       requestBody:
-        $ref: '#/components/requestBodies/InventoryMoveBody'
+        $ref: "#/components/requestBodies/InventoryMoveBody"
       responses:
-        '200':
+        "200":
           description: 移動成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InventoryResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/InventoryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /inventories/{inventoryId}/expire:
     post:
       operationId: expireInventory
@@ -750,22 +750,22 @@ paths:
         指定在庫を期限切れとしてマークする。
         履歴に `expired` イベントが記録される。
       parameters:
-        - $ref: '#/components/parameters/PathInventoryId'
+        - $ref: "#/components/parameters/PathInventoryId"
       responses:
-        '200':
+        "200":
           description: 期限切れ処理成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InventoryResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/InventoryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /inventories/{inventoryId}/discard:
     post:
       operationId: discardInventory
@@ -776,22 +776,22 @@ paths:
         指定在庫を廃棄する。
         数量を0にし、履歴に `discarded` イベントが記録される。
       parameters:
-        - $ref: '#/components/parameters/PathInventoryId'
+        - $ref: "#/components/parameters/PathInventoryId"
       responses:
-        '200':
+        "200":
           description: 廃棄成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InventoryResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/InventoryResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /inventories/{inventoryId}/histories:
     get:
       operationId: listInventoryHistories
@@ -800,14 +800,14 @@ paths:
       summary: 在庫履歴一覧取得
       description: 指定在庫のイベント履歴を時系列で返す。
       parameters:
-        - $ref: '#/components/parameters/PathInventoryId'
-        - $ref: '#/components/parameters/QueryPage'
-        - $ref: '#/components/parameters/QueryPerPage'
-        - $ref: '#/components/parameters/QuerySearch'
-        - $ref: '#/components/parameters/QueryOrder'
-        - $ref: '#/components/parameters/QueryInventoryHistorySort'
+        - $ref: "#/components/parameters/PathInventoryId"
+        - $ref: "#/components/parameters/QueryPage"
+        - $ref: "#/components/parameters/QueryPerPage"
+        - $ref: "#/components/parameters/QuerySearch"
+        - $ref: "#/components/parameters/QueryOrder"
+        - $ref: "#/components/parameters/QueryInventoryHistorySort"
       responses:
-        '200':
+        "200":
           description: 在庫履歴一覧
           content:
             application/json:
@@ -820,15 +820,15 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/InventoryHistoryResponse'
+                      $ref: "#/components/schemas/InventoryHistoryResponse"
                   pageInfo:
-                    $ref: '#/components/schemas/PageInfo'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                    $ref: "#/components/schemas/PageInfo"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /image-analyze:
     post:
       operationId: uploadImage
@@ -837,20 +837,20 @@ paths:
       summary: 画像解析の受付
       description: 画像をアップロードして非同期解析を開始する。
       requestBody:
-        $ref: '#/components/requestBodies/ImageUploadBody'
+        $ref: "#/components/requestBodies/ImageUploadBody"
       responses:
-        '202':
+        "202":
           description: 受付成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ImageUploadResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/ImageUploadResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /image-analyze/{analysisId}:
     get:
       operationId: getImageAnalysisResult
@@ -859,20 +859,20 @@ paths:
       summary: 画像解析結果取得
       description: 指定した解析IDの解析結果を返す。
       parameters:
-        - $ref: '#/components/parameters/PathAnalysisId'
+        - $ref: "#/components/parameters/PathAnalysisId"
       responses:
-        '200':
+        "200":
           description: 解析結果
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AnalysisResultResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                $ref: "#/components/schemas/AnalysisResultResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /roles:
     get:
       operationId: listRoles
@@ -881,7 +881,7 @@ paths:
       summary: ロール一覧取得
       description: 全ロールの一覧を返す。
       responses:
-        '200':
+        "200":
           description: ロール一覧
           content:
             application/json:
@@ -893,13 +893,13 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/RoleResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                      $ref: "#/components/schemas/RoleResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /permissions:
     get:
       operationId: listPermissions
@@ -908,7 +908,7 @@ paths:
       summary: 権限一覧取得
       description: 全権限の一覧を返す。
       responses:
-        '200':
+        "200":
           description: 権限一覧
           content:
             application/json:
@@ -920,13 +920,13 @@ paths:
                   items:
                     type: array
                     items:
-                      $ref: '#/components/schemas/PermissionResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+                      $ref: "#/components/schemas/PermissionResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
   /users/{userId}/roles:
     post:
       operationId: assignRole
@@ -935,11 +935,11 @@ paths:
       summary: ユーザーへのロール付与
       description: 指定ユーザーにロールを付与する。
       parameters:
-        - $ref: '#/components/parameters/PathUserId'
+        - $ref: "#/components/parameters/PathUserId"
       requestBody:
-        $ref: '#/components/requestBodies/AssignRoleBody'
+        $ref: "#/components/requestBodies/AssignRoleBody"
       responses:
-        '200':
+        "200":
           description: ロール付与成功
           content:
             application/json:
@@ -949,16 +949,16 @@ paths:
                   message:
                     type: string
                     example: Role assigned successfully
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/ValidationError'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
 components:
   schemas:
     EventType:
@@ -1387,7 +1387,7 @@ components:
           description: 保管場所名
           example: 冷蔵庫A
         type:
-          $ref: '#/components/schemas/ContainerType'
+          $ref: "#/components/schemas/ContainerType"
         createdAt:
           type: string
           format: date-time
@@ -1409,7 +1409,7 @@ components:
           maxLength: 255
           description: 保管場所名
         type:
-          $ref: '#/components/schemas/ContainerType'
+          $ref: "#/components/schemas/ContainerType"
     ContainerUpdateRequest:
       type: object
       description: 保管場所の更新のHTTPリクエスト
@@ -1420,7 +1420,7 @@ components:
           maxLength: 255
           description: 保管場所名
         type:
-          $ref: '#/components/schemas/ContainerType'
+          $ref: "#/components/schemas/ContainerType"
     InventoryResponse:
       type: object
       description: 在庫情報のHTTPレスポンス
@@ -1456,16 +1456,11 @@ components:
           format: date
           nullable: true
           description: 賞味期限
-          example: '2026-05-01'
-        lotNo:
-          type: string
-          nullable: true
-          description: ロット識別子
-          example: LOT-20260412-001
+          example: "2026-05-01"
         food:
-          $ref: '#/components/schemas/FoodResponse'
+          $ref: "#/components/schemas/FoodResponse"
         container:
-          $ref: '#/components/schemas/ContainerResponse'
+          $ref: "#/components/schemas/ContainerResponse"
         createdAt:
           type: string
           format: date-time
@@ -1525,7 +1520,7 @@ components:
           type: string
           description: 在庫ID（ULID）
         eventType:
-          $ref: '#/components/schemas/EventType'
+          $ref: "#/components/schemas/EventType"
         payload:
           type: object
           description: 変更内容（before/after）
@@ -1568,7 +1563,7 @@ components:
           description: 解析ID（ULID）
           example: 01HXYZ1234567890ABCDEFGHIJ
         status:
-          $ref: '#/components/schemas/AnalysisStatus'
+          $ref: "#/components/schemas/AnalysisStatus"
     AnalysisCandidateItem:
       type: object
       description: 画像解析候補アイテムのHTTPレスポンス
@@ -1599,12 +1594,12 @@ components:
           description: 解析ID（ULID）
           example: 01HXYZ1234567890ABCDEFGHIJ
         status:
-          $ref: '#/components/schemas/AnalysisStatus'
+          $ref: "#/components/schemas/AnalysisStatus"
         foods:
           type: array
           description: 推定された食材一覧
           items:
-            $ref: '#/components/schemas/AnalysisCandidateItem'
+            $ref: "#/components/schemas/AnalysisCandidateItem"
         errorMessage:
           type: string
           nullable: true
@@ -1850,7 +1845,7 @@ components:
       description: ソート方向（昇順または降順）
       example: asc
       schema:
-        $ref: '#/components/schemas/SortOrder'
+        $ref: "#/components/schemas/SortOrder"
     QueryFoodSort:
       name: sort
       in: query
@@ -1858,7 +1853,7 @@ components:
       description: 食材一覧のソート対象カラム
       example: created_at
       schema:
-        $ref: '#/components/schemas/FoodSort'
+        $ref: "#/components/schemas/FoodSort"
     PathFoodId:
       name: foodId
       in: path
@@ -1875,7 +1870,7 @@ components:
       description: カテゴリ一覧のソート対象カラム
       example: created_at
       schema:
-        $ref: '#/components/schemas/CategorySort'
+        $ref: "#/components/schemas/CategorySort"
     PathCategoryId:
       name: categoryId
       in: path
@@ -1892,7 +1887,7 @@ components:
       description: 保管場所一覧のソート対象カラム
       example: created_at
       schema:
-        $ref: '#/components/schemas/ContainerSort'
+        $ref: "#/components/schemas/ContainerSort"
     PathContainerId:
       name: containerId
       in: path
@@ -1935,7 +1930,7 @@ components:
       description: 在庫一覧のソート対象カラム
       example: created_at
       schema:
-        $ref: '#/components/schemas/InventorySort'
+        $ref: "#/components/schemas/InventorySort"
     PathInventoryId:
       name: inventoryId
       in: path
@@ -1952,7 +1947,7 @@ components:
       description: 在庫履歴一覧のソート対象カラム
       example: created_at
       schema:
-        $ref: '#/components/schemas/InventoryHistorySort'
+        $ref: "#/components/schemas/InventoryHistorySort"
     PathAnalysisId:
       name: analysisId
       in: path
@@ -1968,128 +1963,128 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/RegisterRequest'
+            $ref: "#/components/schemas/RegisterRequest"
     RegisterEmailBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/RegisterEmailRequest'
+            $ref: "#/components/schemas/RegisterEmailRequest"
     RegisterVerifyBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/RegisterVerifyRequest'
+            $ref: "#/components/schemas/RegisterVerifyRequest"
     RegisterPasswordBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/RegisterPasswordRequest'
+            $ref: "#/components/schemas/RegisterPasswordRequest"
     LoginBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/LoginRequest'
+            $ref: "#/components/schemas/LoginRequest"
     FoodStoreBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/FoodStoreRequest'
+            $ref: "#/components/schemas/FoodStoreRequest"
     FoodUpdateBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/FoodUpdateRequest'
+            $ref: "#/components/schemas/FoodUpdateRequest"
     CategoryStoreBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/CategoryStoreRequest'
+            $ref: "#/components/schemas/CategoryStoreRequest"
     ContainerStoreBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ContainerStoreRequest'
+            $ref: "#/components/schemas/ContainerStoreRequest"
     ContainerUpdateBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ContainerUpdateRequest'
+            $ref: "#/components/schemas/ContainerUpdateRequest"
     InventoryStoreBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/InventoryStoreRequest'
+            $ref: "#/components/schemas/InventoryStoreRequest"
     InventoryConsumeBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/InventoryConsumeRequest'
+            $ref: "#/components/schemas/InventoryConsumeRequest"
     InventoryMoveBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/InventoryMoveRequest'
+            $ref: "#/components/schemas/InventoryMoveRequest"
     ImageUploadBody:
       required: true
       content:
         multipart/form-data:
           schema:
-            $ref: '#/components/schemas/ImageUploadRequest'
+            $ref: "#/components/schemas/ImageUploadRequest"
     AssignRoleBody:
       required: true
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/AssignRoleRequest'
+            $ref: "#/components/schemas/AssignRoleRequest"
   responses:
     ValidationError:
       description: バリデーションエラー
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ValidationErrorResponse'
+            $ref: "#/components/schemas/ValidationErrorResponse"
     InternalServerError:
       description: サーバーエラー
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: "#/components/schemas/ErrorResponse"
     Conflict:
       description: 排他エラー
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: "#/components/schemas/ErrorResponse"
     Unauthorized:
       description: 認証エラー
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: "#/components/schemas/ErrorResponse"
     Forbidden:
       description: 認可エラー
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: "#/components/schemas/ErrorResponse"
     NotFound:
       description: リソース未存在エラー
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/ErrorResponse'
+            $ref: "#/components/schemas/ErrorResponse"
   securitySchemes:
     BearerAuth:
       type: http

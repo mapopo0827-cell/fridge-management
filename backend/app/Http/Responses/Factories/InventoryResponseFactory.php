@@ -44,7 +44,6 @@ class InventoryResponseFactory
             createdAt: $inventory->created_at->toIso8601String(),
             updatedAt: $inventory->updated_at->toIso8601String(),
             expiredAt: $inventory->expired_at?->format('Y-m-d'),
-            lotNo: $inventory->lot_no,
             food: $inventory->food
                 ? $this->foodFactory->fromFood(food: $inventory->food)
                 : null,

@@ -95,11 +95,6 @@ inventory:
     label: 賞味期限
     required: false
     description: 賞味期限日
-  lot_no:
-    type: string
-    label: ロット番号
-    required: false
-    description: ロット識別子
 
 inventory_history:
   id:

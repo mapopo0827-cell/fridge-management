@@ -65,10 +65,6 @@ final class InventoryController extends BaseController
     {
         $this->authorize('view', $inventory);
 
-        $rsult = $this->factory->fromInventory(
-            inventory: $this->service->detail(inventory: $inventory),
-        );
-
         return ApiResponse::success(
             data: $this->factory->fromInventory(
                 inventory: $this->service->detail(inventory: $inventory),

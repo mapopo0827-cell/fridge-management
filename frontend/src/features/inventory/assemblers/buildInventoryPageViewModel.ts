@@ -26,7 +26,6 @@ export const buildInventoryListView = (
             expiredAt: inv.expiredAt ?? null,
             daysUntilExpiry,
             expiryStatus: resolveExpiryStatus(daysUntilExpiry),
-            lotNo: inv.lotNo ?? null,
         };
     });
 };

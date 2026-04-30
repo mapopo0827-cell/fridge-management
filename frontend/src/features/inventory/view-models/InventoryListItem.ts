@@ -11,5 +11,4 @@ export interface InventoryListItem {
     expiredAt: string | null;
     daysUntilExpiry: number | null;
     expiryStatus: ExpiryStatus;
-    lotNo: string | null;
 }

@@ -89,7 +89,6 @@ final class InventoryService extends BaseService
                 'container_id' => $container->id,
                 'quantity' => 1,
                 'expired_at' => null,
-                'lot_no' => null,
             ]);
 
             $this->repository->createHistory(

@@ -25,7 +25,6 @@ class InventoryFactory extends Factory
             'container_id' => Container::factory(),
             'quantity' => fake()->numberBetween(1, 500),
             'expired_at' => fake()->optional(0.7)->dateTimeBetween('now', '+30 days'),
-            'lot_no' => fake()->optional(0.5)->numerify('LOT-######'),
         ];
     }
 }

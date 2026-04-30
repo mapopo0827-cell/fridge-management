@@ -17,7 +17,6 @@ class Inventory extends BaseModel
         'container_id',
         'quantity',
         'expired_at',
-        'lot_no',
     ];
 
     protected function casts(): array

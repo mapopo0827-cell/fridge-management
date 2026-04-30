@@ -39,10 +39,6 @@ return new class extends Migration
                 ->nullable()
                 ->comment('賞味期限');
 
-            $table->string('lot_no', 50)
-                ->nullable()
-                ->comment('ロット番号');
-
             $table->timestamps();
 
             $table->index(['user_id', 'container_id', 'expired_at']);

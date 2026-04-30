@@ -19,7 +19,6 @@ export const buildInventoryDetailCardViewModel = (
         containerTypeColor: containerBadge.badgeClass,
         quantity: inv.quantity,
         expiredAt: formatJapaneseDate(inv.expiredAt),
-        lotNo: inv.lotNo ?? null,
         createdAt: formatJapaneseDate(inv.createdAt),
         updatedAt: formatJapaneseDate(inv.updatedAt),
     };
