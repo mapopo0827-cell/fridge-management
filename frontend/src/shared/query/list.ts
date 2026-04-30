@@ -8,11 +8,15 @@ export interface ListQuery<TSort extends string = string> {
     order?: SortOrder;
 }
 
+/**
+ * URLクエリパラメータを一覧検索用クエリへ変換
+ */
 export function parseListQuery<TSort extends string>(
     raw: RawSearchParams,
     allowedSorts?: readonly TSort[],
 ): ListQuery<TSort> {
     const result: ListQuery<TSort> = {};
+
     const allowedSortSet = allowedSorts
         ? new Set<string>(allowedSorts as readonly string[])
         : undefined;
@@ -39,6 +43,9 @@ export function parseListQuery<TSort extends string>(
     return result;
 }
 
+/**
+ * クエリパラメータの先頭要素を取得
+ */
 export function getFirstValue(value: string | string[] | undefined): string | undefined {
     return Array.isArray(value) ? value[0] : value;
 }

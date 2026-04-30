@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { Button, type Props as ButtonComponentProps } from '@/shared/components/buttons/Button';
-import { Spinner } from '@/shared/components/Spinner';
+import { Spinner } from '@/shared/components/states/Spinner';
 
 type SubmitButtonBase = {
     children: React.ReactNode;

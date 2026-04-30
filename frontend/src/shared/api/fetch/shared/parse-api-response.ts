@@ -1,6 +1,9 @@
 import type { ApiResult } from '@/shared/api/type';
 import { isRecord } from '@/shared/utils/guards';
 
+/**
+ * APIレスポンスを共通フォーマットへ変換
+ */
 export function parseApiResponse<T>(
     res: Response,
     text: string,

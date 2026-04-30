@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { useShallow } from 'zustand/shallow';
 
+/**
+ * エラーモーダルに渡す入力データ
+ */
 export type ErrorModalInput = {
     status?: number;
     title: string;
@@ -28,6 +31,9 @@ const initialState: ErrorModalState = {
     messages: [],
 };
 
+/**
+ * エラーモーダル用Zustandストア
+ */
 export const errorModalStore = create<ErrorModalStore>((set) => ({
     ...initialState,
 
@@ -42,6 +48,10 @@ export const errorModalStore = create<ErrorModalStore>((set) => ({
     close: () => set(initialState),
 }));
 
+/**
+ * エラーモーダル用の軽量hook
+ * NOTE: 必要なstateのみ購読し再レンダリングを抑制
+ */
 export function useErrorModal() {
     return errorModalStore(
         useShallow((s) => ({

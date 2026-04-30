@@ -7,7 +7,7 @@ import {
 } from '@/__generated__/model';
 import { useInventoryCommands } from '@/features/inventory/hooks/useInventoryCommands';
 import type { InventoryListItem } from '@/features/inventory/view-models/InventoryListItem';
-import { useDataTable } from '@/shared/hooks/useDataTable';
+import { useDataTable } from '@/shared/hooks/datatable/useDataTable';
 
 const columnHelper = createColumnHelper<InventoryListItem>();
 

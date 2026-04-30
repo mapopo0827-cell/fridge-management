@@ -5,6 +5,9 @@ interface Props {
     searchParams: RawSearchParamsInput;
 }
 
+/**
+ * 在庫管理ページ
+ */
 export default function Page({ searchParams }: Props) {
     return <InventoryPage searchParams={searchParams} />;
 }

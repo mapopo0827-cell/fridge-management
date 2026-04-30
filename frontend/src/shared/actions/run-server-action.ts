@@ -8,16 +8,20 @@ type RevalidateTarget =
     | string
     | { path: string; type?: 'page' | 'layout' };
 
-type RunServerActionOptions = {
+type Options = {
     revalidate?: RevalidateTarget[];
 };
 
+/**
+ * Server Action実行ラッパー
+ */
 export async function runServerAction<T>(
     fetcher: () => Promise<ApiResult<T>>,
-    options?: RunServerActionOptions,
+    options?: Options,
 ): Promise<ActionResult<T>> {
     const result = await fetcher();
 
+    // 成功時のみキャッシュ再検証
     if (result.ok && options?.revalidate) {
         for (const target of options.revalidate) {
             if (typeof target === 'string') {
@@ -31,6 +35,9 @@ export async function runServerAction<T>(
     return toActionResult(result);
 }
 
+/**
+ * APIレスポンスをActionResultへ変換
+ */
 function toActionResult<T>(res: ApiResult<T>): ActionResult<T> {
     if (!res.ok) {
         const messages: string[] = [];

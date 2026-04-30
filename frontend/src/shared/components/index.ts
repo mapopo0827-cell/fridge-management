@@ -10,7 +10,7 @@ export { RadioGroup } from "@/shared/components/inputs/RadioGroup";
 export { Select } from "@/shared/components/inputs/Select";
 export { Switch } from "@/shared/components/inputs/Switch";
 export { Textarea } from "@/shared/components/inputs/Textarea";
-export { Spinner } from "@/shared/components/Spinner";
+export { Spinner } from "@/shared/components/states/Spinner";
 export { Form } from "@/shared/components/forms/Form";
 export { Error } from "@/shared/components/errors/Error";
 export { ErrorFallback } from "@/shared/components/errors/ErrorFallback";
@@ -19,7 +19,7 @@ export { ErrorModal } from "@/shared/components/errors/ErrorModal";
 export { Card, CardHeader, CardTitle, CardContent } from "@/shared/components/cards";
 export { Container } from "@/shared/components/Container";
 export { Typography } from "@/shared/components/Typography";
-export { Badge } from "@/shared/components/data-display/Badge";
+export { Badge } from "@/shared/components/Badge";
 export { IconWrapper } from "@/shared/components/icons/IconWrapper";
 export { EmptyState } from "@/shared/components/states/EmptyState";
 export { PageLoading } from "@/shared/components/states/PageLoading";
@@ -28,7 +28,7 @@ export { PageHeader } from "@/shared/components/navigation/PageHeader";
 export { Pagination } from "@/shared/components/navigation/Pagination";
 export { FormModal } from "@/shared/components/modals/FormModal";
 export { SearchInput } from "@/shared/components/inputs/SearchInput";
-export { SortableHeader } from "@/shared/components/data-display/SortableHeader";
+export { SortableHeader } from "@/shared/components/table/SortableHeader";
 export {
     Skeleton,
     SkeletonText,

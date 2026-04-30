@@ -8,6 +8,9 @@ import { parseApiResponse } from './shared/parse-api-response';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
+/**
+ * multipart/form-data 用Server Fetch
+ */
 export async function multipartServerFetch<T>(
     path: string,
     formData: FormData,
@@ -15,6 +18,7 @@ export async function multipartServerFetch<T>(
 ): Promise<ApiResult<T>> {
     const timeout = options?.timeout ?? DEFAULT_TIMEOUT_MS;
     const url = buildRequestUrl(path);
+
     const headers = await buildAuthHeaders({
         Accept: 'application/json',
         ...options?.headers,

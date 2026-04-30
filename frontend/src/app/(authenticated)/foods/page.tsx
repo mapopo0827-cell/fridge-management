@@ -7,6 +7,9 @@ interface Props {
     searchParams: RawSearchParamsInput;
 }
 
+/**
+ * 食品管理ページ
+ */
 export default function Page({ searchParams }: Props) {
     return <FoodPage searchParams={searchParams} />;
 }

@@ -18,6 +18,9 @@ export interface UseModalStateResult<T> {
     close: () => void;
 }
 
+/**
+ * CRUDモーダルの状態管理フック
+ */
 export function useModalState<T>(): UseModalStateResult<T> {
     const [state, setState] = useState<ModalState<T>>({ mode: 'closed' });
 

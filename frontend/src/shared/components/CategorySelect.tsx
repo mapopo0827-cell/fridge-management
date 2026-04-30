@@ -16,6 +16,7 @@ type Props<T extends FieldValues> = StrictSelectProps & FormFieldProps<T> & {
     placeholder?: string;
 };
 
+// TODO: カテゴリ以外に使えるようにリファクタリング
 export const CategorySelect = <T extends FieldValues>({
     name,
     label,

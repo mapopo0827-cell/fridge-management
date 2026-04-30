@@ -3,6 +3,9 @@ import 'server-only';
 import { fetchOrThrow } from '../fetch/server-fetch';
 import type { ListQuery } from '@/shared/query/list';
 
+/**
+ * 一覧取得APIラッパー
+ */
 export async function getList<T, TSort extends string = string>(
     path: string,
     params: ListQuery<TSort>,
@@ -15,6 +18,9 @@ export async function getList<T, TSort extends string = string>(
     });
 }
 
+/**
+ * クエリストリング生成
+ */
 function buildQueryString(params: ListQuery): string {
     const qs = new URLSearchParams();
 

@@ -13,7 +13,7 @@ import {
 } from '@tanstack/react-table';
 import type { PageInfo } from '@/__generated__/model';
 import { SortOrder } from '@/__generated__/model';
-import { useTableSearchParams } from '@/shared/hooks/useTableSearchParams';
+import { useTableSearchParams } from '@/shared/hooks/datatable/useTableSearchParams';
 import type { DataTableQuery } from '@/shared/query/table';
 
 interface UseDataTableOptions<TData, TValue, TSort extends string> {
@@ -33,6 +33,9 @@ interface UseDataTableResult<TData, TSort extends string> {
     onPageChange: (page: number) => void;
 }
 
+/**
+ * DataTableフック
+ */
 export function useDataTable<TData, TValue, TSort extends string>({
     data,
     columns,
@@ -41,20 +44,20 @@ export function useDataTable<TData, TValue, TSort extends string>({
     defaultOrder = 'desc',
     queryMaxLength = 100,
 }: UseDataTableOptions<TData, TValue, TSort>): UseDataTableResult<TData, TSort> {
+
     const { params, setPage, setQuery, setSort } = useTableSearchParams<TSort>({
         allowedSorts,
         defaultOrder,
         maxQueryLength: queryMaxLength,
     });
+
     const allowedSortSet = useMemo(
         () => new Set<string>(allowedSorts as readonly string[]),
         [allowedSorts],
     );
 
     const sorting = useMemo<SortingState>(() => {
-        if (!params.sort) {
-            return [];
-        }
+        if (!params.sort) return [];
         return [{ id: params.sort, desc: (params.order ?? defaultOrder) === 'desc' }];
     }, [params.sort, params.order, defaultOrder]);
 
@@ -69,24 +72,18 @@ export function useDataTable<TData, TValue, TSort extends string>({
         (updater) => {
             const next = typeof updater === 'function' ? updater(sorting) : updater;
             const primary = next[0];
-            const isAllowedSort = (value: string): value is TSort =>
-                allowedSortSet.has(value);
 
             if (!primary) {
                 setSort(undefined);
                 return;
             }
 
-            const nextSort = isAllowedSort(primary.id)
-                ? primary.id
-                : undefined;
-
-            if (!nextSort) {
+            if (!allowedSortSet.has(primary.id)) {
                 setSort(undefined);
                 return;
             }
 
-            setSort(nextSort, primary.desc ? 'desc' : 'asc');
+            setSort(primary.id, primary.desc ? 'desc' : 'asc');
         },
         [sorting, allowedSortSet, setSort],
     );

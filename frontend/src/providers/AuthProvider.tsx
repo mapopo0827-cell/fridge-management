@@ -8,8 +8,18 @@ interface Props {
     user: AuthUserResponse;
 }
 
+/**
+ * 認証ユーザーのコンテキスト
+ */
 export const AuthContext = createContext<AuthUserResponse | null>(null);
 
+/**
+ * 認証ユーザーをアプリ全体に提供するProvider
+ */
 export const AuthProvider = ({ children, user }: Props) => {
-    return <AuthContext.Provider value={user}>{children}</AuthContext.Provider>;
+    return (
+        <AuthContext.Provider value={user}>
+            {children}
+        </AuthContext.Provider>
+    );
 };

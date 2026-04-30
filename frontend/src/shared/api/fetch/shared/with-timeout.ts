@@ -1,3 +1,6 @@
+/**
+ * タイムアウト付き非同期実行ラッパー
+ */
 export async function withTimeout<T>(
     timeout: number,
     fn: (signal: AbortSignal) => Promise<T>,

@@ -1,4 +1,4 @@
-import { Spinner } from '@/shared/components/Spinner';
+import { Spinner } from '@/shared/components/states/Spinner';
 import { Typography } from '@/shared/components/Typography';
 
 export const PageLoading = () => {

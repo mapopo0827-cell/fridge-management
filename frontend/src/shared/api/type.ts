@@ -1,17 +1,22 @@
-/** API 成功 */
-export type ApiOk<T> = {
+/** 
+ * API成功レスポンス
+ */
+export type ApiSuccess<T> = {
     ok: true;
     data: T;
 };
 
-/** API エラー */
-export type ApiErr = {
+/** 
+ * APIエラーレスポンス
+ */
+export type ApiError = {
     ok: false;
     status: number;
     message: string;
     errors?: Record<string, string[]>;
 };
 
-/** serverFetch の戻り値 */
-export type ApiResult<T> = ApiOk<T> | ApiErr;
-
+/** 
+ * APIレスポンス共通型 
+ */
+export type ApiResult<T> = ApiSuccess<T> | ApiError;

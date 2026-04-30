@@ -6,7 +6,7 @@ import {
     type PageInfo,
 } from '@/__generated__/model';
 import type { DashboardExpiringItemView } from '@/features/dashboard/view-models/DashboardExpiringItemView';
-import { useDataTable } from '@/shared/hooks/useDataTable';
+import { useDataTable } from '@/shared/hooks/datatable/useDataTable';
 
 const columnHelper = createColumnHelper<DashboardExpiringItemView>();
 

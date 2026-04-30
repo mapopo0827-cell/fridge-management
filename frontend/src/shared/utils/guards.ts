@@ -1,10 +1,14 @@
-/** unknown を Record として扱えるか判定 */
+/**
+ * object型として扱えるかを判定する型ガード
+ */
 export const isRecord = (
     value: unknown
 ): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null;
 
-/** 空でない string かどうか判定 */
+/**
+ * 空文字を除外したstringかどうか判定する型ガード
+ */
 export const isNonEmptyString = (
     value: unknown
 ): value is string =>

@@ -6,7 +6,7 @@ import {
     type PageInfo,
 } from '@/__generated__/model';
 import type { FoodListItem } from '@/features/food/view-models/FoodListItem';
-import { useDataTable } from '@/shared/hooks/useDataTable';
+import { useDataTable } from '@/shared/hooks/datatable/useDataTable';
 
 const columnHelper = createColumnHelper<FoodListItem>();
 

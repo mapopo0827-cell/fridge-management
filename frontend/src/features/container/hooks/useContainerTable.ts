@@ -6,7 +6,7 @@ import {
     type PageInfo,
 } from '@/__generated__/model';
 import type { ContainerListItem } from '@/features/container/view-models/ContainerListItem';
-import { useDataTable } from '@/shared/hooks/useDataTable';
+import { useDataTable } from '@/shared/hooks/datatable/useDataTable';
 
 const columnHelper = createColumnHelper<ContainerListItem>();
 

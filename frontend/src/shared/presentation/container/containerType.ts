@@ -5,6 +5,9 @@ interface ContainerTypeView {
     badgeClass: string;
 }
 
+/**
+ * ContainerTypeをUI表示用に変換するマッピング
+ */
 export const CONTAINER_TYPE_VIEW_MAP: Record<ContainerType, ContainerTypeView> = {
     fridge: {
         label: '冷蔵',

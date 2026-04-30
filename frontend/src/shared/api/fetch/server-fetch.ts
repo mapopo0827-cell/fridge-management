@@ -10,6 +10,9 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_MAX_RETRIES = 2;
 const RETRYABLE_STATUS = new Set([502, 503, 504]);
 
+/**
+ * サーバーAPI呼び出し
+ */
 export async function serverFetch<T>(
     path: string,
     options?: RequestInit & { timeout?: number; maxRetries?: number },
@@ -20,6 +23,7 @@ export async function serverFetch<T>(
         method === 'GET' ? options?.maxRetries ?? DEFAULT_MAX_RETRIES : 0;
 
     const url = buildRequestUrl(path);
+
     const headers = await buildAuthHeaders({
         'Content-Type': 'application/json',
         Accept: 'application/json',
@@ -36,6 +40,7 @@ export async function serverFetch<T>(
                     headers,
                     signal,
                 });
+
                 const text = await res.text();
 
                 if (RETRYABLE_STATUS.has(res.status) && attempt < maxRetries) {
@@ -52,10 +57,16 @@ export async function serverFetch<T>(
     return {
         ok: false,
         status: 0,
-        message: lastError instanceof Error ? lastError.message : 'Network error',
+        message:
+            lastError instanceof Error
+                ? lastError.message
+                : 'Network error',
     };
 }
 
+/**
+ * 成功時のみデータを返す強制取得ラッパー
+ */
 export async function fetchOrThrow<T>(
     path: string,
     options?: RequestInit & { timeout?: number; maxRetries?: number },

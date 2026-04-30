@@ -1,10 +1,21 @@
+/**
+ * アプリ全体で使用するロケール設定
+ */
 const JAPANESE_LOCALE = 'ja-JP';
 
-/** 空表示 */
+/**
+ * 空値表示の統一表現
+ */
 export const EMPTY_VALUE_TEXT = '-';
 
+/**
+ * null / undefined 判定ユーティリティ
+ */
 const isNil = (v: unknown): v is null | undefined => v == null;
 
+/**
+ * 日付として正規化する
+ */
 const normalizeDate = (value: unknown): Date | null => {
     if (isNil(value)) return null;
 
@@ -15,17 +26,25 @@ const normalizeDate = (value: unknown): Date | null => {
     return date;
 };
 
+/**
+ * 日付のローカルフォーマット
+ */
 const formatLocalDate = (
     date: Date,
     options: Intl.DateTimeFormatOptions
 ): string => date.toLocaleDateString(JAPANESE_LOCALE, options);
 
+/**
+ * 時刻のローカルフォーマット
+ */
 const formatLocalTime = (
     date: Date,
     options: Intl.DateTimeFormatOptions
 ): string => date.toLocaleTimeString(JAPANESE_LOCALE, options);
 
-/** 日付フォーマット（YYYY-MM-DD） */
+/**
+ * 日付フォーマット（YYYY-MM-DD形式）
+ */
 export const formatDate = (
     dateStr: string | Date | null | undefined
 ): string => {
@@ -39,7 +58,9 @@ export const formatDate = (
     });
 };
 
-/** 日本語日付フォーマット */
+/**
+ * 日本語形式の日付表示
+ */
 export const formatJapaneseDate = (
     date: string | Date | null | undefined
 ): string => {
@@ -53,7 +74,9 @@ export const formatJapaneseDate = (
     });
 };
 
-/** HH:mm（日本語ロケール） */
+/**
+ * 時刻表示（HH:mm）
+ */
 export const formatJapaneseHourMinute = (
     date: string | Date | null | undefined
 ): string => {

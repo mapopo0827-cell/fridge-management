@@ -7,6 +7,9 @@ interface Props {
     searchParams: RawSearchParamsInput;
 }
 
+/**
+ * ダッシュボードページ
+ */
 export default function Page({ searchParams }: Props) {
     return <DashboardPage searchParams={searchParams} />;
 }

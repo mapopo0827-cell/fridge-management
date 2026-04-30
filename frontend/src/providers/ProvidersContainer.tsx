@@ -8,6 +8,9 @@ type Props = {
     children: ReactNode;
 };
 
+/**
+ * グローバルProvider群
+ */
 export const Providers = ({ children }: Props) => {
     return (
         <>

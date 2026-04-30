@@ -4,6 +4,10 @@ import { AuthenticatedAppShell } from '@/features/auth/ui/layout/AuthenticatedAp
 import { loadAuthUser } from '@/features/auth/server/loader';
 import { AppRoutePath } from '@/config/routes';
 
+/**
+ * 認証必須レイアウト
+ * 未認証の場合はログインへリダイレクト
+ */
 export default async function AuthenticatedLayout({
     children,
 }: {

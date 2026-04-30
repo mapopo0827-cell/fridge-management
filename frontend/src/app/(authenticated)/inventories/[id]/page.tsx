@@ -4,6 +4,9 @@ type Props = {
     params: Promise<{ id: string }>;
 };
 
+/**
+ * 在庫詳細ページ
+ */
 export default async function Page({ params }: Props) {
     const { id } = await params;
 

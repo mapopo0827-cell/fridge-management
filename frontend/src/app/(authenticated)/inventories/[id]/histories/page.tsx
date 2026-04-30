@@ -6,6 +6,9 @@ type Props = {
     searchParams: Promise<RawSearchParamsInput>;
 };
 
+/**
+ * 在庫履歴ページ
+ */
 export default async function Page({ params, searchParams }: Props) {
     const { id } = await params;
     const sp = await searchParams;

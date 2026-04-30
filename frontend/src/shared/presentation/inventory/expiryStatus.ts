@@ -8,10 +8,16 @@ interface ExpiryStatusView {
     barClass: string;
 }
 
+/**
+ * 期限判定の閾値設定
+ */
 const EXPIRY_THRESHOLDS = {
     warningDays: 3,
 } as const;
 
+/**
+ * 残日数から期限ステータスへ変換
+ */
 export const resolveExpiryStatus = (days: number | null): ExpiryStatus => {
     if (days === null) return 'unknown';
 
@@ -22,6 +28,9 @@ export const resolveExpiryStatus = (days: number | null): ExpiryStatus => {
     return 'safe';
 };
 
+/**
+ * ExpiryStatusをUI表示用に変換するマッピング
+ */
 export const EXPIRY_STATUS_VIEW_MAP: Record<ExpiryStatus, ExpiryStatusView> = {
     safe: {
         label: '期限内',
@@ -43,10 +52,4 @@ export const EXPIRY_STATUS_VIEW_MAP: Record<ExpiryStatus, ExpiryStatusView> = {
         intent: 'default',
         barClass: 'bg-transparent',
     },
-};
-
-export const getExpiryStatusView = (
-    status: ExpiryStatus | null | undefined,
-): ExpiryStatusView => {
-    return EXPIRY_STATUS_VIEW_MAP[status ?? 'unknown'] ?? EXPIRY_STATUS_VIEW_MAP.unknown;
 };

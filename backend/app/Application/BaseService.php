@@ -8,10 +8,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Psr\Log\LoggerInterface;
 
+/**
+ * アプリケーションサービス共通のトランザクションとロギングを提供する基底。
+ */
 abstract class BaseService
 {
     private ?LoggerInterface $logger = null;
 
+    /**
+     * 必要になるまでロガーを生成しない。
+     */
     protected function logger(): LoggerInterface
     {
         if ($this->logger === null) {
