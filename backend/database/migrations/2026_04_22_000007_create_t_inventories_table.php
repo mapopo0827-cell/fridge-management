@@ -32,11 +32,6 @@ return new class extends Migration
                 ->constrained('t_containers')
                 ->restrictOnDelete();
 
-            $table->foreignUlid('unit_id')
-                ->comment('単位ID')
-                ->constrained('m_units')
-                ->restrictOnDelete();
-
             $table->integer('quantity')
                 ->comment('数量');
 

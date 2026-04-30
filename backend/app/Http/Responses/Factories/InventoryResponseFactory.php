@@ -40,7 +40,6 @@ class InventoryResponseFactory
             userId: (string) $inventory->user_id,
             foodId: (string) $inventory->food_id,
             containerId: (string) $inventory->container_id,
-            unitId: (string) $inventory->unit_id,
             quantity: $inventory->quantity,
             createdAt: $inventory->created_at->toIso8601String(),
             updatedAt: $inventory->updated_at->toIso8601String(),

@@ -15,7 +15,6 @@ class Inventory extends BaseModel
         'user_id',
         'food_id',
         'container_id',
-        'unit_id',
         'quantity',
         'expired_at',
         'lot_no',
@@ -44,11 +43,6 @@ class Inventory extends BaseModel
     public function container(): BelongsTo
     {
         return $this->belongsTo(Container::class);
-    }
-
-    public function unit(): BelongsTo
-    {
-        return $this->belongsTo(Unit::class);
     }
 
     public function histories(): HasMany

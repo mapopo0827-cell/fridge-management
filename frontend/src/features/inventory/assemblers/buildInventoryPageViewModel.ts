@@ -22,7 +22,7 @@ export const buildInventoryListView = (
             containerName: inv.container?.name ?? '-',
             containerTypeLabel: containerBadge.label,
             containerTypeColor: containerBadge.badgeClass,
-            quantity: inv.quantity,
+            quantity: String(inv.quantity),
             expiredAt: inv.expiredAt ?? null,
             daysUntilExpiry,
             expiryStatus: resolveExpiryStatus(daysUntilExpiry),

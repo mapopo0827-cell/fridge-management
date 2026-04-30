@@ -7,7 +7,6 @@ namespace Database\Seeders;
 use App\Models\Container;
 use App\Models\Food;
 use App\Models\Inventory;
-use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -17,18 +16,16 @@ class InventorySeeder extends Seeder
     {
         $users = User::all();
         $foods = Food::all();
-        $units = Unit::all();
 
-        $users->each(function (User $user) use ($foods, $units) {
+        $users->each(function (User $user) use ($foods) {
             $containers = Container::where('user_id', $user->id)->get();
             $selectedFoods = $foods->random(min(5, $foods->count()));
 
-            $selectedFoods->each(function (Food $food) use ($user, $units, $containers) {
+            $selectedFoods->each(function (Food $food) use ($user, $containers) {
                 Inventory::factory()->create([
                     'user_id' => $user->id,
                     'food_id' => $food->id,
                     'container_id' => $containers->random()->id,
-                    'unit_id' => $units->random()->id,
                 ]);
             });
         });

@@ -22,7 +22,6 @@
   "operatedBy": "操作者",
   "containerId": "コンテナID",
   "foodId": "食材ID",
-  "unitId": "単位ID",
   "expiredAt": "有効期限",
   "lotNo": "ロット番号",
   "food": "食材",

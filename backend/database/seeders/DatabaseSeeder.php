@@ -13,7 +13,6 @@ class DatabaseSeeder extends Seeder
     {
         DB::transaction(function () {
             $this->call([
-                UnitSeeder::class,
                 RoleSeeder::class,
                 PermissionSeeder::class,
                 CategorySeeder::class,

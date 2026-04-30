@@ -153,7 +153,6 @@ export namespace components.schemas {
     userId: z.string(),
     foodId: z.string(),
     containerId: z.string(),
-    unitId: z.string(),
     quantity: z.number().int(),
     expiredAt: z.string().nullable().optional(),
     lotNo: z.string().nullable().optional(),

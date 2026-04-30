@@ -7,7 +7,6 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class UserSeeder extends Seeder
 {
@@ -18,7 +17,7 @@ class UserSeeder extends Seeder
             [
                 'id' => '01kq-fixed-user-id',
                 'name' => 'テストユーザー',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('Password@123'),
             ]
         );
 

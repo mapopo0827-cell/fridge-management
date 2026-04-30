@@ -260,10 +260,6 @@ export const validationSchemas = {
       .string()
       .trim()
       .min(1, `${labelOf("containerId")}は必須です。`),
-    unitId: z
-      .string()
-      .trim()
-      .min(1, `${labelOf("unitId")}は必須です。`),
     quantity: z.number().int().min(0),
     expiredAt: z.string().trim().nullable().optional(),
     lotNo: z.string().trim().nullable().optional(),

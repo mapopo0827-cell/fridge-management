@@ -12,7 +12,6 @@ use App\Infrastructure\Persistence\Container\ContainerQuery;
 use App\Infrastructure\Persistence\Food\FoodQuery;
 use App\Infrastructure\Persistence\Inventory\InventoryRepository;
 use App\Infrastructure\Persistence\Inventory\InventoryQuery;
-use App\Infrastructure\Persistence\Unit\UnitQuery;
 use App\Models\Inventory;
 use App\Models\User;
 
@@ -34,7 +33,6 @@ final class InventoryService extends BaseService
         private readonly InventoryGuard $guard,
         private readonly FoodQuery $foodQuery,
         private readonly ContainerQuery $containerQuery,
-        private readonly UnitQuery $unitQuery,
     ) {}
 
     /**
@@ -62,7 +60,7 @@ final class InventoryService extends BaseService
      */
     public function detail(Inventory $inventory): Inventory
     {
-        return $inventory->load(['food', 'container', 'unit']);
+        return $inventory->load(['food', 'container']);
     }
 
     /**
@@ -85,16 +83,10 @@ final class InventoryService extends BaseService
                 throw new DomainException('在庫を追加する前に保管場所を登録してください', 'CONTAINER_NOT_FOUND');
             }
 
-            $unit = $this->unitQuery->findDefaultForInventory();
-            if ($unit === null) {
-                throw new DomainException('既定の単位が見つかりません', 'UNIT_NOT_FOUND');
-            }
-
             $inventory = $this->repository->create([
                 'user_id' => $user->id,
                 'food_id' => $food->id,
                 'container_id' => $container->id,
-                'unit_id' => $unit->id,
                 'quantity' => 1,
                 'expired_at' => null,
                 'lot_no' => null,
@@ -113,7 +105,7 @@ final class InventoryService extends BaseService
                 ],
             );
 
-            return $inventory->load(['food', 'container', 'unit']);
+            return $inventory->load(['food', 'container']);
         });
     }
 
@@ -176,7 +168,7 @@ final class InventoryService extends BaseService
                 ],
             );
 
-            return $inventory->load(['food', 'container', 'unit']);
+            return $inventory->load(['food', 'container']);
         });
     }
 
@@ -209,7 +201,7 @@ final class InventoryService extends BaseService
                 ],
             );
 
-            return $inventory->load(['food', 'container', 'unit']);
+            return $inventory->load(['food', 'container']);
         });
     }
 
@@ -243,7 +235,7 @@ final class InventoryService extends BaseService
                 ],
             );
 
-            return $inventory->load(['food', 'container', 'unit']);
+            return $inventory->load(['food', 'container']);
         });
     }
 
@@ -277,7 +269,7 @@ final class InventoryService extends BaseService
                 ],
             );
 
-            return $inventory->load(['food', 'container', 'unit']);
+            return $inventory->load(['food', 'container']);
         });
     }
 }

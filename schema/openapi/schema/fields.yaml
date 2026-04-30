@@ -85,11 +85,6 @@ inventory:
     label: 保管場所ID
     required: true
     description: 保管場所の参照
-  unit_id:
-    type: ulid
-    label: 単位ID
-    required: true
-    description: 数量単位の参照
   quantity:
     type: integer
     label: 数量

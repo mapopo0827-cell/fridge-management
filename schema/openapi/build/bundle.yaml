@@ -1423,7 +1423,6 @@ components:
         - userId
         - foodId
         - containerId
-        - unitId
         - quantity
         - createdAt
         - updatedAt
@@ -1441,9 +1440,6 @@ components:
         containerId:
           type: string
           description: 保管場所ID（ULID）
-        unitId:
-          type: string
-          description: 単位ID（ULID）
         quantity:
           type: integer
           minimum: 0

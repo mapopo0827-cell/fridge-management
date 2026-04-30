@@ -20,7 +20,6 @@ final readonly class InventoryResponse
         public string $userId,
         public string $foodId,
         public string $containerId,
-        public string $unitId,
         public int $quantity,
         public string $createdAt,
         public string $updatedAt,

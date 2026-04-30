@@ -52,8 +52,6 @@ export interface InventoryResponse {
    * @minimum 0
    */
   quantity: number;
-  /** 単位ID（ULID） */
-  unitId: string;
   /** 更新日時 */
   updatedAt: string;
   /** ユーザーID（ULID） */

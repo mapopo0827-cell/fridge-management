@@ -26,7 +26,7 @@ final class InventoryQuery extends BaseQuery
     public function list(User $user, ListQuery $query, array $filters = []): array
     {
         $builder = Inventory::query()
-            ->with(['food', 'container', 'unit'])
+            ->with(['food', 'container'])
             ->where('user_id', $user->id);
 
         if (!empty($filters['containerId'])) {
