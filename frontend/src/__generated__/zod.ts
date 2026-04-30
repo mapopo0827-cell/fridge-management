@@ -49,6 +49,10 @@ export namespace components.schemas {
     password: z.string(),
     password_confirmation: z.string(),
   });
+  /** @description パスワードリセットメール送信リクエスト */
+  export const PasswordResetRequest = z.object({
+    email: z.string(),
+  });
   /** @description ログインのHTTPリクエスト */
   export const LoginRequest = z.object({
     email: z.string(),
@@ -84,6 +88,15 @@ export namespace components.schemas {
       token: z.string(),
       token_type: z.string(),
       expires_in: z.number().int(),
+    }),
+    error: z.record(z.string(), z.unknown()).nullable(),
+  });
+  /** @description パスワードリセットメール送信レスポンス */
+  export const PasswordResetResponse = z.object({
+    success: z.literal(true),
+    data: z.object({
+      message: z.string(),
+      expiresIn: z.number().int(),
     }),
     error: z.record(z.string(), z.unknown()).nullable(),
   });
@@ -401,6 +414,11 @@ export namespace components.requestBodies {
       "application/json": components["schemas"]["RegisterPasswordRequest"],
     },
   };
+  export const PasswordResetBody = {
+    content: {
+      "application/json": components["schemas"]["PasswordResetRequest"],
+    },
+  };
   export const LoginBody = {
     content: {
       "application/json": components["schemas"]["LoginRequest"],
@@ -532,6 +550,23 @@ export const operations = {
         },
       },
       400: components["responses"]["Conflict"],
+      422: components["responses"]["ValidationError"],
+      500: components["responses"]["InternalServerError"],
+    },
+  },
+  requestPasswordResetEmail: {
+    /**
+     * パスワードリセットメール送信 
+     * @description パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。
+     */
+    requestBody: components["requestBodies"]["PasswordResetBody"],
+    responses: {
+      /** @description 送信受付 */
+      202: {
+        content: {
+          "application/json": components["schemas"]["PasswordResetResponse"],
+        },
+      },
       422: components["responses"]["ValidationError"],
       500: components["responses"]["InternalServerError"],
     },
@@ -1147,6 +1182,13 @@ export const paths = {
      * @description メール認証済みユーザーのパスワードを設定し、アカウントを有効化する。
      */
     post: operations["registerPassword"],
+  },
+  "/auth/password-reset/email": {
+    /**
+     * パスワードリセットメール送信 
+     * @description パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。
+     */
+    post: operations["requestPasswordResetEmail"],
   },
   "/auth/login": {
     /**

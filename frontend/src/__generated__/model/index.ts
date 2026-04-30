@@ -8,7 +8,7 @@
 
 ## 認証
 JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
-`/auth/register` と `/auth/login` のみ認証不要。それ以外は全て認証必須。
+`/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。それ以外は全て認証必須。
 
 ## エラーハンドリング
 - 401: トークン無効または期限切れ
@@ -64,6 +64,8 @@ export * from "./inventoryResponse";
 export * from "./inventorySort";
 export * from "./inventoryStoreBodyBody";
 export * from "./inventoryStoreRequest";
+export * from "./inventoryUpdateBodyBody";
+export * from "./inventoryUpdateRequest";
 export * from "./listCategories200";
 export * from "./listCategoriesParams";
 export * from "./listContainers200";
@@ -120,5 +122,8 @@ export * from "./unauthorizedResponse";
 export * from "./userResponse";
 export * from "./validationErrorResponse";
 export * from "./validationErrorResponseErrors";
-export * from "./inventoryUpdateBodyBody";
-export * from "./inventoryUpdateRequest";
+export * from "./passwordResetBodyBody";
+export * from "./passwordResetRequest";
+export * from "./passwordResetResponse";
+export * from "./passwordResetResponseData";
+export * from "./passwordResetResponseError";

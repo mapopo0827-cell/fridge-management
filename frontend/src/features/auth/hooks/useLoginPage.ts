@@ -6,7 +6,7 @@ import { toast as sonner } from 'sonner';
 
 import { useActionErrorHandler } from '@/shared/hooks/useActionErrorHandler';
 import { AppRoutePath } from '@/config/routes';
-import { loginAction } from '@/features/auth/server/authAction';
+import { loginAction } from '@/features/auth/server/actions/authAction';
 
 import type { LoginRequest } from '@/__generated__/model';
 import type { ActionResult } from '@/shared/actions/type';

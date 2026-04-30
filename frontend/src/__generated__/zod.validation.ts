@@ -377,6 +377,28 @@ export const validationSchemas = {
     totalItems: z.number().int().min(0),
     totalPages: z.number().int().min(0),
   }),
+  PasswordResetRequest: generatedComponents.schemas.PasswordResetRequest.extend(
+    {
+      email: z
+        .string()
+        .trim()
+        .min(1, `${labelOf("email")}は必須です。`)
+        .email(`${labelOf("email")}の形式が正しくありません。`)
+        .max(255, `${labelOf("email")}は255文字以内で入力してください。`),
+    },
+  ),
+  PasswordResetResponse:
+    generatedComponents.schemas.PasswordResetResponse.extend({
+      success: z.union([z.literal(true)]),
+      data: z.object({
+        message: z
+          .string()
+          .trim()
+          .min(1, `${labelOf("message")}は必須です。`),
+        expiresIn: z.number().int().min(1),
+      }),
+      error: z.record(z.string(), z.unknown()).nullable(),
+    }),
   PermissionResponse: generatedComponents.schemas.PermissionResponse.extend({
     id: z
       .string()

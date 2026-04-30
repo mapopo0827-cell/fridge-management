@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { toast as sonner } from 'sonner';
 
 import { useActionErrorHandler } from '@/shared/hooks/useActionErrorHandler';
-import { registerEmailAction } from '@/features/auth/server/registerAction';
+import { registerEmailAction } from '@/features/auth/server/actions/registerAction';
 import type { RegisterEmailRequest } from '@/__generated__/model';
 import type { ActionResult } from '@/shared/actions/type';
 import type { RegisterEmailPageViewModel } from '@/features/auth/view-models/registerFlow';

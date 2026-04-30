@@ -2,12 +2,12 @@
 
 import { runServerAction } from '@/shared/actions/run-server-action';
 import { serverFetch } from '@/shared/api/fetch/server-fetch';
-import { setAuthCookie } from '@/features/auth/server/authCookie';
+import { setAuthCookie } from '@/features/auth/server/cookie/authCookie';
 import {
     clearRegistrationCookie,
     getRegistrationId,
     setRegistrationCookie,
-} from './registrationCookie';
+} from '../cookie/registrationCookie';
 import type { ActionResult } from '@/shared/actions/type';
 
 import type {

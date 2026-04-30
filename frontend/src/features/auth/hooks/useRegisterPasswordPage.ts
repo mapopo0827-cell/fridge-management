@@ -6,7 +6,7 @@ import { toast as sonner } from 'sonner';
 
 import { AppRoutePath } from '@/config/routes';
 import { useActionErrorHandler } from '@/shared/hooks/useActionErrorHandler';
-import { registerPasswordAction } from '@/features/auth/server/registerAction';
+import { registerPasswordAction } from '@/features/auth/server/actions/registerAction';
 import type { ActionResult } from '@/shared/actions/type';
 import type {
     RegisterPasswordFormValues,

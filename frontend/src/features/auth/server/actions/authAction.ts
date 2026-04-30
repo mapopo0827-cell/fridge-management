@@ -7,7 +7,7 @@ import {
     setAuthCookie,
     clearAuthCookie,
     getAuthToken,
-} from '@/features/auth/server/authCookie';
+} from '@/features/auth/server/cookie/authCookie';
 
 export async function loginAction(
     payload: LoginBodyBody,

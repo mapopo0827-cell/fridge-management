@@ -2,6 +2,7 @@ import type { InventoryResponse, PageInfo } from '@/__generated__/model';
 import type { DashboardExpiringItemView } from '@/features/dashboard/view-models/DashboardExpiringItemView';
 import type { DashboardPageView } from '@/features/dashboard/view-models/DashboardPageView';
 import { calcDaysUntilExpiry } from '@/shared/utils/date';
+import { formatJapaneseDate } from '@/shared/utils/format';
 
 export const buildDashboardPageView = (
     inventories: InventoryResponse[],
@@ -22,7 +23,7 @@ export const buildDashboardPageView = (
                 id: inv.id,
                 foodName: inv.food?.name ?? '-',
                 containerName: inv.container?.name ?? '-',
-                expiredAt: inv.expiredAt!,
+                expiredAt: formatJapaneseDate(inv.expiredAt!),
                 daysRemaining: days,
             });
         }

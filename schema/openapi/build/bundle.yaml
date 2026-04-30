@@ -9,7 +9,7 @@ info:
 
     ## 認証
     JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
-    `/auth/register` と `/auth/login` のみ認証不要。それ以外は全て認証必須。
+    `/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。それ以外は全て認証必須。
 
     ## エラーハンドリング
     - 401: トークン無効または期限切れ
@@ -42,7 +42,7 @@ tags:
     description: |
       認証・セッション管理。
       ユーザー登録・ログイン時に JWT を発行し、ログアウト時に無効化する。
-      `/auth/register` と `/auth/login` のみ認証不要。
+      `/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。
   - name: User
     description: |
       ユーザー管理。
@@ -162,6 +162,27 @@ paths:
                 $ref: '#/components/schemas/RegisterPasswordResponse'
         '400':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/password-reset/email:
+    post:
+      operationId: requestPasswordResetEmail
+      tags:
+        - Auth
+      summary: パスワードリセットメール送信
+      description: パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/PasswordResetBody'
+      responses:
+        '202':
+          description: 送信受付
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResetResponse'
         '422':
           $ref: '#/components/responses/ValidationError'
         '500':
@@ -1108,6 +1129,18 @@ components:
           maxLength: 255
           pattern: ^(?=.*[A-Za-z])(?=.*\d).+$
           description: パスワード確認
+    PasswordResetRequest:
+      type: object
+      description: パスワードリセットメール送信リクエスト
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 255
+          description: パスワードリセット対象メールアドレス
     LoginRequest:
       type: object
       description: ログインのHTTPリクエスト
@@ -1226,6 +1259,35 @@ components:
               type: integer
               minimum: 1
               description: トークン有効期限（秒）
+        error:
+          nullable: true
+          type: object
+          example: null
+    PasswordResetResponse:
+      type: object
+      description: パスワードリセットメール送信レスポンス
+      required:
+        - success
+        - data
+        - error
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: object
+          required:
+            - message
+            - expiresIn
+          properties:
+            message:
+              type: string
+              example: パスワードリセットメールを送信しました
+            expiresIn:
+              type: integer
+              minimum: 1
+              description: リセットトークン有効期限（秒）
         error:
           nullable: true
           type: object
@@ -2030,6 +2092,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/RegisterPasswordRequest'
+    PasswordResetBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PasswordResetRequest'
     LoginBody:
       required: true
       content:

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { AppRoutePath } from '@/config/routes';
 import { useActionErrorHandler } from '@/shared/hooks/useActionErrorHandler';
-import { verifyRegisterEmailAction } from '@/features/auth/server/registerAction';
+import { verifyRegisterEmailAction } from '@/features/auth/server/actions/registerAction';
 import type { ActionResult } from '@/shared/actions/type';
 import type { RegisterVerifyPageViewModel } from '@/features/auth/view-models/registerFlow';
 

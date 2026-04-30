@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { AuthenticatedAppShell } from '@/features/auth/ui/layout/AuthenticatedAppShell';
-import { loadAuthUser } from '@/features/auth/server/loader';
+import { loadAuthUser } from '@/features/auth/server/loaders/loader';
 import { AppRoutePath } from '@/config/routes';
 
 /**

@@ -9,7 +9,7 @@ info:
 
     ## 認証
     JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
-    `/auth/register` と `/auth/login` のみ認証不要。それ以外は全て認証必須。
+    `/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。それ以外は全て認証必須。
 
     ## エラーハンドリング
     - 401: トークン無効または期限切れ
@@ -40,7 +40,7 @@ tags:
     description: |
       認証・セッション管理。
       ユーザー登録・ログイン時に JWT を発行し、ログアウト時に無効化する。
-      `/auth/register` と `/auth/login` のみ認証不要。
+      `/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。
   - name: User
     description: |
       ユーザー管理。
@@ -84,6 +84,8 @@ paths:
     $ref: "./paths/auth-register-verify.yaml"
   /auth/register/password:
     $ref: "./paths/auth-register-password.yaml"
+  /auth/password-reset/email:
+    $ref: "./paths/auth-password-reset-email.yaml"
   /auth/login:
     $ref: "./paths/auth-login.yaml"
   /auth/logout:
@@ -173,6 +175,9 @@ components:
     RegisterPasswordRequest:
       $ref: "./components/schemas/auth/register-password-request.yaml#/RegisterPasswo\
         rdRequest"
+    PasswordResetRequest:
+      $ref: "./components/schemas/auth/password-reset-request.yaml#/PasswordResetRequ\
+        est"
     LoginRequest:
       $ref: "./components/schemas/auth/login-request.yaml#/LoginRequest"
     LoginResponse:
@@ -186,6 +191,9 @@ components:
     RegisterPasswordResponse:
       $ref: "./components/schemas/auth/register-password-response.yaml#/RegisterPassw\
         ordResponse"
+    PasswordResetResponse:
+      $ref: "./components/schemas/auth/password-reset-response.yaml#/PasswordResetRes\
+        ponse"
     LogoutResponse:
       $ref: "./components/schemas/auth/logout-response.yaml#/LogoutResponse"
     AuthUserResponse:

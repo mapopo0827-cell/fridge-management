@@ -7,7 +7,7 @@ import { Package, Archive, ClipboardList, LayoutDashboard } from "lucide-react";
 import type { SidebarMenuItem } from "@/shared/components/sidebar/types";
 import { AppRoutePath } from "@/config/routes";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { logoutAction } from '@/features/auth/server/authAction';
+import { logoutAction } from '@/features/auth/server/actions/authAction';
 
 const menuItems: SidebarMenuItem[] = [
     { icon: LayoutDashboard, label: "ダッシュボード", href: AppRoutePath.Dashboard },

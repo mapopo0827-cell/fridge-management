@@ -9,6 +9,10 @@ export enum AppRoutePath {
     RegisterVerify = '/register/verify',
     /** 登録: パスワード設定 */
     RegisterPassword = '/register/password',
+    /** パスワードリセット */
+    PasswordReset = '/password-reset',
+    /** プロフィール */
+    Profile = '/profile',
     /** ダッシュボード */
     Dashboard = '/dashboard',
     /** 食材管理 */
@@ -17,6 +21,4 @@ export enum AppRoutePath {
     Containers = '/containers',
     /** 在庫管理 */
     Inventories = '/inventories',
-    /** プロフィール */
-    Profile = '/profile',
 }

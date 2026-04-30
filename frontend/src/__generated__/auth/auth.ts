@@ -8,7 +8,7 @@
 
 ## 認証
 JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
-`/auth/register` と `/auth/login` のみ認証不要。それ以外は全て認証必須。
+`/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。それ以外は全て認証必須。
 
 ## エラーハンドリング
 - 401: トークン無効または期限切れ
@@ -27,6 +27,8 @@ import type {
   LoginBodyBody,
   LoginResponse,
   LogoutResponse,
+  PasswordResetBodyBody,
+  PasswordResetResponse,
   RegisterBodyBody,
   RegisterEmailBodyBody,
   RegisterEmailResponse,
@@ -85,6 +87,22 @@ export const registerPassword = <
   );
 };
 /**
+ * パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。
+ * @summary パスワードリセットメール送信
+ */
+export const requestPasswordResetEmail = <
+  TData = AxiosResponse<PasswordResetResponse>,
+>(
+  passwordResetBodyBody: PasswordResetBodyBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/auth/password-reset/email`,
+    passwordResetBodyBody,
+    options,
+  );
+};
+/**
  * メールアドレスとパスワードで認証し、JWTトークンを返す。
  * @summary ログイン
  */
@@ -116,6 +134,8 @@ export type RegisterResult = AxiosResponse<LoginResponse>;
 export type RegisterEmailResult = AxiosResponse<RegisterEmailResponse>;
 export type VerifyRegisterEmailResult = AxiosResponse<RegisterVerifyResponse>;
 export type RegisterPasswordResult = AxiosResponse<RegisterPasswordResponse>;
+export type RequestPasswordResetEmailResult =
+  AxiosResponse<PasswordResetResponse>;
 export type LoginResult = AxiosResponse<LoginResponse>;
 export type LogoutResult = AxiosResponse<LogoutResponse>;
 export type GetMeResult = AxiosResponse<AuthUserResponse>;

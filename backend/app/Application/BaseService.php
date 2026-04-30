@@ -29,7 +29,7 @@ abstract class BaseService
 
     protected function logChannel(): string
     {
-        return 'default';
+        return 'stack';
     }
 
     protected function log(string $message, array $context = []): void

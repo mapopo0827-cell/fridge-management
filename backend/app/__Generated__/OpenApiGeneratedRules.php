@@ -169,6 +169,16 @@ final class OpenApiGeneratedRules
             'totalItems' => ['required', 'integer', 'min:0'],
             'totalPages' => ['required', 'integer', 'min:0'],
         ],
+        'PasswordResetRequest' => [
+            'email' => ['required', 'string', 'min:1', 'max:255', 'email'],
+        ],
+        'PasswordResetResponse' => [
+            'success' => ['required', 'in:true'],
+            'data' => ['sometimes', 'array'],
+            'data.message' => ['sometimes', 'string'],
+            'data.expiresIn' => ['required', 'integer', 'min:1'],
+            'error' => ['required', 'nullable', 'array'],
+        ],
         'PermissionResponse' => [
             'id' => ['required', 'string'],
             'name' => ['required', 'string'],
@@ -381,6 +391,16 @@ final class OpenApiGeneratedRules
             'perPage' => '1ページあたりの件数',
             'totalItems' => '合計件数',
             'totalPages' => '総ページ数',
+        ],
+        'PasswordResetRequest' => [
+            'email' => 'メールアドレス',
+        ],
+        'PasswordResetResponse' => [
+            'success' => '成功フラグ',
+            'data' => 'データ',
+            'data.message' => 'メッセージ',
+            'data.expiresIn' => '有効期限',
+            'error' => 'エラー',
         ],
         'PermissionResponse' => [
             'id' => 'ID',

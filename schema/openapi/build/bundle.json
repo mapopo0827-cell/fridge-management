@@ -3,7 +3,7 @@
   "info": {
     "title": "FridgeManagement API",
     "version": "1.0.0",
-    "description": "AI冷蔵庫管理システムの REST API 定義。\n食材の在庫管理・保管場所管理・消費/移動/廃棄のユースケース操作、\n在庫履歴、RBAC を提供する。\n\n## 認証\nJWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。\n`/auth/register` と `/auth/login` のみ認証不要。それ以外は全て認証必須。\n\n## エラーハンドリング\n- 401: トークン無効または期限切れ\n- 403: 権限不足\n- 404: 指定リソースが存在しない\n- 409: 状態の競合\n- 422: バリデーションエラー（フィールド別メッセージ付き）\n- 500: 予期しないサーバーエラー\n",
+    "description": "AI冷蔵庫管理システムの REST API 定義。\n食材の在庫管理・保管場所管理・消費/移動/廃棄のユースケース操作、\n在庫履歴、RBAC を提供する。\n\n## 認証\nJWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。\n`/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。それ以外は全て認証必須。\n\n## エラーハンドリング\n- 401: トークン無効または期限切れ\n- 403: 権限不足\n- 404: 指定リソースが存在しない\n- 409: 状態の競合\n- 422: バリデーションエラー（フィールド別メッセージ付き）\n- 500: 予期しないサーバーエラー\n",
     "license": {
       "name": "MIT",
       "url": "https://opensource.org/licenses/MIT"
@@ -39,7 +39,7 @@
   "tags": [
     {
       "name": "Auth",
-      "description": "認証・セッション管理。\nユーザー登録・ログイン時に JWT を発行し、ログアウト時に無効化する。\n`/auth/register` と `/auth/login` のみ認証不要。\n"
+      "description": "認証・セッション管理。\nユーザー登録・ログイン時に JWT を発行し、ログアウト時に無効化する。\n`/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。\n"
     },
     {
       "name": "User",
@@ -672,6 +672,150 @@
                       "type": "string",
                       "example": "エラーが発生しました",
                       "description": "ユーザー向けエラーメッセージ"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "バリデーションエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "バリデーションエラー発生時のHTTPレスポンス",
+                  "required": [
+                    "message",
+                    "errors"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "description": "バリデーションエラーの総括メッセージ",
+                      "example": "バリデーションエラー"
+                    },
+                    "errors": {
+                      "type": "object",
+                      "description": "フィールド名 → エラーメッセージ配列のマップ",
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "example": {
+                        "email": [
+                          "メールアドレスは必須です。"
+                        ],
+                        "password": [
+                          "パスワードは8文字以上で入力してください。"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "サーバーエラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "エラー発生時のHTTPレスポンス",
+                  "required": [
+                    "message"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "エラーが発生しました",
+                      "description": "ユーザー向けエラーメッセージ"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/password-reset/email": {
+      "post": {
+        "operationId": "requestPasswordResetEmail",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "パスワードリセットメール送信",
+        "description": "パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "パスワードリセットメール送信リクエスト",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "パスワードリセット対象メールアドレス"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "送信受付",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "パスワードリセットメール送信レスポンス",
+                  "required": [
+                    "success",
+                    "data",
+                    "error"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "message",
+                        "expiresIn"
+                      ],
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "example": "パスワードリセットメールを送信しました"
+                        },
+                        "expiresIn": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "リセットトークン有効期限（秒）"
+                        }
+                      }
+                    },
+                    "error": {
+                      "nullable": true,
+                      "type": "object",
+                      "example": null
                     }
                   }
                 }
@@ -7184,6 +7328,22 @@
           }
         }
       },
+      "PasswordResetRequest": {
+        "type": "object",
+        "description": "パスワードリセットメール送信リクエスト",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "パスワードリセット対象メールアドレス"
+          }
+        }
+      },
       "LoginRequest": {
         "type": "object",
         "description": "ログインのHTTPリクエスト",
@@ -7340,6 +7500,46 @@
                 "type": "integer",
                 "minimum": 1,
                 "description": "トークン有効期限（秒）"
+              }
+            }
+          },
+          "error": {
+            "nullable": true,
+            "type": "object",
+            "example": null
+          }
+        }
+      },
+      "PasswordResetResponse": {
+        "type": "object",
+        "description": "パスワードリセットメール送信レスポンス",
+        "required": [
+          "success",
+          "data",
+          "error"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "message",
+              "expiresIn"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "example": "パスワードリセットメールを送信しました"
+              },
+              "expiresIn": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "リセットトークン有効期限（秒）"
               }
             }
           },
@@ -8667,6 +8867,29 @@
                   "maxLength": 255,
                   "pattern": "^(?=.*[A-Za-z])(?=.*\\d).+$",
                   "description": "パスワード確認"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PasswordResetBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "description": "パスワードリセットメール送信リクエスト",
+              "required": [
+                "email"
+              ],
+              "properties": {
+                "email": {
+                  "type": "string",
+                  "format": "email",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "description": "パスワードリセット対象メールアドレス"
                 }
               }
             }

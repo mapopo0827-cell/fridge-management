@@ -39,7 +39,7 @@ export const LoginPage = () => {
                 <motion.header
                     variants={fadeUp}
                     transition={transitionNormal}
-                    className="mb-10 text-center"
+                    className="mb-2 text-center"
                 >
                     <div className="mx-auto mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-gray-900 shadow-md">
                         <span className="text-base font-bold leading-none text-white tracking-tight">
@@ -53,7 +53,6 @@ export const LoginPage = () => {
                         variant="caption"
                         intent="muted"
                         align="center"
-                        unstableClassName="mt-2"
                     >
                         アカウントにログインして始めましょう
                     </Typography>
@@ -95,25 +94,27 @@ export const LoginPage = () => {
                         </Form>
                     </Card>
                 </motion.div>
-
                 {/* フッター */}
                 <motion.footer
                     variants={fadeUp}
                     transition={transitionNormal}
                     className="mt-8 space-y-2 text-center"
                 >
-                    <Typography variant="caption" intent="muted" asChild>
+                    <div className="flex flex-col gap-2 items-center">
                         <Link href={AppRoutePath.RegisterEmail}>
                             メールアドレスで登録
                         </Link>
-                    </Typography>
-                    <Typography
-                        variant="caption"
-                        intent="muted"
-                        align="center"
-                    >
-                        &copy; 2026 Fridge Management
-                    </Typography>
+                        <Link href={AppRoutePath.PasswordReset}>
+                            パスワードを忘れた場合
+                        </Link>
+                        <Typography
+                            variant="caption"
+                            intent="muted"
+                            align="center"
+                        >
+                            &copy; 2026 Fridge Management
+                        </Typography>
+                    </div>
                 </motion.footer>
             </motion.div>
         </Container>
