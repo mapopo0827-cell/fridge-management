@@ -26,7 +26,6 @@ export const InventoryDetailView = ({ inventory }: Props) => {
             className="space-y-6"
         >
             <motion.div variants={fadeUp} transition={transitionFast}>
-                {/* // TODO:リンクを共通化 */}
                 <Link
                     href={AppRoutePath.Inventories}
                     className="inline-flex items-center gap-2 text-[15px] text-gray-500 transition-colors hover:text-gray-700"
