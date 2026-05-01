@@ -169,6 +169,18 @@ final class OpenApiGeneratedRules
             'totalItems' => ['required', 'integer', 'min:0'],
             'totalPages' => ['required', 'integer', 'min:0'],
         ],
+        'PasswordResetExecuteRequest' => [
+            'token' => ['sometimes', 'string', 'min:1', 'max:255'],
+            'email' => ['required', 'string', 'min:1', 'max:255', 'email'],
+            'password' => ['required', 'string', 'min:8', 'max:255', 'regex:/^(?=.*[A-Za-z])(?=.*\\d).+$/', 'regex:/[A-Za-z]/', 'regex:/\\d/'],
+            'password_confirmation' => ['required', 'string', 'min:8', 'max:255', 'regex:/^(?=.*[A-Za-z])(?=.*\\d).+$/', 'regex:/[A-Za-z]/', 'regex:/\\d/'],
+        ],
+        'PasswordResetExecuteResponse' => [
+            'success' => ['required', 'in:true'],
+            'data' => ['sometimes', 'array'],
+            'data.message' => ['sometimes', 'string'],
+            'error' => ['required', 'nullable', 'array'],
+        ],
         'PasswordResetRequest' => [
             'email' => ['required', 'string', 'min:1', 'max:255', 'email'],
         ],
@@ -391,6 +403,18 @@ final class OpenApiGeneratedRules
             'perPage' => '1ページあたりの件数',
             'totalItems' => '合計件数',
             'totalPages' => '総ページ数',
+        ],
+        'PasswordResetExecuteRequest' => [
+            'token' => '認証トークン',
+            'email' => 'メールアドレス',
+            'password' => 'パスワード',
+            'password_confirmation' => 'パスワード確認',
+        ],
+        'PasswordResetExecuteResponse' => [
+            'success' => '成功フラグ',
+            'data' => 'データ',
+            'data.message' => 'メッセージ',
+            'error' => 'エラー',
         ],
         'PasswordResetRequest' => [
             'email' => 'メールアドレス',

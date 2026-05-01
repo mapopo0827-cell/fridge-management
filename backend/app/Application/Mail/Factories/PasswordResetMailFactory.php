@@ -16,7 +16,7 @@ final class PasswordResetMailFactory
     ): MailEnvelope {
         $mailable = new PasswordResetMail(
             resetUrl: $resetUrl,
-            ttlMinutes: config('password_reset.ttl_minutes'),
+            ttlMinutes: (int) config('password_reset.ttl_minutes'),
         );
 
         return new MailEnvelope(

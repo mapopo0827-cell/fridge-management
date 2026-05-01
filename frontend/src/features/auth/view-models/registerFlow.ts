@@ -2,6 +2,7 @@ import type {
     RegisterEmailRequest,
     RegisterPasswordRequest,
     PasswordResetRequest,
+    PasswordResetExecuteRequest,
 } from '@/__generated__/model';
 
 export type RegisterPasswordFormValues = Pick<
@@ -31,10 +32,23 @@ export type PasswordResetFormValues = Pick<
     'email'
 >;
 
+export type PasswordResetExecuteFormValues = Pick<
+    PasswordResetExecuteRequest,
+    'password' | 'password_confirmation'
+>;
+
 /**
  * パスワードリセット画面ViewModel
  */
 export interface PasswordResetPageViewModel {
+    onSubmit: (data: PasswordResetExecuteFormValues) => Promise<void>;
+    token: string;
+    email: string;
+    isReady: boolean;
+    isCompleted: boolean;
+}
+
+export interface PasswordResetRequestPageViewModel {
     onSubmit: (data: PasswordResetFormValues) => Promise<void>;
     isSent: boolean;
 }

@@ -41,6 +41,14 @@ PasswordResetBody:
       schema:
         $ref: "./schemas/auth/password-reset-request.yaml#/PasswordResetRequest"
 
+PasswordResetExecuteBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: "./schemas/auth/password-reset-execute-request.yaml#/PasswordResetExecute\
+          Request"
+
 # --- Food ---
 FoodStoreBody:
   required: true

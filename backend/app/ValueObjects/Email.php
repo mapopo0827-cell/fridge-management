@@ -11,12 +11,16 @@ use App\Exceptions\DomainException;
  */
 final readonly class Email extends BaseValueObject
 {
-    /**
-     * メール形式を検証する。
-     *
-     * @param string $value 値 
-     * @throws DomainException
-     */
+    public static function normalize(string $value): string
+    {
+        return mb_strtolower(trim($value));
+    }
+
+    public static function fromNormalized(string $value): self
+    {
+        return new self(self::normalize($value));
+    }
+
     protected function assert(string $value): void
     {
         if (!filter_var($value, FILTER_VALIDATE_EMAIL)) {

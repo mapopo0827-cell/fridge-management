@@ -13,6 +13,7 @@ use App\ValueObjects\VerificationToken;
 
 final class AuthRegistrationGuard
 {
+    // TODO:試行回数はProviderで管理したい。
     public function assertSendRateLimit(Email $email, string $ipAddress): void
     {
         $key = sprintf('register-email:%s:%s', $email->value(), $ipAddress);

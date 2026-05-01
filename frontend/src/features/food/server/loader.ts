@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { fetchOrThrow } from '@/shared/api/fetch/server-fetch';
+import { serverApiOrThrow } from '@/shared/api/runtime/server-api';
 import { getList } from '@/shared/api/client/list';
 import type { ListCategories200, ListContainers200, FoodSort, ListFoods200, PageInfo } from '@/__generated__/model';
 import { buildFoodListItemViewModel } from '@/features/food/assemblers/buildFoodListItemViewModel';
@@ -20,10 +20,10 @@ export async function loadFoodPage(
 ): Promise<FoodPageResult> {
     const [foodData, categoryData, containerData] = await Promise.all([
         getList<ListFoods200, FoodSort>('/foods', params),
-        fetchOrThrow<ListCategories200>('/categories?page=1&perPage=100', {
+        serverApiOrThrow<ListCategories200>('/categories?page=1&perPage=100', {
             next: { revalidate: 60 },
         }),
-        fetchOrThrow<ListContainers200>('/containers?page=1&perPage=100', {
+        serverApiOrThrow<ListContainers200>('/containers?page=1&perPage=100', {
             next: { revalidate: 60 },
         }),
     ]);

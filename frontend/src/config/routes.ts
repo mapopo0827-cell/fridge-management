@@ -9,8 +9,10 @@ export enum AppRoutePath {
     RegisterVerify = '/register/verify',
     /** 登録: パスワード設定 */
     RegisterPassword = '/register/password',
-    /** パスワードリセット */
-    PasswordReset = '/password-reset',
+    /** パスワードリセット実行 */
+    PasswordResetExecute = '/password-reset/execute',
+    /** パスワードリセットメール送信 */
+    PasswordResetRequest = '/password-reset/request',
     /** プロフィール */
     Profile = '/profile',
     /** ダッシュボード */

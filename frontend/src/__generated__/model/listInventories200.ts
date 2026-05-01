@@ -8,7 +8,7 @@
 
 ## 認証
 JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
-`/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。それ以外は全て認証必須。
+`/auth/register`、`/auth/login`、`/auth/password-reset/email`、`/auth/password/email`、`/auth/password/reset` のみ認証不要。それ以外は全て認証必須。
 
 ## エラーハンドリング
 - 401: トークン無効または期限切れ

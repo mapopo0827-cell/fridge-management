@@ -104,7 +104,7 @@ export const LoginPage = () => {
                         <Link href={AppRoutePath.RegisterEmail}>
                             メールアドレスで登録
                         </Link>
-                        <Link href={AppRoutePath.PasswordReset}>
+                        <Link href={AppRoutePath.PasswordResetRequest}>
                             パスワードを忘れた場合
                         </Link>
                         <Typography

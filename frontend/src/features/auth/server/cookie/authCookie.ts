@@ -19,7 +19,8 @@ export async function clearAuthCookie() {
     cookieStore.delete(AUTH_COOKIE_NAME);
 }
 
-export async function getAuthToken() {
+export async function getAuthToken(): Promise<string | null> {
     const cookieStore = await cookies();
-    return cookieStore.get(AUTH_COOKIE_NAME)?.value;
+
+    return cookieStore.get(AUTH_COOKIE_NAME)?.value ?? null;
 }

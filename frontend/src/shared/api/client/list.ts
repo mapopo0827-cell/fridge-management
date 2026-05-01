@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { fetchOrThrow } from '../fetch/server-fetch';
+import { serverApiOrThrow } from '../runtime/server-api';
 import type { ListQuery } from '@/shared/query/list';
 
 /**
@@ -13,7 +13,7 @@ export async function getList<T, TSort extends string = string>(
 ): Promise<T> {
     const qs = buildQueryString(params);
 
-    return fetchOrThrow<T>(`${path}${qs}`, {
+    return serverApiOrThrow<T>(`${path}${qs}`, {
         next: { revalidate: options?.revalidate ?? 60 },
     });
 }

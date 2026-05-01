@@ -1,6 +1,6 @@
 'use server';
 
-import { serverFetch } from '@/shared/api/fetch/server-fetch';
+import { serverApi } from '@/shared/api/runtime/server-api';
 import { runServerAction } from '@/shared/actions/run-server-action';
 import type { LoginBodyBody, LoginResponse } from '@/__generated__/model';
 import {
@@ -13,7 +13,7 @@ export async function loginAction(
     payload: LoginBodyBody,
 ) {
     const result = await runServerAction<LoginResponse>(() =>
-        serverFetch('/auth/login', {
+        serverApi('/auth/login', {
             method: 'POST',
             cache: 'no-store',
             body: JSON.stringify(payload),
@@ -33,7 +33,7 @@ export async function logoutAction() {
     const token = await getAuthToken();
 
     const result = await runServerAction<void>(() =>
-        serverFetch('/auth/logout', {
+        serverApi('/auth/logout', {
             method: 'POST',
             headers: token ? { Authorization: `Bearer ${token}` } : {},
             cache: 'no-store',

@@ -9,7 +9,7 @@ info:
 
     ## 認証
     JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
-    `/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。それ以外は全て認証必須。
+    `/auth/register`、`/auth/login`、`/auth/password-reset/email`、`/auth/password/email`、`/auth/password/reset` のみ認証不要。それ以外は全て認証必須。
 
     ## エラーハンドリング
     - 401: トークン無効または期限切れ
@@ -42,7 +42,7 @@ tags:
     description: |
       認証・セッション管理。
       ユーザー登録・ログイン時に JWT を発行し、ログアウト時に無効化する。
-      `/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。
+      `/auth/register`、`/auth/login`、`/auth/password-reset/email`、`/auth/password/email`、`/auth/password/reset` のみ認証不要。
   - name: User
     description: |
       ユーザー管理。
@@ -183,6 +183,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PasswordResetResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/password/email:
+    post:
+      operationId: requestPasswordResetEmailV2
+      tags:
+        - Auth
+      summary: パスワードリセットメール送信
+      description: パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/PasswordResetBody'
+      responses:
+        '202':
+          description: 送信受付
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResetResponse'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /auth/password/reset:
+    post:
+      operationId: resetPassword
+      tags:
+        - Auth
+      summary: パスワード再設定
+      description: メール送信済みのトークンを検証し、パスワードを再設定する。一度使用したトークンは再利用できない。
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/PasswordResetExecuteBody'
+      responses:
+        '200':
+          description: 再設定完了
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResetExecuteResponse'
+        '400':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/ValidationError'
         '500':
@@ -1141,6 +1185,40 @@ components:
           minLength: 1
           maxLength: 255
           description: パスワードリセット対象メールアドレス
+    PasswordResetExecuteRequest:
+      type: object
+      description: パスワードリセット実行リクエスト
+      required:
+        - token
+        - email
+        - password
+        - password_confirmation
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: パスワードリセット用トークン
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 255
+          description: パスワードリセット対象メールアドレス
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 255
+          pattern: ^(?=.*[A-Za-z])(?=.*\d).+$
+          description: 新しいパスワード
+        password_confirmation:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 255
+          pattern: ^(?=.*[A-Za-z])(?=.*\d).+$
+          description: 新しいパスワード確認
     LoginRequest:
       type: object
       description: ログインのHTTPリクエスト
@@ -1288,6 +1366,30 @@ components:
               type: integer
               minimum: 1
               description: リセットトークン有効期限（秒）
+        error:
+          nullable: true
+          type: object
+          example: null
+    PasswordResetExecuteResponse:
+      type: object
+      description: パスワードリセット実行レスポンス
+      required:
+        - success
+        - data
+        - error
+      properties:
+        success:
+          type: boolean
+          enum:
+            - true
+        data:
+          type: object
+          required:
+            - message
+          properties:
+            message:
+              type: string
+              example: パスワードを再設定しました
         error:
           nullable: true
           type: object
@@ -2098,6 +2200,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/PasswordResetRequest'
+    PasswordResetExecuteBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PasswordResetExecuteRequest'
     LoginBody:
       required: true
       content:

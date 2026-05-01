@@ -2,7 +2,7 @@ import 'server-only';
 
 import type { UserResponse } from '@/__generated__/model';
 import type { ApiResult } from '@/shared/api';
-import { serverFetch } from '@/shared/api/fetch/server-fetch';
+import { serverApi } from '@/shared/api/runtime/server-api';
 
 // TODO openapi
 export interface UserProfileUpdatePayload {
@@ -17,7 +17,7 @@ export interface UserProfileUpdatePayload {
 export async function updateUserProfile(
     payload: UserProfileUpdatePayload,
 ): Promise<ApiResult<UserResponse>> {
-    return serverFetch<UserResponse>('/user', {
+    return serverApi<UserResponse>('/user', {
         method: 'PUT',
         body: JSON.stringify(payload),
         cache: 'no-store',

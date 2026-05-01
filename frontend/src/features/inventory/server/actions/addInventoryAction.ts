@@ -7,8 +7,8 @@ import type {
 import { validationSchemas } from '@/__generated__/zod.validation';
 import { AppRoutePath } from '@/config/routes';
 import { runServerAction } from '@/shared/actions/run-server-action';
-import { serverFetch } from '@/shared/api/fetch/server-fetch';
-import { validationError } from '@/shared/api/error';
+import { serverApi } from '@/shared/api/runtime/server-api';
+import { validationError } from '@/shared/api/contract';
 
 export async function addInventoryAction(foodId: string) {
     return runServerAction<InventoryResponse>(
@@ -20,7 +20,7 @@ export async function addInventoryAction(foodId: string) {
                 return validationError(parsedPayload.error.issues[0]?.message ?? '食材IDが不正です', 'foodId');
             }
 
-            return serverFetch<InventoryResponse>('/inventories', {
+            return serverApi<InventoryResponse>('/inventories', {
                 method: 'POST',
                 body: JSON.stringify(parsedPayload.data),
                 cache: 'no-store',

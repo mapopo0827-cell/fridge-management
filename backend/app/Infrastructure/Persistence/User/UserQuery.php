@@ -18,7 +18,7 @@ final class UserQuery extends BaseQuery
      *
      * @param int $page ページ番号
      * @param int $perPage 1ページあたりの件数
-     * @return array{items: User[], paginator: LengthAwarePaginator} ユーザー一覧
+     * @return array{items: User[], paginator: LengthAwarePaginator}
      */
     public function paginate(int $page, int $perPage): array
     {
@@ -31,5 +31,37 @@ final class UserQuery extends BaseQuery
             'items' => $paginator->items(),
             'paginator' => $paginator,
         ];
+    }
+
+    /**
+     * メールアドレスでユーザーの存在確認
+     */
+    public function existsByEmail(string $email): bool
+    {
+        return User::query()
+            ->where('email', $email)
+            ->exists();
+    }
+
+    /**
+     * メールアドレスでユーザー取得（ロックあり）
+     * ※ パスワードリセット用
+     */
+    public function findByEmailForUpdate(string $email): ?User
+    {
+        return User::query()
+            ->where('email', $email)
+            ->lockForUpdate()
+            ->first();
+    }
+
+    /**
+     * メールアドレスでユーザー取得（通常）
+     */
+    public function findByEmail(string $email): ?User
+    {
+        return User::query()
+            ->where('email', $email)
+            ->first();
     }
 }

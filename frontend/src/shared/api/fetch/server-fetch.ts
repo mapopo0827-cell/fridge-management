@@ -13,7 +13,7 @@ const RETRYABLE_STATUS = new Set([502, 503, 504]);
 /**
  * サーバーAPI呼び出し
  */
-export async function serverFetch<T>(
+export async function serverApi<T>(
     path: string,
     options?: RequestInit & { timeout?: number; maxRetries?: number },
 ): Promise<ApiResult<T>> {
@@ -67,11 +67,11 @@ export async function serverFetch<T>(
 /**
  * 成功時のみデータを返す強制取得ラッパー
  */
-export async function fetchOrThrow<T>(
+export async function serverApiOrThrow<T>(
     path: string,
     options?: RequestInit & { timeout?: number; maxRetries?: number },
 ): Promise<T> {
-    const result = await serverFetch<T>(path, options);
+    const result = await serverApi<T>(path, options);
 
     if (!result.ok) {
         throw new Error(result.message);

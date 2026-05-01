@@ -1,4 +1,4 @@
-/** 
+/**
  * API成功レスポンス
  */
 export type ApiSuccess<T> = {
@@ -6,7 +6,7 @@ export type ApiSuccess<T> = {
     data: T;
 };
 
-/** 
+/**
  * APIエラーレスポンス
  */
 export type ApiError = {
@@ -16,7 +16,7 @@ export type ApiError = {
     errors?: Record<string, string[]>;
 };
 
-/** 
- * APIレスポンス共通型 
+/**
+ * APIレスポンス共通型
  */
 export type ApiResult<T> = ApiSuccess<T> | ApiError;

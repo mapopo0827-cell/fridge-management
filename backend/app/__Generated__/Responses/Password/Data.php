@@ -14,6 +14,5 @@ final readonly class Data
 {
     public function __construct(
         public string $message,
-        public int $expiresIn,
     ) {}
 }

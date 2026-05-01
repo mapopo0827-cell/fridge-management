@@ -1,6 +1,6 @@
 'use server';
 
-import { serverFetch } from '@/shared/api/fetch/server-fetch';
+import { serverApi } from '@/shared/api/runtime/server-api';
 import { runServerAction } from '@/shared/actions/run-server-action';
 import { AppRoutePath } from '@/config/routes';
 import type {
@@ -17,7 +17,7 @@ export async function createInventoryAction(
 ) {
     return runServerAction<InventoryResponse>(
         () =>
-            serverFetch('/inventories', {
+            serverApi('/inventories', {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 cache: 'no-store',
@@ -38,7 +38,7 @@ export async function updateInventoryAction(
 ) {
     return runServerAction<InventoryResponse>(
         () =>
-            serverFetch(`/inventories/${encodeURIComponent(id)}`, {
+            serverApi(`/inventories/${encodeURIComponent(id)}`, {
                 method: 'PATCH',
                 body: JSON.stringify(payload),
                 cache: 'no-store',
@@ -59,7 +59,7 @@ export async function consumeInventoryAction(
 ) {
     return runServerAction<InventoryResponse>(
         () =>
-            serverFetch(`/inventories/${encodeURIComponent(id)}/consume`, {
+            serverApi(`/inventories/${encodeURIComponent(id)}/consume`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 cache: 'no-store',
@@ -80,7 +80,7 @@ export async function moveInventoryAction(
 ) {
     return runServerAction<InventoryResponse>(
         () =>
-            serverFetch(`/inventories/${encodeURIComponent(id)}/move`, {
+            serverApi(`/inventories/${encodeURIComponent(id)}/move`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 cache: 'no-store',
@@ -98,7 +98,7 @@ export async function moveInventoryAction(
 export async function expireInventoryAction(id: string) {
     return runServerAction<InventoryResponse>(
         () =>
-            serverFetch(`/inventories/${encodeURIComponent(id)}/expire`, {
+            serverApi(`/inventories/${encodeURIComponent(id)}/expire`, {
                 method: 'POST',
                 cache: 'no-store',
             }),
@@ -115,7 +115,7 @@ export async function expireInventoryAction(id: string) {
 export async function discardInventoryAction(id: string) {
     return runServerAction<InventoryResponse>(
         () =>
-            serverFetch(`/inventories/${encodeURIComponent(id)}/discard`, {
+            serverApi(`/inventories/${encodeURIComponent(id)}/discard`, {
                 method: 'POST',
                 cache: 'no-store',
             }),

@@ -1,6 +1,6 @@
 'use server';
 
-import { serverFetch } from '@/shared/api/fetch/server-fetch';
+import { serverApi } from '@/shared/api/runtime/server-api';
 import { runServerAction } from '@/shared/actions/run-server-action';
 import { AppRoutePath } from '@/config/routes';
 import type {
@@ -15,7 +15,7 @@ export async function createFoodAction(
 ) {
     return runServerAction<FoodResponse>(
         () =>
-            serverFetch('/foods', {
+            serverApi('/foods', {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 cache: 'no-store',
@@ -33,7 +33,7 @@ export async function updateFoodAction(
 ) {
     return runServerAction<FoodResponse>(
         () =>
-            serverFetch(`/foods/${encodeURIComponent(id)}`, {
+            serverApi(`/foods/${encodeURIComponent(id)}`, {
                 method: 'PATCH',
                 body: JSON.stringify(payload),
                 cache: 'no-store',
@@ -50,7 +50,7 @@ export async function deleteFoodAction(
 ) {
     return runServerAction<void>(
         () =>
-            serverFetch(`/foods/${encodeURIComponent(id)}`, {
+            serverApi(`/foods/${encodeURIComponent(id)}`, {
                 method: 'DELETE',
                 cache: 'no-store',
             }),

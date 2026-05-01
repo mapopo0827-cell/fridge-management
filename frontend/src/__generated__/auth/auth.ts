@@ -8,7 +8,7 @@
 
 ## 認証
 JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
-`/auth/register`、`/auth/login`、`/auth/password-reset/email` のみ認証不要。それ以外は全て認証必須。
+`/auth/register`、`/auth/login`、`/auth/password-reset/email`、`/auth/password/email`、`/auth/password/reset` のみ認証不要。それ以外は全て認証必須。
 
 ## エラーハンドリング
 - 401: トークン無効または期限切れ
@@ -28,6 +28,8 @@ import type {
   LoginResponse,
   LogoutResponse,
   PasswordResetBodyBody,
+  PasswordResetExecuteBodyBody,
+  PasswordResetExecuteResponse,
   PasswordResetResponse,
   RegisterBodyBody,
   RegisterEmailBodyBody,
@@ -103,6 +105,34 @@ export const requestPasswordResetEmail = <
   );
 };
 /**
+ * パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。
+ * @summary パスワードリセットメール送信
+ */
+export const requestPasswordResetEmailV2 = <
+  TData = AxiosResponse<PasswordResetResponse>,
+>(
+  passwordResetBodyBody: PasswordResetBodyBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/auth/password/email`, passwordResetBodyBody, options);
+};
+/**
+ * メール送信済みのトークンを検証し、パスワードを再設定する。一度使用したトークンは再利用できない。
+ * @summary パスワード再設定
+ */
+export const resetPassword = <
+  TData = AxiosResponse<PasswordResetExecuteResponse>,
+>(
+  passwordResetExecuteBodyBody: PasswordResetExecuteBodyBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/auth/password/reset`,
+    passwordResetExecuteBodyBody,
+    options,
+  );
+};
+/**
  * メールアドレスとパスワードで認証し、JWTトークンを返す。
  * @summary ログイン
  */
@@ -136,6 +166,9 @@ export type VerifyRegisterEmailResult = AxiosResponse<RegisterVerifyResponse>;
 export type RegisterPasswordResult = AxiosResponse<RegisterPasswordResponse>;
 export type RequestPasswordResetEmailResult =
   AxiosResponse<PasswordResetResponse>;
+export type RequestPasswordResetEmailV2Result =
+  AxiosResponse<PasswordResetResponse>;
+export type ResetPasswordResult = AxiosResponse<PasswordResetExecuteResponse>;
 export type LoginResult = AxiosResponse<LoginResponse>;
 export type LogoutResult = AxiosResponse<LogoutResponse>;
 export type GetMeResult = AxiosResponse<AuthUserResponse>;

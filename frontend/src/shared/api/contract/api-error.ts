@@ -1,4 +1,4 @@
-import type { ApiResult } from '@/shared/api/type';
+import type { ApiResult } from '@/shared/api/contract/api-result';
 
 /**
  * バリデーションエラーレスポンス生成

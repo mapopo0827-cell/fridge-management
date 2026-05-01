@@ -1,10 +1,10 @@
 import 'server-only';
 
-import { serverFetch } from '@/shared/api/fetch/server-fetch';
+import { serverApi } from '@/shared/api/runtime/server-api';
 import type { AuthUserResponse } from '@/__generated__/model';
 
 export async function loadAuthUser(): Promise<AuthUserResponse | null> {
-    const result = await serverFetch<AuthUserResponse>('/auth/me', {
+    const result = await serverApi<AuthUserResponse>('/auth/me', {
         cache: 'no-store',
     });
 

@@ -11,7 +11,7 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 /**
  * multipart/form-data 用Server Fetch
  */
-export async function multipartServerFetch<T>(
+export async function serverMultipartApi<T>(
     path: string,
     formData: FormData,
     options?: RequestInit & { timeout?: number },

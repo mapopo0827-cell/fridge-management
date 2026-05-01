@@ -377,6 +377,61 @@ export const validationSchemas = {
     totalItems: z.number().int().min(0),
     totalPages: z.number().int().min(0),
   }),
+  PasswordResetExecuteRequest:
+    generatedComponents.schemas.PasswordResetExecuteRequest.extend({
+      token: z
+        .string()
+        .trim()
+        .min(1, `${labelOf("token")}は必須です。`)
+        .max(255, `${labelOf("token")}は255文字以内で入力してください。`),
+      email: z
+        .string()
+        .trim()
+        .min(1, `${labelOf("email")}は必須です。`)
+        .email(`${labelOf("email")}の形式が正しくありません。`)
+        .max(255, `${labelOf("email")}は255文字以内で入力してください。`),
+      password: z
+        .string()
+        .trim()
+        .min(1, `${labelOf("password")}は必須です。`)
+        .min(8, `${labelOf("password")}は8文字以上で入力してください。`)
+        .regex(/[A-Za-z]/, "パスワードに英字を1文字以上含めてください。")
+        .regex(/\d/, "パスワードに数字を1文字以上含めてください。")
+        .max(255, `${labelOf("password")}は255文字以内で入力してください。`)
+        .regex(
+          new RegExp("^(?=.*[A-Za-z])(?=.*\\d).+$"),
+          `${labelOf("password")}の形式が正しくありません。`,
+        ),
+      password_confirmation: z
+        .string()
+        .trim()
+        .min(1, `${labelOf("password_confirmation")}は必須です。`)
+        .min(
+          8,
+          `${labelOf("password_confirmation")}は8文字以上で入力してください。`,
+        )
+        .regex(/[A-Za-z]/, "パスワードに英字を1文字以上含めてください。")
+        .regex(/\d/, "パスワードに数字を1文字以上含めてください。")
+        .max(
+          255,
+          `${labelOf("password_confirmation")}は255文字以内で入力してください。`,
+        )
+        .regex(
+          new RegExp("^(?=.*[A-Za-z])(?=.*\\d).+$"),
+          `${labelOf("password_confirmation")}の形式が正しくありません。`,
+        ),
+    }),
+  PasswordResetExecuteResponse:
+    generatedComponents.schemas.PasswordResetExecuteResponse.extend({
+      success: z.union([z.literal(true)]),
+      data: z.object({
+        message: z
+          .string()
+          .trim()
+          .min(1, `${labelOf("message")}は必須です。`),
+      }),
+      error: z.record(z.string(), z.unknown()).nullable(),
+    }),
   PasswordResetRequest: generatedComponents.schemas.PasswordResetRequest.extend(
     {
       email: z

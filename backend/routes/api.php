@@ -21,7 +21,9 @@ Route::post('/auth/login', [AuthController::class, 'login'])->middleware('thrott
 Route::post('/auth/register/email', [AuthRegistrationController::class, 'registerEmail'])->middleware('throttle:5,1');
 Route::post('/auth/register/verify', [AuthRegistrationController::class, 'verifyRegisterEmail'])->middleware('throttle:10,1');
 Route::post('/auth/register/password', [AuthRegistrationController::class, 'registerPassword'])->middleware('throttle:5,1');
-Route::post('/auth/password-reset/email', [AuthController::class, 'requestPasswordResetEmail'])->middleware('throttle:5,1');
+Route::post('/auth/password-reset/email', [AuthController::class, 'requestPasswordResetEmail'])->middleware('throttle:password-reset-email');
+Route::post('/auth/password/email', [AuthController::class, 'requestPasswordResetEmail'])->middleware('throttle:password-reset-email');
+Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:password-reset-execute');
 
 // --- 認証必須 ---
 Route::middleware(['auth:api', 'throttle:60,1'])->group(function () {

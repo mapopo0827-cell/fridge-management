@@ -12,7 +12,7 @@ const PUBLIC_PATHS = [
     AppRoutePath.RegisterEmail,
     AppRoutePath.RegisterVerify,
     AppRoutePath.RegisterPassword,
-    AppRoutePath.PasswordReset,
+    AppRoutePath.PasswordResetExecute,
 ] as const;
 
 /**

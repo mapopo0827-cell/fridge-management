@@ -53,6 +53,13 @@ export namespace components.schemas {
   export const PasswordResetRequest = z.object({
     email: z.string(),
   });
+  /** @description パスワードリセット実行リクエスト */
+  export const PasswordResetExecuteRequest = z.object({
+    token: z.string(),
+    email: z.string(),
+    password: z.string(),
+    password_confirmation: z.string(),
+  });
   /** @description ログインのHTTPリクエスト */
   export const LoginRequest = z.object({
     email: z.string(),
@@ -97,6 +104,14 @@ export namespace components.schemas {
     data: z.object({
       message: z.string(),
       expiresIn: z.number().int(),
+    }),
+    error: z.record(z.string(), z.unknown()).nullable(),
+  });
+  /** @description パスワードリセット実行レスポンス */
+  export const PasswordResetExecuteResponse = z.object({
+    success: z.literal(true),
+    data: z.object({
+      message: z.string(),
     }),
     error: z.record(z.string(), z.unknown()).nullable(),
   });
@@ -419,6 +434,11 @@ export namespace components.requestBodies {
       "application/json": components["schemas"]["PasswordResetRequest"],
     },
   };
+  export const PasswordResetExecuteBody = {
+    content: {
+      "application/json": components["schemas"]["PasswordResetExecuteRequest"],
+    },
+  };
   export const LoginBody = {
     content: {
       "application/json": components["schemas"]["LoginRequest"],
@@ -567,6 +587,41 @@ export const operations = {
           "application/json": components["schemas"]["PasswordResetResponse"],
         },
       },
+      422: components["responses"]["ValidationError"],
+      500: components["responses"]["InternalServerError"],
+    },
+  },
+  requestPasswordResetEmailV2: {
+    /**
+     * パスワードリセットメール送信 
+     * @description パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。
+     */
+    requestBody: components["requestBodies"]["PasswordResetBody"],
+    responses: {
+      /** @description 送信受付 */
+      202: {
+        content: {
+          "application/json": components["schemas"]["PasswordResetResponse"],
+        },
+      },
+      422: components["responses"]["ValidationError"],
+      500: components["responses"]["InternalServerError"],
+    },
+  },
+  resetPassword: {
+    /**
+     * パスワード再設定 
+     * @description メール送信済みのトークンを検証し、パスワードを再設定する。一度使用したトークンは再利用できない。
+     */
+    requestBody: components["requestBodies"]["PasswordResetExecuteBody"],
+    responses: {
+      /** @description 再設定完了 */
+      200: {
+        content: {
+          "application/json": components["schemas"]["PasswordResetExecuteResponse"],
+        },
+      },
+      400: components["responses"]["Conflict"],
       422: components["responses"]["ValidationError"],
       500: components["responses"]["InternalServerError"],
     },
@@ -1189,6 +1244,20 @@ export const paths = {
      * @description パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。
      */
     post: operations["requestPasswordResetEmail"],
+  },
+  "/auth/password/email": {
+    /**
+     * パスワードリセットメール送信 
+     * @description パスワードリセット用メールを送信する。メールアドレスの存在有無に関わらず成功レスポンスを返す。
+     */
+    post: operations["requestPasswordResetEmailV2"],
+  },
+  "/auth/password/reset": {
+    /**
+     * パスワード再設定 
+     * @description メール送信済みのトークンを検証し、パスワードを再設定する。一度使用したトークンは再利用できない。
+     */
+    post: operations["resetPassword"],
   },
   "/auth/login": {
     /**

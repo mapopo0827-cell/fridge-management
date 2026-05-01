@@ -2,8 +2,8 @@
 
 import { AppRoutePath } from '@/config/routes';
 import { runServerAction } from '@/shared/actions/run-server-action';
-import { serverFetch } from '@/shared/api/fetch/server-fetch';
-import { multipartServerFetch } from '@/shared/api/fetch/multipart-server-fetch';
+import { serverApi } from '@/shared/api/runtime/server-api';
+import { serverMultipartApi } from '@/shared/api/runtime/server-api';
 import type {
     AnalysisCandidateItem as GeneratedAnalysisCandidateItem,
     AnalysisResultResponse,
@@ -29,7 +29,7 @@ export async function uploadImageAction(
 ) {
     return runServerAction<ImageUploadResponse>(
         () =>
-            multipartServerFetch('/image-analyze', formData),
+            serverMultipartApi('/image-analyze', formData),
         {
             revalidate: [AppRoutePath.Inventories],
         },
@@ -42,7 +42,7 @@ export async function fetchAnalysisResultAction(
 ) {
     return runServerAction<AnalysisResultResponse>(
         () =>
-            serverFetch(`/image-analyze/${encodeURIComponent(id)}`, {
+            serverApi(`/image-analyze/${encodeURIComponent(id)}`, {
                 cache: 'no-store',
             }),
     );
@@ -53,16 +53,16 @@ export async function loadImageAnalysisRegisterMasterAction() {
     return runServerAction<ImageAnalysisRegisterMasterData>(
         async () => {
             const [foodsRes, categoriesRes, containersRes, inventoriesRes] = await Promise.all([
-                serverFetch<ListFoods200>('/foods?page=1&perPage=100', {
+                serverApi<ListFoods200>('/foods?page=1&perPage=100', {
                     cache: 'no-store',
                 }),
-                serverFetch<ListCategories200>('/categories?page=1&perPage=100', {
+                serverApi<ListCategories200>('/categories?page=1&perPage=100', {
                     cache: 'no-store',
                 }),
-                serverFetch<ListContainers200>('/containers?page=1&perPage=100', {
+                serverApi<ListContainers200>('/containers?page=1&perPage=100', {
                     cache: 'no-store',
                 }),
-                serverFetch<ListInventories200>('/inventories?page=1&perPage=1', {
+                serverApi<ListInventories200>('/inventories?page=1&perPage=1', {
                     cache: 'no-store',
                 }),
             ]);
