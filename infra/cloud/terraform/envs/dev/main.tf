@@ -1,6 +1,7 @@
 terraform {
   required_version = ">= 1.6.0"
 
+  # 使用するプロバイダのバージョンを固定し、環境差分を防ぐ
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -13,9 +14,13 @@ terraform {
   }
 }
 
+# ----------------------------
+# AWS Provider (通常リージョン)
+# ----------------------------
 provider "aws" {
   region = var.aws_region
 
+  # 全リソースに強制タグ付与（コスト管理・監査用）
   default_tags {
     tags = {
       Project     = var.project
@@ -25,7 +30,10 @@ provider "aws" {
   }
 }
 
-# CloudFront certificates must be created in us-east-1.
+# ----------------------------
+# CloudFront証明書専用リージョン
+# （CloudFrontは us-east-1 固定仕様）
+# ----------------------------
 provider "aws" {
   alias  = "us_east_1"
   region = "us-east-1"
@@ -39,31 +47,36 @@ provider "aws" {
   }
 }
 
-locals {
-  ec2_user_data = templatefile("${path.root}/../../user_data/ec2_bootstrap.sh", {
-    compose_config_bucket     = var.compose_config_bucket_name
-    compose_config_key        = var.compose_config_key
-    origin_verify_header_value = random_string.origin_verify.result
-  })
-}
-
+# ----------------------------
+# Route53 Zone参照（既存ドメイン前提）
+# ❗ zoneをTerraform管理しないのが本番ベストプラクティス
+# ----------------------------
 data "aws_route53_zone" "selected" {
   name         = var.route53_zone_name
   private_zone = false
 }
 
+# ----------------------------
+# CloudFrontオリジン保護用シークレットヘッダ生成
+# （CloudFront以外からの直接アクセス防止）
+# ----------------------------
 resource "random_string" "origin_verify" {
   length  = 32
   special = false
   upper   = false
 }
 
+# ----------------------------
+# ACM証明書（CloudFront用）
+# ※ us-east-1固定が必須
+# ----------------------------
 resource "aws_acm_certificate" "cloudfront" {
   provider = aws.us_east_1
 
   domain_name       = var.app_domain_name
   validation_method = "DNS"
 
+  # 置き換え時のダウンタイム防止
   lifecycle {
     create_before_destroy = true
   }
@@ -73,6 +86,10 @@ resource "aws_acm_certificate" "cloudfront" {
   }
 }
 
+# ----------------------------
+# ACM DNS検証レコード
+# Route53に自動登録して証明書検証を完結させる
+# ----------------------------
 resource "aws_route53_record" "acm_validation" {
   for_each = {
     for dvo in aws_acm_certificate.cloudfront.domain_validation_options : dvo.domain_name => {
@@ -88,17 +105,23 @@ resource "aws_route53_record" "acm_validation" {
   records = [each.value.record]
   ttl     = 60
 
+  # 検証失敗時のリプレイス安全性
   lifecycle {
     create_before_destroy = true
   }
 }
 
+# ----------------------------
+# ACM証明書の検証完了待ち
+# CloudFront作成前に必須
+# ----------------------------
 resource "aws_acm_certificate_validation" "cloudfront" {
   provider = aws.us_east_1
 
   certificate_arn         = aws_acm_certificate.cloudfront.arn
   validation_record_fqdns = [for record in aws_route53_record.acm_validation : record.fqdn]
 
+  # DNS反映遅延対策
   timeouts {
     create = "5m"
   }
@@ -106,6 +129,9 @@ resource "aws_acm_certificate_validation" "cloudfront" {
   depends_on = [aws_route53_record.acm_validation]
 }
 
+# ----------------------------
+# S3 Module（アップロード用途）
+# ----------------------------
 module "s3" {
   source = "../../modules/s3"
 
@@ -114,6 +140,9 @@ module "s3" {
   environment        = var.environment
 }
 
+# ----------------------------
+# Network Module（SG管理）
+# ----------------------------
 module "network" {
   source = "../../modules/network"
 
@@ -123,6 +152,9 @@ module "network" {
   enable_admin_sg    = var.enable_admin_sg
 }
 
+# ----------------------------
+# IAM Module（EC2権限分離）
+# ----------------------------
 module "iam" {
   source = "../../modules/iam"
 
@@ -136,6 +168,9 @@ module "iam" {
   enable_app_storage_access  = var.enable_app_storage_access
 }
 
+# ----------------------------
+# EC2 Module（アプリ実行基盤）
+# ----------------------------
 module "ec2" {
   source = "../../modules/ec2"
 
@@ -146,12 +181,19 @@ module "ec2" {
   instance_type        = var.instance_type
   key_name             = var.key_name
   iam_instance_profile = module.iam.instance_profile_name
-  security_group_ids   = compact([module.network.app_security_group_id, module.network.admin_security_group_id])
-  user_data            = local.ec2_user_data
+  security_group_ids   = compact([
+    module.network.app_security_group_id,
+    module.network.admin_security_group_id
+  ])
+  user_data = local.ec2_user_data
 
+  # ネットワーク作成後に起動させる安全設計
   depends_on = [module.network]
 }
 
+# ----------------------------
+# CloudFront（エッジ + WAF代替構成）
+# ----------------------------
 module "cloudfront" {
   source = "../../modules/cloudfront"
 
@@ -165,6 +207,9 @@ module "cloudfront" {
   price_class                = var.cloudfront_price_class
 }
 
+# ----------------------------
+# Route53（DNS最終接続）
+# ----------------------------
 module "route53" {
   source = "../../modules/route53"
 
@@ -173,6 +218,10 @@ module "route53" {
   cloudfront_domain_name    = module.cloudfront.domain_name
   cloudfront_hosted_zone_id = module.cloudfront.hosted_zone_id
 }
+
+# ----------------------------
+# Outputs（CI/CD・運用用）
+# ----------------------------
 
 output "ec2_public_ip" {
   description = "Public IP of application EC2 instance."
