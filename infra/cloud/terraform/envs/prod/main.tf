@@ -151,7 +151,16 @@ resource "aws_acm_certificate_validation" "cloudfront" {
   provider = aws.us_east_1
 
   certificate_arn         = aws_acm_certificate.cloudfront.arn
-  validation_record_fqdns = [for record in aws_route53_record.acm_validation : record.fqdn]
+
+  validation_record_fqdns = [
+    for r in aws_route53_record.acm_validation :
+    r.fqdn
+  ]
+
+  depends_on = [
+    aws_route53_record.acm_validation,
+    aws_acm_certificate.cloudfront
+  ]
 }
 
 # ============================================================
