@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { serverApi } from '@/shared/api/runtime/server-api';
+import { serverApi } from '@/shared/api/fetch/server-api';
 import type { InventoryResponse } from '@/__generated__/model';
 import { buildInventoryDetailCardViewModel } from '@/features/inventory/assemblers/buildInventoryDetailCardViewModel';
 import type { InventoryDetailCardView } from '@/features/inventory/view-models/InventoryDetailCardView';

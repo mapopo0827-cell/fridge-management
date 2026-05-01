@@ -7,7 +7,7 @@ import type {
 import { validationSchemas } from '@/__generated__/zod.validation';
 import { AppRoutePath } from '@/config/routes';
 import { runServerAction } from '@/shared/actions/run-server-action';
-import { serverApi } from '@/shared/api/runtime/server-api';
+import { serverApi } from '@/shared/api/fetch/server-api';
 import { validationError } from '@/shared/api/contract';
 
 export async function addInventoryAction(foodId: string) {

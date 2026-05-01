@@ -1,7 +1,7 @@
 'use server';
 
 import { runServerAction } from '@/shared/actions/run-server-action';
-import { serverApi } from '@/shared/api/runtime/server-api';
+import { clientApi } from '@/shared/api/fetch/client-api';
 import { setAuthCookie } from '@/features/auth/server/cookie/authCookie';
 import {
     clearRegistrationCookie,
@@ -29,7 +29,7 @@ export async function registerEmailAction(
 ) {
     const result = await runServerAction<RegisterEmailResponseData>(
         () =>
-            serverApi('/auth/register/email', {
+            clientApi<RegisterEmailResponseData>('/auth/register/email', {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 cache: 'no-store',
@@ -52,7 +52,7 @@ export async function verifyRegisterEmailAction(
 ) {
     const result = await runServerAction<RegisterVerifyResponseData>(
         () =>
-            serverApi('/auth/register/verify', {
+            clientApi<RegisterVerifyResponseData>('/auth/register/verify', {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 cache: 'no-store',
@@ -85,7 +85,7 @@ export async function registerPasswordAction(
 
     const result = await runServerAction<RegisterPasswordResponseData>(
         () =>
-            serverApi('/auth/register/password', {
+            clientApi<RegisterPasswordResponseData>('/auth/register/password', {
                 method: 'POST',
                 body: JSON.stringify({
                     registrationId,

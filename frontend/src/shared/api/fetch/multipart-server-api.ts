@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { ApiResult } from '../type';
+import type { ApiResult } from '../contract';
 import { buildRequestUrl } from './shared/request-context';
 import { buildAuthHeaders } from './shared/auth-headers';
 import { withTimeout } from './shared/with-timeout';
@@ -9,9 +9,9 @@ import { parseApiResponse } from './shared/parse-api-response';
 const DEFAULT_TIMEOUT_MS = 30_000;
 
 /**
- * multipart/form-data 用Server Fetch
+ * multipart/form-data 用Server API
  */
-export async function serverMultipartApi<T>(
+export async function multipartServerApi<T>(
     path: string,
     formData: FormData,
     options?: RequestInit & { timeout?: number },

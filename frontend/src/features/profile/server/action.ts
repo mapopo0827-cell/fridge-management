@@ -2,7 +2,7 @@ import 'server-only';
 
 import type { UserResponse } from '@/__generated__/model';
 import type { ApiResult } from '@/shared/api';
-import { serverApi } from '@/shared/api/runtime/server-api';
+import { serverApi } from '@/shared/api/fetch/server-api';
 
 // TODO openapi
 export interface UserProfileUpdatePayload {

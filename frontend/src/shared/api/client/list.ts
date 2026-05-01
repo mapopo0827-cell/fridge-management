@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { serverApiOrThrow } from '../runtime/server-api';
+import type { ApiResult } from '@/shared/api/contract';
+import { serverApi } from '../fetch/server-api';
 import type { ListQuery } from '@/shared/query/list';
 
 /**
@@ -10,10 +11,10 @@ export async function getList<T, TSort extends string = string>(
     path: string,
     params: ListQuery<TSort>,
     options?: { revalidate?: number },
-): Promise<T> {
+): Promise<ApiResult<T>> {
     const qs = buildQueryString(params);
 
-    return serverApiOrThrow<T>(`${path}${qs}`, {
+    return serverApi<T>(`${path}${qs}`, {
         next: { revalidate: options?.revalidate ?? 60 },
     });
 }

@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { serverApi } from '@/shared/api/runtime/server-api';
+import { serverApi } from '@/shared/api/fetch/server-api';
 import type { AuthUserResponse } from '@/__generated__/model';
 
 export async function loadAuthUser(): Promise<AuthUserResponse | null> {

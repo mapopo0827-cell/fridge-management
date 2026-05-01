@@ -1,6 +1,6 @@
 'use server';
 
-import { serverApi } from '@/shared/api/runtime/server-api';
+import { serverApi } from '@/shared/api/fetch/server-api';
 import { runServerAction } from '@/shared/actions/run-server-action';
 import { AppRoutePath } from '@/config/routes';
 import type {

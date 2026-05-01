@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { serverApiOrThrow } from '@/shared/api/runtime/server-api';
+import { serverApiOrThrow } from '@/shared/api/fetch/server-api';
 import { getList } from '@/shared/api/client/list';
 import type { ListCategories200, ListContainers200, FoodSort, ListFoods200, PageInfo } from '@/__generated__/model';
 import { buildFoodListItemViewModel } from '@/features/food/assemblers/buildFoodListItemViewModel';

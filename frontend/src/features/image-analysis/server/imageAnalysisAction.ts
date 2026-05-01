@@ -2,8 +2,8 @@
 
 import { AppRoutePath } from '@/config/routes';
 import { runServerAction } from '@/shared/actions/run-server-action';
-import { serverApi } from '@/shared/api/runtime/server-api';
-import { serverMultipartApi } from '@/shared/api/runtime/server-api';
+import { serverApi } from '@/shared/api/fetch/server-api';
+import { multipartServerApi } from '@/shared/api/fetch/server-api';
 import type {
     AnalysisCandidateItem as GeneratedAnalysisCandidateItem,
     AnalysisResultResponse,
@@ -29,7 +29,7 @@ export async function uploadImageAction(
 ) {
     return runServerAction<ImageUploadResponse>(
         () =>
-            serverMultipartApi('/image-analyze', formData),
+            multipartServerApi('/image-analyze', formData),
         {
             revalidate: [AppRoutePath.Inventories],
         },
