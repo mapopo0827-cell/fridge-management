@@ -65,7 +65,7 @@ provider "aws" {
 # - Terraformでは"参照のみ"とし破壊リスクを排除
 # ============================================================
 data "aws_route53_zone" "main" {
-  name         = var.route53_zone_name
+  zone_id      = var.route53_zone_id
   private_zone = false
 }
 

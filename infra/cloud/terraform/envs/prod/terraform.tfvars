@@ -100,3 +100,5 @@ origin_shield_region   = "ap-northeast-1"
 # ■ CloudFront価格帯
 # - PriceClass_100: 日本 + 北米のみ（コスト最適）
 cloudfront_price_class = "PriceClass_100"
+
+route53_zone_id = "Z00401881EAN3MRIM4R0S"

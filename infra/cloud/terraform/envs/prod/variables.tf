@@ -192,3 +192,7 @@ variable "s3_bucket_name_prefix" {
   # - S3 bucketは世界で一意
   type        = string
 }
+
+variable "route53_zone_id" {
+  type = string
+}
