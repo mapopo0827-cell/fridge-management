@@ -3,7 +3,7 @@
 import { AppRoutePath } from '@/config/routes';
 import { runServerAction } from '@/shared/actions/run-server-action';
 import { serverApi } from '@/shared/api/fetch/server-api';
-import { multipartServerApi } from '@/shared/api/fetch/server-api';
+import { multipartServerApi } from '@/shared/api/fetch/multipart-server-api';
 import type {
     AnalysisCandidateItem as GeneratedAnalysisCandidateItem,
     AnalysisResultResponse,
@@ -89,7 +89,6 @@ export async function loadImageAnalysisRegisterMasterAction() {
                     foods: foodsRes.data.items,
                     categories: categoriesRes.data.items,
                     containers: containersRes.data.items,
-                    defaultUnitId: inventoriesRes.data.items[0]?.unitId ?? null,
                 },
             };
         },
