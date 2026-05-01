@@ -16,6 +16,7 @@ jobs:
   ci:
     name: CI Quality Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     permissions:
       contents: read
@@ -23,6 +24,8 @@ jobs:
     env:
       PHP_VERSION: "8.3"
       NODE_VERSION: "20"
+      DOCKER_BUILDKIT: "1"
+      COMPOSE_DOCKER_CLI_BUILD: "1"
 
       DB_HOST: db
       DB_PORT: 5432
@@ -33,19 +36,14 @@ jobs:
       APP_ENV: testing
 
     steps:
-      # 1) Checkout
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2) Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
 
-      # 3) PHP
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -53,44 +51,65 @@ jobs:
           tools: composer
           coverage: none
 
-      # 4) just
-      - name: Setup just
-        uses: taiki-e/install-action@just
+      - name: Prepare cache directories
+        run: |
+          mkdir -p "$HOME/.composer/cache"
+          mkdir -p "$HOME/.local/share/pnpm/store"
 
-      # 5) Composer cache
-      - name: Cache Composer dependencies
+      - name: Restore Composer cache
         uses: actions/cache@v4
         with:
-          path: backend/vendor
+          path: ~/.composer/cache
           key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
           restore-keys: |
             ${{ runner.os }}-composer-
 
-      # 6) pnpm cache
-      - name: Cache frontend dependencies
+      - name: Restore pnpm store cache
         uses: actions/cache@v4
         with:
-          path: frontend/node_modules
+          path: ~/.local/share/pnpm/store
           key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-
 
-      # 7) 依存インストール
-      - name: Install dependencies
+      - name: Prepare CI env files
         run: |
-          composer install --working-dir=backend --no-interaction --no-progress --prefer-dist
-          corepack enable
-          pnpm install --dir frontend --frozen-lockfile
+          cp backend/.env.example backend/.env
+          cp frontend/.env.example frontend/.env
+          cp infra/.env.example infra/.env
 
-      # 8) CI 実行（重要：env-file削除）
+          {
+            echo "APP_ENV=testing"
+            echo "APP_DEBUG=false"
+            echo "DB_HOST=db"
+            echo "DB_PORT=5432"
+            echo "DB_DATABASE=fridge_test"
+            echo "DB_USERNAME=postgres"
+            echo "DB_PASSWORD=postgres"
+            echo "REDIS_HOST=redis"
+            echo "REDIS_PORT=6379"
+          } >> backend/.env
+
+          {
+            echo "POSTGRES_DB=fridge_test"
+            echo "POSTGRES_USER=postgres"
+            echo "POSTGRES_PASSWORD=postgres"
+          } >> infra/.env
+
+      - name: Docker compose build
+        run: |
+          docker compose \
+            -f infra/docker-compose.yml \
+            -f infra/docker-compose.ci.yml \
+            build --pull
+
       - name: Run CI via docker compose
         run: |
           docker compose \
             -f infra/docker-compose.yml \
             -f infra/docker-compose.ci.yml \
-            up --abort-on-container-exit --exit-code-from app
+            up --build --abort-on-container-exit --exit-code-from app
 
-      # 9) failure logs
       - name: Dump logs on failure
         if: failure()
         run: |
@@ -99,11 +118,10 @@ jobs:
             -f infra/docker-compose.ci.yml \
             logs --tail=300 || true
 
-      # 10) cleanup
       - name: Cleanup
         if: always()
         run: |
           docker compose \
             -f infra/docker-compose.yml \
             -f infra/docker-compose.ci.yml \
-            down -v --remove-orphans
+            down --remove-orphans

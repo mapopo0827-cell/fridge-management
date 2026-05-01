@@ -1,60 +1,81 @@
 services:
-  # ── Laravel API（テスト実行主体）TODO:多分動かない ─────────────────────
   app:
     build:
       context: ..
       dockerfile: infra/php/Dockerfile
+      target: dev
     env_file:
       - ../backend/.env
     environment:
       APP_ENV: testing
+      APP_DEBUG: "false"
       XDEBUG_MODE: off
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: fridge_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      COMPOSER_CACHE_DIR: /tmp/composer-cache
+    volumes:
+      - ${HOME}/.composer/cache:/tmp/composer-cache
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
     command: >
-      sh -c " php artisan config:clear && php artisan migrate --force && php
-      artisan test "
+      sh -euc "
+        composer install --no-interaction --no-progress --prefer-dist &&
+        php artisan config:clear &&
+        php artisan migrate:fresh --force &&
+        php artisan test
+      "
     networks:
       - app-net
 
-  # ── Frontend（ビルド検証のみ） ──────────────────────
   frontend:
-    build:
-      context: ..
-      dockerfile: infra/node/Dockerfile
-    env_file:
-      - ../frontend/.env
+    image: node:20-alpine
+    working_dir: /workspace/frontend
     environment:
       NODE_ENV: test
+      CI: "true"
+      PNPM_STORE_DIR: /pnpm/store
+    volumes:
+      - ../:/workspace
+      - ${HOME}/.local/share/pnpm/store:/pnpm/store
     command: >
-      sh -c "npm run build"
-    depends_on:
-      app:
-        condition: service_started
+      sh -euc "
+        corepack enable &&
+        pnpm install --frozen-lockfile --prefer-offline --store-dir /pnpm/store &&
+        pnpm lint &&
+        pnpm tsc --noEmit &&
+        pnpm build
+      "
     networks:
       - app-net
 
-  # ── PostgreSQL（CI用・揮発） ───────────────────────
   db:
     image: postgres:15-alpine
-    env_file:
-      - .env
     environment:
+      POSTGRES_DB: fridge_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
       POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
-    tmpfs:
-      - /var/lib/postgresql/data
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fridge_management}" ]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d fridge_test" ]
       interval: 5s
       timeout: 3s
-      retries: 5
+      retries: 20
+      start_period: 5s
     networks:
       - app-net
 
-  # ── Redis（CI用・揮発） ────────────────────────────
   redis:
     image: redis:7-alpine
     command:
@@ -69,21 +90,9 @@ services:
       test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 20
     networks:
       - app-net
-
-  # ── Terraform（CI/Local共通実行基盤） ───────────────
-  terraform:
-    image: hashicorp/terraform:1.8.5
-    working_dir: /workspace/infra/aws/terraform/envs/dev
-    volumes:
-      - ../:/workspace
-    environment:
-      AWS_REGION: ${AWS_REGION:-ap-northeast-1}
-      TF_IN_AUTOMATION: "true"
-    command: >
-      sh -c "terraform init -input=false && terraform plan -input=false"
 
 networks:
   app-net:
