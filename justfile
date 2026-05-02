@@ -157,6 +157,12 @@ front-typecheck:
 front-build:
     {{ dc }} exec frontend pnpm build
 
+# フロントエンドをクリーンする
+front-clean:
+    sudo rm -rf frontend/.next
+    sudo rm -rf frontend/node_modules
+    cd frontend && pnpm install
+
 # ════════════════════════════════════════
 #  OpenAPI
 # ════════════════════════════════════════

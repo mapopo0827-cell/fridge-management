@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { toast as sonner } from 'sonner';
 
 import { useActionErrorHandler } from '@/shared/hooks/useActionErrorHandler';
-import { requestPasswordResetEmail } from '@/features/auth/api/authApi';
+import { passwordResetRequestAction } from '@/features/auth/actions/passwordResetRequestAction';
+
 import type { ActionResult } from '@/shared/actions/type';
 import type {
     PasswordResetFormValues,
@@ -13,10 +14,9 @@ import type {
 
 export const usePasswordResetRequestPage =
     (): PasswordResetRequestPageViewModel => {
+        const [isSent, setIsSent] = useState(false);
         const [actionResult, setActionResult] =
             useState<ActionResult | null>(null);
-
-        const [isSent, setIsSent] = useState(false);
 
         useActionErrorHandler(actionResult);
 
@@ -25,7 +25,7 @@ export const usePasswordResetRequestPage =
         ) => {
             setActionResult(null);
 
-            const result = await requestPasswordResetEmail({
+            const result = await passwordResetRequestAction({
                 email: data.email,
             });
 
@@ -35,14 +35,9 @@ export const usePasswordResetRequestPage =
                 return;
             }
 
-            // 存在有無を推測させないため、失敗時も送信完了UIを表示
             setIsSent(true);
 
-            setActionResult({
-                ok: false,
-                status: result.status,
-                messages: [result.message],
-            });
+            setActionResult(result);
         };
 
         return {

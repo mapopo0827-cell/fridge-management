@@ -14,7 +14,7 @@ use App\ValueObjects\Email;
  * ・廃棄時とかアラート出したほうがいいかも
  * ・パスワードを忘れた場合の実装。Laravel標準のやつがある。→途中。一回コミットした。
  * ・FormRequestのバリデーションを自動生成
- * ・AWS構築
+ * ・AWS構築→Terraform諦め
  * ・CI/CD
  * ・テストコードの実装
  * ・APIドキュメントの整備

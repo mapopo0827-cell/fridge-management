@@ -8,7 +8,7 @@
 
 ## 認証
 JWT Bearer トークンを `Authorization: Bearer <token>` ヘッダーで送信する。
-`/auth/register`、`/auth/login`、`/auth/password-reset/email`、`/auth/password/email`、`/auth/password/reset` のみ認証不要。それ以外は全て認証必須。
+`/auth/register`、`/auth/login`、`/auth/password-reset/request`、`/auth/password-reset/execute` のみ認証不要。それ以外は全て認証必須。
 
 ## エラーハンドリング
 - 401: トークン無効または期限切れ
@@ -87,6 +87,11 @@ export * from "./logoutResponse";
 export * from "./notFoundResponse";
 export * from "./pageInfo";
 export * from "./passwordResetBodyBody";
+export * from "./passwordResetExecuteBodyBody";
+export * from "./passwordResetExecuteRequest";
+export * from "./passwordResetExecuteResponse";
+export * from "./passwordResetExecuteResponseData";
+export * from "./passwordResetExecuteResponseError";
 export * from "./passwordResetRequest";
 export * from "./passwordResetResponse";
 export * from "./passwordResetResponseData";
@@ -127,8 +132,3 @@ export * from "./unauthorizedResponse";
 export * from "./userResponse";
 export * from "./validationErrorResponse";
 export * from "./validationErrorResponseErrors";
-export * from "./passwordResetExecuteBodyBody";
-export * from "./passwordResetExecuteRequest";
-export * from "./passwordResetExecuteResponse";
-export * from "./passwordResetExecuteResponseData";
-export * from "./passwordResetExecuteResponseError";

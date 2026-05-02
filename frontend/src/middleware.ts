@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { AppRoutePath } from '@/config/routes';
-import { AUTH_COOKIE_NAME } from '@/features/auth/shared/auth-cookie';
+import { AUTH_COOKIE_NAME } from '@/features/auth/server/cookie/authCookie';
 
 const PUBLIC_ONLY_PATHS = [
     AppRoutePath.Login,

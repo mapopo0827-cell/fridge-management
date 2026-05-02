@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
-use App\Http\Controllers\Auth\AuthRegistrationController;
+use App\Http\Controllers\Auth\UserRegistrationController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\MeController;
 use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Food\FoodController;
@@ -17,21 +18,24 @@ use App\Http\Controllers\History\HistoryController;
 use App\Http\Controllers\ImageAnalysis\ImageAnalysisController;
 
 // --- 認証不要 ---
-Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-Route::post('/auth/register/email', [AuthRegistrationController::class, 'registerEmail'])->middleware('throttle:5,1');
-Route::post('/auth/register/verify', [AuthRegistrationController::class, 'verifyRegisterEmail'])->middleware('throttle:10,1');
-Route::post('/auth/register/password', [AuthRegistrationController::class, 'registerPassword'])->middleware('throttle:5,1');
-Route::post('/auth/password-reset/email', [AuthController::class, 'requestPasswordResetEmail'])->middleware('throttle:password-reset-email');
-Route::post('/auth/password/email', [AuthController::class, 'requestPasswordResetEmail'])->middleware('throttle:password-reset-email');
-Route::post('/auth/password/reset', [AuthController::class, 'resetPassword'])->middleware('throttle:password-reset-execute');
+Route::prefix('auth')->group(function () {
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/register/email', [UserRegistrationController::class, 'registerEmail'])->middleware('throttle:5,1');
+    Route::post('/register/verify', [UserRegistrationController::class, 'verifyRegisterEmail'])->middleware('throttle:10,1');
+    Route::post('/register/password', [UserRegistrationController::class, 'registerPassword'])->middleware('throttle:5,1');
+    Route::post('/password-reset/request', [PasswordResetController::class, 'request'])->middleware('throttle:password-reset-email');
+    Route::post('/password-reset/execute', [PasswordResetController::class, 'execute'])->middleware('throttle:password-reset-execute');
+});
 
 // --- 認証必須 ---
 Route::middleware(['auth:api', 'throttle:60,1'])->group(function () {
 
     // 認証
-    Route::post('/auth/logout', [AuthController::class, 'logout']);
-    Route::post('/auth/refresh', [AuthController::class, 'refresh']);
-    Route::get('/auth/me', MeController::class);
+    Route::prefix('auth')->group(function () {
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::post('/refresh', [AuthController::class, 'refresh']);
+        Route::get('/me', MeController::class);
+    });
 
     // ユーザー
     Route::get('/user', [UserProfileController::class, 'show']);

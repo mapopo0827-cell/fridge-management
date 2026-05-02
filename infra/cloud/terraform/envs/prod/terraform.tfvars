@@ -82,6 +82,9 @@ route53_zone_name = "fridge-management.com"
 # - CloudFront + Route53 aliasで公開
 app_domain_name   = "app.fridge-management.com"
 
+# ■ CloudFront Origin
+origin_domain_name = "fridge-management.com"
+
 # ------------------------------------------------------------
 # Application Deployment
 # ------------------------------------------------------------

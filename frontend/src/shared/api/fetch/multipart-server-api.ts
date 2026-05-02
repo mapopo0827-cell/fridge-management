@@ -1,8 +1,8 @@
 import 'server-only';
 
 import { coreApi } from './core-api';
-import { buildRequestUrl } from './shared/request-context';
-import { buildAuthHeaders } from './shared/auth-headers';
+import { buildServerRequestUrl } from './server/request-url';
+import { buildServerAuthHeaders } from './server/auth-headers';
 import type { ApiResult } from '../contract';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -16,9 +16,9 @@ export async function multipartServerApi<T>(
     formData: FormData,
     options?: RequestInit & { timeout?: number; maxRetries?: number },
 ): Promise<ApiResult<T>> {
-    const url = buildRequestUrl(path);
+    const url = buildServerRequestUrl(path);
 
-    const headers = await buildAuthHeaders({
+    const headers = await buildServerAuthHeaders({
         Accept: 'application/json',
         ...options?.headers,
     });

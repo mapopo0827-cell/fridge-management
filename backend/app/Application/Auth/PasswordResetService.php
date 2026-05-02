@@ -12,6 +12,7 @@ use App\Infrastructure\Persistence\Auth\PasswordResetTokenRepository;
 use App\Infrastructure\Persistence\User\UserQuery;
 use App\ValueObjects\Email;
 use App\ValueObjects\Password;
+use App\ValueObjects\PasswordResetToken;
 use Carbon\CarbonImmutable;
 
 final class PasswordResetService extends BaseService
@@ -25,7 +26,7 @@ final class PasswordResetService extends BaseService
         private readonly PasswordResetGuard $guard,
     ) {}
 
-    public function sendResetLink(Email $email): array
+    public function sendResetLink(Email $email, ?string $ipAddress = null): array
     {
         $emailValue = $email->value();
 
@@ -35,27 +36,26 @@ final class PasswordResetService extends BaseService
         $userExists = $this->userQuery->existsByEmail($emailValue);
 
         if ($userExists) {
-            $plainToken = bin2hex(random_bytes(32));
-            $tokenHash = hash('sha256', $plainToken);
+            $token = PasswordResetToken::generate();
 
-            $this->transaction(function () use ($emailValue, $tokenHash, $ttlMinutes, $now): void {
+            $this->transaction(function () use ($emailValue, $token, $ttlMinutes, $now): void {
 
                 $this->passwordResetTokenQuery->invalidateActiveTokens(
                     email: $emailValue,
                     now: $now,
                 );
 
-                $this->passwordResetTokenRepository->create(
-                    email: $emailValue,
-                    tokenHash: $tokenHash,
-                    expiresAt: $now->addMinutes($ttlMinutes),
-                );
+                $this->passwordResetTokenRepository->create([
+                    'email' => $emailValue,
+                    'token_hash' => $token->hashed(),
+                    'expires_at' => $now->addMinutes($ttlMinutes),
+                ]);
             });
 
             $resetUrl = sprintf(
                 '%s?token=%s&email=%s',
-                (string) config('password_reset.reset_frontend_url', config('password_reset.request_frontend_url')),
-                urlencode($plainToken),
+                (string) config('password_reset.reset_frontend_url'),
+                urlencode($token->value()),
                 urlencode($email->value()),
             );
 
@@ -65,16 +65,23 @@ final class PasswordResetService extends BaseService
             );
 
             $this->mailService->send($envelope);
+
+            $this->log('password reset mail queued', [
+                'email' => $emailValue,
+                'ip_address' => $ipAddress,
+                'expires_at' => $now->addMinutes($ttlMinutes)->toIso8601String(),
+            ]);
         }
 
         $this->log('password reset email requested', [
             'email' => $emailValue,
-            'userExists' => $userExists,
+            'user_exists' => $userExists,
+            'ip_address' => $ipAddress,
         ]);
 
         return [
             'message' => 'パスワードリセットメールを送信しました',
-            'expiresIn' => $ttlMinutes * 60,
+            'expires_in' => $ttlMinutes * 60,
         ];
     }
 
@@ -83,6 +90,7 @@ final class PasswordResetService extends BaseService
         Email $email,
         Password $password,
         Password $passwordConfirmation,
+        ?string $ipAddress = null,
     ): array {
         $this->guard->assertPasswordMatched(
             $password->value(),
@@ -91,14 +99,14 @@ final class PasswordResetService extends BaseService
 
         $emailValue = $email->value();
 
-        $tokenHash = hash('sha256', $token);
+        $password_reset_token = new PasswordResetToken($token);
         $now = CarbonImmutable::now();
 
-        $this->transaction(function () use ($emailValue, $tokenHash, $password, $now): void {
+        $this->transaction(function () use ($emailValue, $password_reset_token, $password, $now): void {
 
             $tokenRecord = $this->passwordResetTokenQuery->findValidToken(
                 email: $emailValue,
-                tokenHash: $tokenHash,
+                tokenHash: $password_reset_token->hashed(),
                 now: $now,
             );
 
@@ -112,7 +120,7 @@ final class PasswordResetService extends BaseService
                 'password' => $password->value(),
             ]);
 
-            $this->passwordResetTokenQuery->markAsUsed(
+            $this->passwordResetTokenRepository->markAsUsed(
                 id: $tokenRecord->id,
                 now: $now,
             );
@@ -126,6 +134,8 @@ final class PasswordResetService extends BaseService
 
         $this->log('password reset completed', [
             'email' => $emailValue,
+            'ip_address' => $ipAddress,
+            'token_hash_prefix' => substr($password_reset_token->hashed(), 0, 12),
         ]);
 
         return [

@@ -8,7 +8,7 @@ use App\Infrastructure\Persistence\Query\BaseQuery;
 use App\Models\UserRegistration;
 use App\ValueObjects\Email;
 
-final class AuthRegistrationQuery extends BaseQuery
+final class UserRegistrationQuery extends BaseQuery
 {
     public function findById(string $registrationId): ?UserRegistration
     {
@@ -20,5 +20,15 @@ final class AuthRegistrationQuery extends BaseQuery
         return UserRegistration::query()
             ->where('email', $email->value())
             ->first();
+    }
+
+    public function deleteExpiredUnverified(\Carbon\CarbonImmutable $now): int
+    {
+        return UserRegistration::query()
+            ->whereNull('email_verified_at')
+            ->whereNull('completed_at')
+            ->where('status', UserRegistration::STATUS_PENDING_EMAIL)
+            ->where('verification_expires_at', '<', $now)
+            ->delete();
     }
 }

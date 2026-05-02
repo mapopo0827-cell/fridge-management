@@ -6,7 +6,8 @@ import { toast as sonner } from 'sonner';
 
 import { AppRoutePath } from '@/config/routes';
 import { useActionErrorHandler } from '@/shared/hooks/useActionErrorHandler';
-import { resetPassword } from '@/features/auth/api/authApi';
+import { passwordResetAction } from '@/features/auth/actions/passwordResetAction';
+
 import type { ActionResult } from '@/shared/actions/type';
 import type {
     PasswordResetExecuteFormValues,
@@ -42,7 +43,7 @@ export const usePasswordResetPage =
 
             setActionResult(null);
 
-            const result = await resetPassword({
+            const result = await passwordResetAction({
                 token,
                 email,
                 password: data.password,
@@ -52,15 +53,13 @@ export const usePasswordResetPage =
             if (result.ok) {
                 sonner.success(result.data.message);
                 setIsCompleted(true);
+
+                // UX的に少し遅延入れるのが実務では多い
                 router.replace(AppRoutePath.Login);
                 return;
             }
 
-            setActionResult({
-                ok: false,
-                status: result.status,
-                messages: [result.message],
-            });
+            setActionResult(result);
         };
 
         return {

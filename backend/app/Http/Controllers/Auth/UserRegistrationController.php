@@ -8,7 +8,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Responses\ApiResponse;
 use App\ValueObjects\Email;
 use Illuminate\Http\JsonResponse;
-use App\Application\Auth\AuthRegistrationService;
+use App\Application\Auth\UserRegistrationService;
 use App\Http\Requests\Auth\RegisterEmailRequest;
 use App\Http\Requests\Auth\RegisterPasswordRequest;
 use App\Http\Requests\Auth\RegisterVerifyRequest;
@@ -16,10 +16,10 @@ use App\ValueObjects\Password;
 use App\ValueObjects\VerificationToken;
 use Illuminate\Http\Response;
 
-final class AuthRegistrationController extends BaseController
+final class UserRegistrationController extends BaseController
 {
     public function __construct(
-        private readonly AuthRegistrationService $service,
+        private readonly UserRegistrationService $service,
     ) {}
 
     public function registerEmail(RegisterEmailRequest $request): JsonResponse

@@ -11,7 +11,7 @@ use App\Models\User;
 use App\Models\UserRegistration;
 use App\ValueObjects\VerificationToken;
 
-final class AuthRegistrationGuard
+final class UserRegistrationGuard
 {
     // TODO:試行回数はProviderで管理したい。
     public function assertSendRateLimit(Email $email, string $ipAddress): void

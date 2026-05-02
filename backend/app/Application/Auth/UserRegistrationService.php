@@ -8,7 +8,7 @@ use App\Application\BaseService;
 use App\Application\Mail\Factories\RegisterVerificationMailFactory;
 use App\Exceptions\DomainException;
 use App\Infrastructure\Mail\Contracts\MailServiceInterface;
-use App\Infrastructure\Persistence\Auth\AuthRegistrationQuery;
+use App\Infrastructure\Persistence\Auth\UserRegistrationQuery;
 use App\Models\User;
 use App\Models\UserRegistration;
 use App\ValueObjects\Email;
@@ -16,14 +16,14 @@ use App\ValueObjects\Password;
 use App\ValueObjects\VerificationToken;
 use Carbon\CarbonImmutable;
 
-final class AuthRegistrationService extends BaseService
+final class UserRegistrationService extends BaseService
 {
     public function __construct(
         private readonly TokenService $tokenService,
         private readonly MailServiceInterface $mailService,
         private readonly RegisterVerificationMailFactory $mailFactory,
-        private readonly AuthRegistrationGuard $guard,
-        private readonly AuthRegistrationQuery $query,
+        private readonly UserRegistrationGuard $guard,
+        private readonly UserRegistrationQuery $query,
     ) {}
 
     public function sendRegisterEmail(Email $email, string $ipAddress): array

@@ -20,7 +20,7 @@ final class PasswordResetController extends BaseController
         private readonly PasswordResetService $service,
     ) {}
 
-    public function requestReset(PasswordResetRequest $request): JsonResponse
+    public function request(PasswordResetRequest $request): JsonResponse
     {
         $validated = $request->validated();
 
