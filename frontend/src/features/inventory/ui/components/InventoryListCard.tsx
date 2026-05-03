@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, Check, AlertTriangle, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { Typography, Badge, Button, EmptyState, SortableHeader } from '@/shared/components';
 import { fadeUp } from '@/shared/designs/animations/presets';
@@ -153,6 +153,7 @@ export const InventoryListCard = ({ onConsume, onDiscard, onExpire, onEdit, tabl
                                                     size="sm"
                                                     onClick={() => onConsume(inv.id, 1)}
                                                 >
+                                                    <Check size={16} />
                                                     消費
                                                 </Button>
                                                 <Button
@@ -161,6 +162,7 @@ export const InventoryListCard = ({ onConsume, onDiscard, onExpire, onEdit, tabl
                                                     size="sm"
                                                     onClick={() => onExpire(inv.id)}
                                                 >
+                                                    <AlertTriangle size={16} />
                                                     期限切れ
                                                 </Button>
                                                 <Button
@@ -169,6 +171,7 @@ export const InventoryListCard = ({ onConsume, onDiscard, onExpire, onEdit, tabl
                                                     size="sm"
                                                     onClick={() => onDiscard(inv.id)}
                                                 >
+                                                    <Trash2 size={16} />
                                                     廃棄
                                                 </Button>
                                             </div>
