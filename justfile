@@ -26,12 +26,14 @@ bundle_json := openapi_dir + "/build/bundle.json"
 #  Setup
 # ════════════════════════════════════════
 
-# 初回セットアップ（.env 生成 → ビルド → アプリ初期化）
+# 初回セットアップ
 setup:
 	@echo "── .env 生成 ──"
 	test -f backend/.env || cp backend/.env.example backend/.env
 	test -f frontend/.env || cp frontend/.env.example frontend/.env
 	test -f infra/.env || cp infra/.env.example infra/.env
+
+setup-install:
 	@echo "── Install ──"
 	pnpm install
 	@echo "── backend install ──"

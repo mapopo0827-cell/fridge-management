@@ -1,12 +1,42 @@
 # ============================================================
-# Production overrides
-# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up
+# Production compose (standalone)
+# Usage: docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
 # ============================================================
+
+name: ${COMPOSE_PROJECT_NAME:-fridge-management}
+
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 services:
   nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      app:
+        condition: service_started
+      frontend:
+        condition: service_started
     ports:
       - "${APP_PORT:-80}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d/app.conf:/etc/nginx/conf.d/app.conf:ro
+      - ./nginx/conf.d/frontend.conf:/etc/nginx/conf.d/frontend.conf:ro
+      - ../backend/public:/var/www/html/public:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO /dev/null http://frontend:3000/ && nc -z app 9000 || exit
+            1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     read_only: true
     tmpfs:
       - /var/cache/nginx:uid=101,gid=101
@@ -14,27 +44,52 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    user: "101:101"
     restart: always
     stop_grace_period: 10s
     mem_limit: 256m
     cpus: 0.5
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *default-logging
+    networks:
+      - app-net
 
   app:
-    build:
-      target: prod
+    image: "${APP_IMAGE:?APP_IMAGE is required}"
+    pull_policy: always
+    init: true
+    user: "www-data"
+    env_file:
+      - ../backend/.env
     environment:
       APP_ENV: production
       APP_DEBUG: "false"
+      LOG_CHANNEL: stderr
+    depends_on:
+      db:
+        condition: service_started
+      redis:
+        condition: service_started
+    volumes:
+      - laravel_storage:/var/www/html/storage
+      - laravel_bootstrap_cache:/var/www/html/bootstrap/cache
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "php-fpm -t 2>/dev/null && pgrep -x php-fpm >/dev/null || exit 1",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     read_only: true
     tmpfs:
       - /tmp
       - /var/run
-      - /var/www/html/bootstrap/cache
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -43,15 +98,26 @@ services:
     stop_grace_period: 30s
     mem_limit: 512m
     cpus: 1.0
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *default-logging
+    networks:
+      - app-net
 
   frontend:
-    build:
-      target: prod
+    image: "${FRONTEND_IMAGE:?FRONTEND_IMAGE is required}"
+    pull_policy: always
+    init: true
+    user: "node"
+    env_file:
+      - ../frontend/.env
+    depends_on:
+      app:
+        condition: service_started
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/ || exit 1" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     read_only: true
     tmpfs:
       - /tmp
@@ -60,30 +126,51 @@ services:
     cap_drop:
       - ALL
     restart: always
-    stop_grace_period: 10s
+    stop_grace_period: 20s
     mem_limit: 256m
     cpus: 0.5
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *default-logging
+    networks:
+      - app-net
 
   db:
+    image: postgres:15-alpine
+    env_file:
+      - .env
+    environment:
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fridge_management}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     restart: always
     stop_grace_period: 30s
     mem_limit: 1g
     cpus: 1.0
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *default-logging
+    networks:
+      - app-net
 
   redis:
-    read_only: true
-    tmpfs:
-      - /tmp
+    image: redis:7-alpine
+    command:
+      [
+        "redis-server",
+        "--maxmemory",
+        "128mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -92,28 +179,70 @@ services:
     stop_grace_period: 30s
     mem_limit: 256m
     cpus: 0.5
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *default-logging
+    networks:
+      - app-net
 
   queue:
-    build:
-      target: prod
+    image: "${QUEUE_IMAGE:-${APP_IMAGE:?APP_IMAGE is required}}"
+    pull_policy: always
+    init: true
+    user: "www-data"
+    env_file:
+      - ../backend/.env
     environment:
       APP_ENV: production
       APP_DEBUG: "false"
+      LOG_CHANNEL: stderr
+    command:
+      - /bin/sh
+      - -c
+      - |
+        until php -r "if (@fsockopen('db', 5432)) { exit(0); } exit(1);"; do
+          echo "queue waiting for database..."
+          sleep 5
+        done
+        until php -r "if (@fsockopen('redis', 6379)) { exit(0); } exit(1);"; do
+          echo "queue waiting for redis..."
+          sleep 5
+        done
+        exec php artisan queue:work redis --queue=ai,default --sleep=3 --tries=3 --backoff=5 --max-time=3600 --max-jobs=1000
+    depends_on:
+      db:
+        condition: service_started
+      redis:
+        condition: service_started
+    volumes:
+      - laravel_storage:/var/www/html/storage
+      - laravel_bootstrap_cache:/var/www/html/bootstrap/cache
+    healthcheck:
+      test: [ "CMD-SHELL", "pgrep -f 'queue:work' >/dev/null || exit 1" ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
     restart: always
-    stop_grace_period: 30s
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
     mem_limit: 512m
     cpus: 1.0
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *default-logging
+    networks:
+      - app-net
+
+networks:
+  app-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  laravel_storage:
+  laravel_bootstrap_cache:
