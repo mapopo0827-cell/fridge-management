@@ -24,7 +24,7 @@ final class PasswordResetTokenQuery extends BaseQuery
             ->first();
     }
 
-    public function invalidateActiveTokens(
+    public function markAllAsUsedByEmail(
         string $email,
         CarbonImmutable $now,
     ): int {
@@ -37,7 +37,7 @@ final class PasswordResetTokenQuery extends BaseQuery
             ]);
     }
 
-    public function invalidateOtherTokens(
+    public function markOtherTokensAsUsed(
         string $email,
         string $excludeId,
         CarbonImmutable $now,

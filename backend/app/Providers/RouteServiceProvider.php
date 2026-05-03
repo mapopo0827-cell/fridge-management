@@ -8,8 +8,10 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Cache\RateLimiting\Limit;
-use App\ValueObjects\Email;
+use App\Support\RateLimiters\PasswordResetRateLimiter;
+use App\Support\RateLimiters\UserRegistrationRateLimiter;
 
 /**
  * ルート情報を定義するサービスプロバイダー
@@ -22,6 +24,16 @@ final class RouteServiceProvider extends ServiceProvider
          * 共通API制限
          */
         RateLimiter::for('api', function (Request $request) {
+            Log::info('RATE_LIMITER_API_HIT', [
+                'throttle_name' => 'api',
+                'ip' => $request->ip(),
+                'route_name' => $request->route()?->getName(),
+                'path' => $request->path(),
+                'key_candidates' => [
+                    'ip:' . ($request->ip() ?? 'unknown-ip'),
+                ],
+            ]);
+
             if (app()->environment('local')) {
                 return Limit::none();
             }
@@ -30,51 +42,32 @@ final class RouteServiceProvider extends ServiceProvider
                 ->by('ip:' . ($request->ip() ?? 'unknown-ip'));
         });
 
-        /**
-         * パスワードリセット（メール送信）
-         */
-        RateLimiter::for('password-reset-email', function (Request $request) {
-            if (app()->environment('local')) {
-                return Limit::none();
-            }
+        RateLimiter::for(
+            'register-email',
+            fn($request) => UserRegistrationRateLimiter::sendEmail($request)
+        );
 
-            $email = Email::normalizeValue(
-                (string) $request->input('email', '')
-            );
+        RateLimiter::for(
+            'register-verify',
+            fn($request) => UserRegistrationRateLimiter::verify($request)
+        );
 
-            return [
-                // IP単位
-                Limit::perMinute(5)
-                    ->by('ip:' . ($request->ip() ?? 'unknown-ip')),
+        RateLimiter::for(
+            'register-password',
+            fn($request) => UserRegistrationRateLimiter::password($request)
+        );
 
-                // Email単位（ブルートフォース対策）
-                Limit::perMinute(5)
-                    ->by('password-reset-email:' . $email),
-            ];
-        });
+        RateLimiter::for(
+            'password-reset-email',
+            fn(Request $request)
+            => PasswordResetRateLimiter::email($request)
+        );
 
-        /**
-         * パスワードリセット（実行）
-         */
-        RateLimiter::for('password-reset-execute', function (Request $request) {
-            if (app()->environment('local')) {
-                return Limit::none();
-            }
-
-            $email = Email::normalizeValue(
-                (string) $request->input('email', '')
-            );
-
-            return [
-                // IP単位
-                Limit::perMinute(10)
-                    ->by('ip:' . ($request->ip() ?? 'unknown-ip')),
-
-                // Email単位
-                Limit::perMinute(10)
-                    ->by('password-reset-execute:' . $email),
-            ];
-        });
+        RateLimiter::for(
+            'password-reset-execute',
+            fn(Request $request)
+            => PasswordResetRateLimiter::execute($request)
+        );
 
         /**
          * ルーティング

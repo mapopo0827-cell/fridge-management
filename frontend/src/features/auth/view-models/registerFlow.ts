@@ -40,7 +40,7 @@ export type PasswordResetExecuteFormValues = Pick<
 /**
  * パスワードリセット画面ViewModel
  */
-export interface PasswordResetPageViewModel {
+export interface PasswordResetExecutePageViewModel {
     onSubmit: (data: PasswordResetExecuteFormValues) => Promise<void>;
     token: string;
     email: string;

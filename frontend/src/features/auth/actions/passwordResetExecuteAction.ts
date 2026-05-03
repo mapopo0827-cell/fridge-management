@@ -9,7 +9,7 @@ import type {
     PasswordResetExecuteResponseData,
 } from '@/__generated__/model';
 
-export async function passwordResetAction(
+export async function passwordResetExecuteAction(
     payload: PasswordResetExecuteBodyBody,
 ): Promise<ActionResult<PasswordResetExecuteResponseData>> {
     return runServerAction(() =>

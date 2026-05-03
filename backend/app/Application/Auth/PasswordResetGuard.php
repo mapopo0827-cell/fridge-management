@@ -29,7 +29,7 @@ final class PasswordResetGuard
     public function assertUserExists(?User $user): void
     {
         if (!$user instanceof User) {
-            // セキュリティ的にトークンエラーと同一メッセージにする
+            // NOTE: セキュリティ的にトークンエラーと同一メッセージにする
             throw new DomainException(
                 'トークンが無効または期限切れです',
                 'PASSWORD_RESET_TOKEN_INVALID'

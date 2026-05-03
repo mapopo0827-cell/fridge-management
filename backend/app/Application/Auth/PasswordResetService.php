@@ -26,11 +26,11 @@ final class PasswordResetService extends BaseService
         private readonly PasswordResetGuard $guard,
     ) {}
 
-    public function sendResetLink(Email $email, ?string $ipAddress = null): array
+    public function sendResetLink(Email $email): array
     {
         $emailValue = $email->value();
 
-        $ttlMinutes = (int) config('password_reset.ttl_minutes', 30);
+        $ttlMinutes = (int) config('password_reset.ttl_minutes');
         $now = CarbonImmutable::now();
 
         $userExists = $this->userQuery->existsByEmail($emailValue);
@@ -40,7 +40,7 @@ final class PasswordResetService extends BaseService
 
             $this->transaction(function () use ($emailValue, $token, $ttlMinutes, $now): void {
 
-                $this->passwordResetTokenQuery->invalidateActiveTokens(
+                $this->passwordResetTokenQuery->markAllAsUsedByEmail(
                     email: $emailValue,
                     now: $now,
                 );
@@ -65,19 +65,7 @@ final class PasswordResetService extends BaseService
             );
 
             $this->mailService->send($envelope);
-
-            $this->log('password reset mail queued', [
-                'email' => $emailValue,
-                'ip_address' => $ipAddress,
-                'expires_at' => $now->addMinutes($ttlMinutes)->toIso8601String(),
-            ]);
         }
-
-        $this->log('password reset email requested', [
-            'email' => $emailValue,
-            'user_exists' => $userExists,
-            'ip_address' => $ipAddress,
-        ]);
 
         return [
             'message' => 'パスワードリセットメールを送信しました',
@@ -90,7 +78,6 @@ final class PasswordResetService extends BaseService
         Email $email,
         Password $password,
         Password $passwordConfirmation,
-        ?string $ipAddress = null,
     ): array {
         $this->guard->assertPasswordMatched(
             $password->value(),
@@ -112,7 +99,7 @@ final class PasswordResetService extends BaseService
 
             $this->guard->assertValidToken($tokenRecord);
 
-            $user = $this->userQuery->findByEmailForUpdate($emailValue);
+            $user = $this->userQuery->findAndLockByEmail($emailValue);
 
             $this->guard->assertUserExists($user);
 
@@ -125,18 +112,12 @@ final class PasswordResetService extends BaseService
                 now: $now,
             );
 
-            $this->passwordResetTokenQuery->invalidateOtherTokens(
+            $this->passwordResetTokenQuery->markOtherTokensAsUsed(
                 email: $emailValue,
                 excludeId: $tokenRecord->id,
                 now: $now,
             );
         });
-
-        $this->log('password reset completed', [
-            'email' => $emailValue,
-            'ip_address' => $ipAddress,
-            'token_hash_prefix' => substr($password_reset_token->hashed(), 0, 12),
-        ]);
 
         return [
             'message' => 'パスワードを再設定しました',

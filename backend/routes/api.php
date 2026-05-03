@@ -19,13 +19,25 @@ use App\Http\Controllers\ImageAnalysis\ImageAnalysisController;
 
 // --- 認証不要 ---
 Route::prefix('auth')->group(function () {
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-    Route::post('/register/email', [UserRegistrationController::class, 'registerEmail'])->middleware('throttle:5,1');
-    Route::post('/register/verify', [UserRegistrationController::class, 'verifyRegisterEmail'])->middleware('throttle:10,1');
-    Route::post('/register/password', [UserRegistrationController::class, 'registerPassword'])->middleware('throttle:5,1');
-    Route::post('/password-reset/request', [PasswordResetController::class, 'request'])->middleware('throttle:password-reset-email');
-    Route::post('/password-reset/execute', [PasswordResetController::class, 'execute'])->middleware('throttle:password-reset-execute');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:login');
+
+    Route::post('/register/email', [UserRegistrationController::class, 'registerEmail'])
+        ->middleware('throttle:register-email');
+
+    Route::post('/register/verify', [UserRegistrationController::class, 'verifyRegisterEmail'])
+        ->middleware('throttle:register-verify');
+
+    Route::post('/register/password', [UserRegistrationController::class, 'registerPassword'])
+        ->middleware('throttle:register-password');
+
+    Route::post('/password-reset/request', [PasswordResetController::class, 'request'])
+        ->middleware('throttle:password-reset-email');
+
+    Route::post('/password-reset/execute', [PasswordResetController::class, 'execute'])
+        ->middleware('throttle:password-reset-execute');
 });
+
 
 // --- 認証必須 ---
 Route::middleware(['auth:api', 'throttle:60,1'])->group(function () {

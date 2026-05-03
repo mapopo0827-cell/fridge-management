@@ -7,6 +7,7 @@ namespace App\Exceptions;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
@@ -73,6 +74,24 @@ class Handler extends ExceptionHandler
                 status: Response::HTTP_FORBIDDEN,
                 code: 'FORBIDDEN_ERROR'
             );
+        });
+
+        $this->renderable(function (ThrottleRequestsException $e, $request) {
+            Log::error('THROTTLE_EXCEPTION', [
+                'url' => $request->fullUrl(),
+                'path' => $request->path(),
+                'method' => $request->method(),
+                'ip' => $request->ip(),
+                'input' => $request->all(),
+                'headers' => $request->headers->all(),
+                'route_name' => $request->route()?->getName(),
+                'middleware' => $request->route()?->gatherMiddleware(),
+                'exception_message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'THROTTLE_HIT',
+            ], 429);
         });
 
         // その他の例外

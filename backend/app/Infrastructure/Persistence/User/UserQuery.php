@@ -47,7 +47,7 @@ final class UserQuery extends BaseQuery
      * メールアドレスでユーザー取得（ロックあり）
      * ※ パスワードリセット用
      */
-    public function findByEmailForUpdate(string $email): ?User
+    public function findAndLockByEmail(string $email): ?User
     {
         return User::query()
             ->where('email', $email)

@@ -26,9 +26,8 @@ final class UserRegistrationService extends BaseService
         private readonly UserRegistrationQuery $query,
     ) {}
 
-    public function sendRegisterEmail(Email $email, string $ipAddress): array
+    public function sendRegisterEmail(Email $email): array
     {
-        $this->guard->assertSendRateLimit($email, $ipAddress);
         $this->guard->assertUserNotRegistered($email);
 
         $verificationToken = VerificationToken::generate();
@@ -61,10 +60,6 @@ final class UserRegistrationService extends BaseService
 
         $this->mailService->send($envelope);
 
-        $this->log('register email sent', [
-            'email' => $email->value(),
-        ]);
-
         return [
             'message' => '認証メールを送信しました',
             'expiresIn' => $ttlMinutes * 60,
@@ -75,10 +70,7 @@ final class UserRegistrationService extends BaseService
     public function verifyRegisterEmail(
         string $registrationId,
         VerificationToken $verificationToken,
-        string $ipAddress,
     ): array {
-        $this->guard->assertVerifyRateLimit($registrationId, $ipAddress);
-
         $registration = $this->getRequiredRegistration($registrationId);
 
         $this->guard->assertRegistrationNotEmailVerified($registration);
@@ -91,11 +83,6 @@ final class UserRegistrationService extends BaseService
             'email_verified_at' => now(),
         ]);
 
-        $this->log('register email verified', [
-            'registrationId' => $registrationId,
-            'email' => $registration->email,
-        ]);
-
         return [
             'message' => 'メール認証が完了しました',
         ];
@@ -105,13 +92,10 @@ final class UserRegistrationService extends BaseService
         string $registrationId,
         Password $password,
         Password $passwordConfirmation,
-        string $ipAddress,
     ): array {
         if ($password->value() !== $passwordConfirmation->value()) {
             throw new DomainException('パスワードが一致しません', 'PASSWORD_MISMATCH');
         }
-
-        $this->guard->assertPasswordRateLimit($registrationId, $ipAddress);
 
         $registration = $this->getRequiredRegistration($registrationId);
         $email = new Email($registration->email);

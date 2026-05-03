@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Application\Auth;
 
 use App\Exceptions\DomainException;
-use Illuminate\Support\Facades\RateLimiter;
 use App\ValueObjects\Email;
 use App\Models\User;
 use App\Models\UserRegistration;
@@ -13,40 +12,6 @@ use App\ValueObjects\VerificationToken;
 
 final class UserRegistrationGuard
 {
-    // TODO:試行回数はProviderで管理したい。
-    public function assertSendRateLimit(Email $email, string $ipAddress): void
-    {
-        $key = sprintf('register-email:%s:%s', $email->value(), $ipAddress);
-
-        if (RateLimiter::tooManyAttempts($key, 3)) {
-            throw new DomainException('試行回数が上限に達しました。時間をおいて再度お試しください', 'RATE_LIMITED');
-        }
-
-        RateLimiter::hit($key, 600);
-    }
-
-    public function assertVerifyRateLimit(string $registrationId, string $ipAddress): void
-    {
-        $key = sprintf('register-verify:%s:%s', $registrationId, $ipAddress);
-
-        if (RateLimiter::tooManyAttempts($key, 10)) {
-            throw new DomainException('試行回数が上限に達しました。時間をおいて再度お試しください', 'RATE_LIMITED');
-        }
-
-        RateLimiter::hit($key, 600);
-    }
-
-    public function assertPasswordRateLimit(string $registrationId, string $ipAddress): void
-    {
-        $key = sprintf('register-password:%s:%s', $registrationId, $ipAddress);
-
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            throw new DomainException('試行回数が上限に達しました。時間をおいて再度お試しください', 'RATE_LIMITED');
-        }
-
-        RateLimiter::hit($key, 600);
-    }
-
     public function assertUserNotRegistered(Email $email): void
     {
         if (User::query()->where('email', $email->value())->exists()) {

@@ -8,7 +8,6 @@ use App\Infrastructure\Persistence\Auth\PasswordResetTokenQuery;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 
-// TODO:ユーザー登録（user_registrations 的なテーブル）もクリーンアップは必須
 final class CleanupPasswordResetTokensCommand extends Command
 {
     protected $signature = 'password-reset:cleanup';

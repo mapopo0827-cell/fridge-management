@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { Resolver } from 'react-hook-form';
 
-import { usePasswordResetPage } from '@/features/auth/hooks/usePasswordResetPage';
+import { usePasswordResetExecutePage } from '@/features/auth/hooks/usePasswordResetExecutePage';
 import { validationSchemas } from '@/__generated__/zod.validation';
 import {
     Card,
@@ -30,8 +30,8 @@ const passwordResetExecuteResolver = zodResolver(
     passwordResetExecuteSchema,
 ) as Resolver<PasswordResetExecuteFormValues>;
 
-export const PasswordResetPage = () => {
-    const { onSubmit, email, isReady, isCompleted } = usePasswordResetPage();
+export const PasswordResetExecutePage = () => {
+    const { onSubmit, email, isReady, isCompleted } = usePasswordResetExecutePage();
 
     return (
         <Container

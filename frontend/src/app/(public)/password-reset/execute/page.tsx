@@ -1,8 +1,8 @@
-import { PasswordResetPage } from '@/features/auth/ui/pages/PasswordResetPage';
+import { PasswordResetExecutePage } from '@/features/auth/ui/pages/PasswordResetExecutePage';
 
 /**
  * パスワードリセットページ
  */
 export default function Page() {
-    return <PasswordResetPage />;
+    return <PasswordResetExecutePage />;
 }

@@ -27,7 +27,6 @@ final class PasswordResetController extends BaseController
         return ApiResponse::success(
             data: $this->service->sendResetLink(
                 email: new Email($validated['email']),
-                ipAddress: (string) $request->ip(),
             ),
             status: Response::HTTP_ACCEPTED,
         );
@@ -43,7 +42,6 @@ final class PasswordResetController extends BaseController
                 email: new Email($validated['email']),
                 password: new Password($validated['password']),
                 passwordConfirmation: new Password($validated['password_confirmation']),
-                ipAddress: (string) $request->ip(),
             )
         );
     }

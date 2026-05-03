@@ -133,6 +133,13 @@ return [
             'days' => 14,
         ],
 
+        'mail' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/mail/mail.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => 14,
+        ],
+
         'null' => [
             'driver' => 'monolog',
             'handler' => NullHandler::class,

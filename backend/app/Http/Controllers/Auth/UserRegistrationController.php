@@ -29,7 +29,6 @@ final class UserRegistrationController extends BaseController
         return ApiResponse::success(
             data: $this->service->sendRegisterEmail(
                 email: new Email($validated['email']),
-                ipAddress: (string) $request->ip(),
             ),
             status: Response::HTTP_ACCEPTED,
         );
@@ -43,7 +42,6 @@ final class UserRegistrationController extends BaseController
             data: $this->service->verifyRegisterEmail(
                 registrationId: (string) $validated['registrationId'],
                 verificationToken: new VerificationToken($validated['token']),
-                ipAddress: (string) $request->ip(),
             )
         );
     }
@@ -57,7 +55,6 @@ final class UserRegistrationController extends BaseController
                 registrationId: (string) $validated['registrationId'],
                 password: new Password($validated['password']),
                 passwordConfirmation: new Password($validated['password_confirmation']),
-                ipAddress: (string) $request->ip(),
             ),
             status: Response::HTTP_CREATED,
         );
