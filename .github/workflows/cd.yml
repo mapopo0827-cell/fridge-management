@@ -5,6 +5,7 @@ on:
     branches:
       - main
 
+# 同時デプロイ防止（安全性）
 concurrency:
   group: cd-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -22,7 +23,7 @@ jobs:
 
     permissions:
       contents: read
-      id-token: write
+      id-token: write # ← OIDCでAWS認証するため必須
 
     outputs:
       image_tag: ${{ steps.meta.outputs.image_tag }}
@@ -33,6 +34,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # --- AWS認証（OIDC推奨） ---
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -40,16 +42,24 @@ jobs:
           role-session-name: github-actions-cd
           aws-region: ${{ env.AWS_REGION }}
 
+      # --- ECRログイン（CI側） ---
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
+      # --- buildx（キャッシュ最適化） ---
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # --- イメージタグをSHAで固定（immutable） ---
       - name: Set immutable image metadata
         id: meta
         run: |
           set -euo pipefail
           IMAGE_TAG="${GITHUB_SHA}"
           REGISTRY="${{ steps.login-ecr.outputs.registry }}"
+
+          # backend / frontend の完全URIを生成
           APP_IMAGE="${REGISTRY}/${BACKEND_REPOSITORY}:${IMAGE_TAG}"
           FRONTEND_IMAGE="${REGISTRY}/${FRONTEND_REPOSITORY}:${IMAGE_TAG}"
 
@@ -57,6 +67,7 @@ jobs:
           echo "app_image=${APP_IMAGE}" >> "$GITHUB_OUTPUT"
           echo "frontend_image=${FRONTEND_IMAGE}" >> "$GITHUB_OUTPUT"
 
+      # --- backend build & push ---
       - name: Build and push backend image
         uses: docker/build-push-action@v6
         with:
@@ -65,7 +76,10 @@ jobs:
           target: prod
           push: true
           tags: ${{ steps.meta.outputs.app_image }}
+          cache-from: type=gha,scope=backend-prod
+          cache-to: type=gha,mode=max,scope=backend-prod
 
+      # --- frontend build & push ---
       - name: Build and push frontend image
         uses: docker/build-push-action@v6
         with:
@@ -74,6 +88,8 @@ jobs:
           target: prod
           push: true
           tags: ${{ steps.meta.outputs.frontend_image }}
+          cache-from: type=gha,scope=frontend-prod
+          cache-to: type=gha,mode=max,scope=frontend-prod
 
   deploy:
     name: Deploy by Pull-Only Compose
@@ -96,26 +112,44 @@ jobs:
 
             cd "${{ vars.EC2_DEPLOY_PATH }}/infra"
 
-            if ! grep -q '^APP_IMAGE=' .env; then
-              echo "APP_IMAGE is missing in infra/.env"
-              exit 1
-            fi
-            if ! grep -q '^FRONTEND_IMAGE=' .env; then
-              echo "FRONTEND_IMAGE is missing in infra/.env"
-              exit 1
-            fi
+            # ===============================
+            # 🔴 ECRログイン（ここが超重要）
+            # ===============================
+            # EC2はCIと違って未ログインなので、
+            # これが無いと docker pull が失敗する
+            aws ecr get-login-password --region ap-northeast-1 \
+            | docker login \
+              --username AWS \
+              --password-stdin ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-1.amazonaws.com
 
+            # ===============================
+            # .env 更新（image差し替え）
+            # ===============================
             sed -i "s|^APP_IMAGE=.*|APP_IMAGE=${{ needs.build_and_push.outputs.app_image }}|" .env
             sed -i "s|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=${{ needs.build_and_push.outputs.frontend_image }}|" .env
 
+            # queueはbackendと同一image
             if grep -q '^QUEUE_IMAGE=' .env; then
               sed -i "s|^QUEUE_IMAGE=.*|QUEUE_IMAGE=${{ needs.build_and_push.outputs.app_image }}|" .env
             else
               echo "QUEUE_IMAGE=${{ needs.build_and_push.outputs.app_image }}" >> .env
             fi
 
+            # ===============================
+            # pull（新image取得）
+            # ===============================
             docker compose -f docker-compose.prod.yml pull
-            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+
+            # ===============================
+            # rolling風更新（瞬断最小化）
+            # ===============================
+            docker compose -f docker-compose.prod.yml up -d --no-deps app
+            docker compose -f docker-compose.prod.yml up -d --no-deps frontend
+            docker compose -f docker-compose.prod.yml up -d --no-deps nginx
+
+            # ===============================
+            # 不要image削除（7日以上）
+            # ===============================
             docker image prune -af --filter 'until=168h'
 
       - name: Post deploy health checks
@@ -126,4 +160,6 @@ jobs:
           key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           script: |
             set -euo pipefail
-            curl -fsS "http://127.0.0.1/nginx-health" >/dev/null
+
+            # nginxではなくアプリまで確認するのが重要
+            curl -fsS "http://127.0.0.1/health" >/dev/null

@@ -99,14 +99,12 @@ jobs:
       - name: Docker compose build
         run: |
           docker compose \
-            -f infra/docker-compose.yml \
             -f infra/docker-compose.ci.yml \
             build --pull
 
       - name: Run CI via docker compose
         run: |
           docker compose \
-            -f infra/docker-compose.yml \
             -f infra/docker-compose.ci.yml \
             up --build --abort-on-container-exit --exit-code-from app
 
@@ -114,7 +112,6 @@ jobs:
         if: failure()
         run: |
           docker compose \
-            -f infra/docker-compose.yml \
             -f infra/docker-compose.ci.yml \
             logs --tail=300 || true
 
@@ -122,6 +119,5 @@ jobs:
         if: always()
         run: |
           docker compose \
-            -f infra/docker-compose.yml \
             -f infra/docker-compose.ci.yml \
             down --remove-orphans

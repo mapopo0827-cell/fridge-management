@@ -1,16 +1,14 @@
+name: ${COMPOSE_PROJECT_NAME:-fridge-management-ci}
+
 services:
   app:
     build:
       context: ..
       dockerfile: infra/php/Dockerfile
-      target: dev
-    env_file:
-      - ../backend/.env
+      target: prod
     environment:
       APP_ENV: testing
       APP_DEBUG: "false"
-      XDEBUG_MODE: off
-      DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: 5432
       DB_DATABASE: fridge_test
@@ -18,47 +16,34 @@ services:
       DB_PASSWORD: postgres
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      CACHE_STORE: redis
-      SESSION_DRIVER: redis
-      QUEUE_CONNECTION: redis
-      COMPOSER_CACHE_DIR: /tmp/composer-cache
-    volumes:
-      - ${HOME}/.composer/cache:/tmp/composer-cache
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
-    command: >
-      sh -euc "
-        composer install --no-interaction --no-progress --prefer-dist &&
-        php artisan config:clear &&
-        php artisan migrate:fresh --force &&
+    command:
+      - /bin/sh
+      - -euc
+      - |
+        php artisan migrate:fresh --force
         php artisan test
-      "
     networks:
-      - app-net
+      - ci-net
 
   frontend:
-    image: node:20-alpine
-    working_dir: /workspace/frontend
-    environment:
-      NODE_ENV: test
-      CI: "true"
-      PNPM_STORE_DIR: /pnpm/store
-    volumes:
-      - ../:/workspace
-      - ${HOME}/.local/share/pnpm/store:/pnpm/store
-    command: >
-      sh -euc "
-        corepack enable &&
-        pnpm install --frozen-lockfile --prefer-offline --store-dir /pnpm/store &&
-        pnpm lint &&
-        pnpm tsc --noEmit &&
+    build:
+      context: ..
+      dockerfile: infra/node/Dockerfile
+      target: build
+    command:
+      - /bin/sh
+      - -euc
+      - |
+        pnpm lint
+        pnpm tsc --noEmit
         pnpm build
-      "
     networks:
-      - app-net
+      - ci-net
 
   db:
     image: postgres:15-alpine
@@ -66,34 +51,24 @@ services:
       POSTGRES_DB: fridge_test
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U postgres -d fridge_test" ]
       interval: 5s
       timeout: 3s
       retries: 20
-      start_period: 5s
     networks:
-      - app-net
+      - ci-net
 
   redis:
     image: redis:7-alpine
-    command:
-      [
-        "redis-server",
-        "--maxmemory",
-        "128mb",
-        "--maxmemory-policy",
-        "allkeys-lru",
-      ]
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
-      interval: 10s
-      timeout: 5s
+      interval: 5s
+      timeout: 3s
       retries: 20
     networks:
-      - app-net
+      - ci-net
 
 networks:
-  app-net:
+  ci-net:
     driver: bridge

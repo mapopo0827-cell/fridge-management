@@ -18,9 +18,9 @@ set dotenv-load := true
 
 env := `sh -c 'echo $APP_ENV'`
 dc := if env == "prod" {
-  "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.prod.yml"
+    "docker compose --env-file .env -f infra/docker-compose.prod.yml"
 } else {
-  "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml"
+    "docker compose --env-file .env -f infra/docker-compose.dev.yml"
 }
 
 app := dc + " exec app"
