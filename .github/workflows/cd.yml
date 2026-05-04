@@ -5,7 +5,6 @@ on:
     branches:
       - main
 
-# 同時デプロイ防止（安全性）
 concurrency:
   group: cd-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -23,52 +22,40 @@ jobs:
 
     permissions:
       contents: read
-      id-token: write # ← OIDCでAWS認証するため必須
+      id-token: write
 
     outputs:
-      image_tag: ${{ steps.meta.outputs.image_tag }}
       app_image: ${{ steps.meta.outputs.app_image }}
       frontend_image: ${{ steps.meta.outputs.frontend_image }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      # --- AWS認証（OIDC推奨） ---
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
-          role-session-name: github-actions-cd
           aws-region: ${{ env.AWS_REGION }}
 
-      # --- ECRログイン（CI側） ---
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      # --- buildx（キャッシュ最適化） ---
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      # --- イメージタグをSHAで固定（immutable） ---
-      - name: Set immutable image metadata
+      - name: Set image metadata
         id: meta
         run: |
           set -euo pipefail
+
           IMAGE_TAG="${GITHUB_SHA}"
           REGISTRY="${{ steps.login-ecr.outputs.registry }}"
 
-          # backend / frontend の完全URIを生成
-          APP_IMAGE="${REGISTRY}/${BACKEND_REPOSITORY}:${IMAGE_TAG}"
-          FRONTEND_IMAGE="${REGISTRY}/${FRONTEND_REPOSITORY}:${IMAGE_TAG}"
+          echo "app_image=${REGISTRY}/${BACKEND_REPOSITORY}:${IMAGE_TAG}" >> $GITHUB_OUTPUT
+          echo "frontend_image=${REGISTRY}/${FRONTEND_REPOSITORY}:${IMAGE_TAG}" >> $GITHUB_OUTPUT
 
-          echo "image_tag=${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
-          echo "app_image=${APP_IMAGE}" >> "$GITHUB_OUTPUT"
-          echo "frontend_image=${FRONTEND_IMAGE}" >> "$GITHUB_OUTPUT"
-
-      # --- backend build & push ---
-      - name: Build and push backend image
+      - name: Build & push backend
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -76,11 +63,8 @@ jobs:
           target: prod
           push: true
           tags: ${{ steps.meta.outputs.app_image }}
-          cache-from: type=gha,scope=backend-prod
-          cache-to: type=gha,mode=max,scope=backend-prod
 
-      # --- frontend build & push ---
-      - name: Build and push frontend image
+      - name: Build & push frontend
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -88,8 +72,6 @@ jobs:
           target: prod
           push: true
           tags: ${{ steps.meta.outputs.frontend_image }}
-          cache-from: type=gha,scope=frontend-prod
-          cache-to: type=gha,mode=max,scope=frontend-prod
 
   deploy:
     name: Deploy via SSM
@@ -106,29 +88,25 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ap-northeast-1
+          aws-region: ${{ env.AWS_REGION }}
 
       - name: Deploy via SSM
         run: |
           set -euo pipefail
 
-          COMMAND_ID=$(aws ssm send-command \
+          aws ssm send-command \
             --document-name "AWS-RunShellScript" \
             --targets "Key=instanceIds,Values=${{ secrets.EC2_INSTANCE_ID }}" \
             --comment "Deploy fridge-management" \
-            --parameters 'commands=[
-              "set -euo pipefail",
-              "cd '"${{ vars.EC2_DEPLOY_PATH }}/infra"'",
-              "aws ecr get-login-password --region ap-northeast-1 | docker login --username AWS --password-stdin '"${{ secrets.AWS_ACCOUNT_ID }}"'.dkr.ecr.ap-northeast-1.amazonaws.com",
-              "sed -i \"s|^APP_IMAGE=.*|APP_IMAGE=${{ needs.build_and_push.outputs.app_image }}|\" .env",
-              "sed -i \"s|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=${{ needs.build_and_push.outputs.frontend_image }}|\" .env",
-              "docker compose -f docker-compose.prod.yml pull",
-              "docker compose -f docker-compose.prod.yml up -d --no-deps app",
-              "docker compose -f docker-compose.prod.yml up -d --no-deps frontend",
-              "docker compose -f docker-compose.prod.yml up -d --no-deps nginx",
-              "docker image prune -af --filter \"until=168h\""
-            ]' \
-            --query "Command.CommandId" \
-            --output text)
+            --parameters "commands=[
+              \"set -euo pipefail\",
+              \"cd ${{ vars.EC2_DEPLOY_PATH }}/infra\",
 
-          echo "SSM Command ID: $COMMAND_ID"
+              \"aws ecr get-login-password --region ap-northeast-1 | docker login --username AWS --password-stdin ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-1.amazonaws.com\",
+
+              \"APP_IMAGE=${{ needs.build_and_push.outputs.app_image }} FRONTEND_IMAGE=${{ needs.build_and_push.outputs.frontend_image }} docker compose -f docker-compose.prod.yml up -d --no-deps app frontend\",
+
+              \"docker compose -f docker-compose.prod.yml up -d --no-deps nginx\",
+
+              \"docker image prune -af --filter \\\"until=168h\\\"\"
+            ]"
