@@ -91,18 +91,6 @@ echo 'export PATH=$HOME/.local/bin:$PATH' >> ~/.bashrc
 source ~/.bashrc
 just --version
 
-sudo su - ec2-user
-curl -fsSL https://get.pnpm.io/install.sh | sh -
-export PNPM_HOME="$HOME/.local/share/pnpm"
-export PATH="$PNPM_HOME:$PATH"
-echo 'export PNPM_HOME="$HOME/.local/share/pnpm"' >> ~/.bashrc
-echo 'export PATH="$PNPM_HOME:$PATH"' >> ~/.bashrc
-echo 'export PNPM_HOME="$HOME/.local/share/pnpm"' >> ~/.bash_profile
-echo 'export PATH="$PNPM_HOME:$PATH"' >> ~/.bash_profile
-source ~/.bashrc
-pnpm -v
-
-
 # =========================================================
 
 # ⑥ .env 作成（infra）

@@ -29,6 +29,7 @@ bundle_json := openapi_dir + "/build/bundle.json"
 # 初回セットアップ
 setup:
 	@echo "── .env 生成 ──"
+	test -f .env || cp .env.example .env
 	test -f backend/.env || cp backend/.env.example backend/.env
 	test -f frontend/.env || cp frontend/.env.example frontend/.env
 	test -f infra/.env || cp infra/.env.example infra/.env
