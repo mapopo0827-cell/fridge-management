@@ -5,12 +5,12 @@ import { serverApi } from '@/shared/api/fetch/server-api';
 
 import type { ActionResult } from '@/shared/actions/type';
 import type {
-    PasswordResetExecuteBodyBody,
+    PasswordResetExecuteRequest,
     PasswordResetExecuteResponseData,
 } from '@/__generated__/model';
 
 export async function passwordResetExecuteAction(
-    payload: PasswordResetExecuteBodyBody,
+    payload: PasswordResetExecuteRequest,
 ): Promise<ActionResult<PasswordResetExecuteResponseData>> {
     return runServerAction(() =>
         serverApi('/auth/password-reset/execute', {

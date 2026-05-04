@@ -5,15 +5,15 @@ import { runServerAction } from '@/shared/actions/run-server-action';
 import { AppRoutePath } from '@/config/routes';
 import type {
     InventoryResponse,
-    InventoryStoreBodyBody,
-    InventoryConsumeBodyBody,
-    InventoryMoveBodyBody,
-    InventoryUpdateBodyBody,
+    InventoryStoreRequest,
+    InventoryConsumeRequest,
+    InventoryMoveRequest,
+    InventoryUpdateRequest,
 } from '@/__generated__/model';
 
 /** 在庫登録 */
 export async function createInventoryAction(
-    payload: InventoryStoreBodyBody,
+    payload: InventoryStoreRequest,
 ) {
     return runServerAction<InventoryResponse>(
         () =>
@@ -34,7 +34,7 @@ export async function createInventoryAction(
 /** 在庫更新 */
 export async function updateInventoryAction(
     id: string,
-    payload: InventoryUpdateBodyBody,
+    payload: InventoryUpdateRequest,
 ) {
     return runServerAction<InventoryResponse>(
         () =>
@@ -55,7 +55,7 @@ export async function updateInventoryAction(
 /** 在庫消費 */
 export async function consumeInventoryAction(
     id: string,
-    payload: InventoryConsumeBodyBody,
+    payload: InventoryConsumeRequest,
 ) {
     return runServerAction<InventoryResponse>(
         () =>
@@ -76,7 +76,7 @@ export async function consumeInventoryAction(
 /** 在庫移動 */
 export async function moveInventoryAction(
     id: string,
-    payload: InventoryMoveBodyBody,
+    payload: InventoryMoveRequest,
 ) {
     return runServerAction<InventoryResponse>(
         () =>

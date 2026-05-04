@@ -7,7 +7,7 @@ import { useActionErrorHandler } from '@/shared/hooks/useActionErrorHandler';
 import { createFoodAction, updateFoodAction, deleteFoodAction } from '@/features/food/server/foodAction';
 import { addInventoryAction } from '@/features/inventory/server/actions/addInventoryAction';
 import type { ActionResult } from '@/shared/actions/type';
-import type { FoodStoreBodyBody, FoodUpdateBodyBody } from '@/__generated__/model';
+import type { FoodStoreRequest, FoodUpdateRequest } from '@/__generated__/model';
 
 export const useFoodCommands = () => {
     const router = useRouter();
@@ -16,7 +16,7 @@ export const useFoodCommands = () => {
 
     useActionErrorHandler(actionResult);
 
-    const createFood = (payload: FoodStoreBodyBody) =>
+    const createFood = (payload: FoodStoreRequest) =>
         new Promise<boolean>((resolve) => {
             startTransition(async () => {
                 setActionResult(null);
@@ -31,7 +31,7 @@ export const useFoodCommands = () => {
             });
         });
 
-    const updateFood = (id: string, payload: FoodUpdateBodyBody) =>
+    const updateFood = (id: string, payload: FoodUpdateRequest) =>
         new Promise<boolean>((resolve) => {
             startTransition(async () => {
                 setActionResult(null);

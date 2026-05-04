@@ -1,7 +1,7 @@
 'use server';
 
 import type {
-    InventoryStoreBodyBody,
+    InventoryStoreRequest,
     InventoryResponse,
 } from '@/__generated__/model';
 import { validationSchemas } from '@/__generated__/zod.validation';
@@ -13,7 +13,7 @@ import { validationError } from '@/shared/api/contract';
 export async function addInventoryAction(foodId: string) {
     return runServerAction<InventoryResponse>(
         async () => {
-            const payload: InventoryStoreBodyBody = { foodId };
+            const payload: InventoryStoreRequest = { foodId };
 
             // TODO: なんか実装方法違くない？
             const parsedPayload = validationSchemas.InventoryStoreRequest.safeParse(payload);

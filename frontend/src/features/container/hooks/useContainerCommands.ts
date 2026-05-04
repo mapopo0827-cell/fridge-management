@@ -6,7 +6,7 @@ import { toast as sonner } from 'sonner';
 import { useActionErrorHandler } from '@/shared/hooks/useActionErrorHandler';
 import { createContainerAction, updateContainerAction, deleteContainerAction } from '@/features/container/server/containerAction';
 import type { ActionResult } from '@/shared/actions/type';
-import type { ContainerStoreBodyBody, ContainerUpdateBodyBody } from '@/__generated__/model';
+import type { ContainerStoreRequest, ContainerUpdateRequest } from '@/__generated__/model';
 
 export const useContainerCommands = () => {
     const router = useRouter();
@@ -15,7 +15,7 @@ export const useContainerCommands = () => {
 
     useActionErrorHandler(actionResult);
 
-    const createContainer = (payload: ContainerStoreBodyBody) =>
+    const createContainer = (payload: ContainerStoreRequest) =>
         new Promise<boolean>((resolve) => {
             startTransition(async () => {
                 setActionResult(null);
@@ -30,7 +30,7 @@ export const useContainerCommands = () => {
             });
         });
 
-    const updateContainer = (id: string, payload: ContainerUpdateBodyBody) =>
+    const updateContainer = (id: string, payload: ContainerUpdateRequest) =>
         new Promise<boolean>((resolve) => {
             startTransition(async () => {
                 setActionResult(null);

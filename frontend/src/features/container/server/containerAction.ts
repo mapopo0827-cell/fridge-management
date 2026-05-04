@@ -5,13 +5,13 @@ import { runServerAction } from '@/shared/actions/run-server-action';
 import { AppRoutePath } from '@/config/routes';
 import type {
     ContainerResponse,
-    ContainerStoreBodyBody,
-    ContainerUpdateBodyBody,
+    ContainerStoreRequest,
+    ContainerUpdateRequest,
 } from '@/__generated__/model';
 
 /** 保管場所作成 */
 export async function createContainerAction(
-    payload: ContainerStoreBodyBody,
+    payload: ContainerStoreRequest,
 ) {
     return runServerAction<ContainerResponse>(
         () =>
@@ -29,7 +29,7 @@ export async function createContainerAction(
 /** 保管場所更新 */
 export async function updateContainerAction(
     id: string,
-    payload: ContainerUpdateBodyBody,
+    payload: ContainerUpdateRequest,
 ) {
     return runServerAction<ContainerResponse>(
         () =>

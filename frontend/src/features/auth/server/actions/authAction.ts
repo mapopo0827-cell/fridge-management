@@ -2,7 +2,7 @@
 
 import { serverApi } from '@/shared/api/fetch/server-api';
 import { runServerAction } from '@/shared/actions/run-server-action';
-import type { LoginBodyBody, LoginResponse } from '@/__generated__/model';
+import type { LoginRequest, LoginResponse } from '@/__generated__/model';
 import {
     setAuthCookie,
     clearAuthCookie,
@@ -10,7 +10,7 @@ import {
 } from '@/features/auth/server/cookie/authCookie';
 
 export async function loginAction(
-    payload: LoginBodyBody,
+    payload: LoginRequest,
 ) {
     const result = await runServerAction<LoginResponse>(() =>
         serverApi<LoginResponse>('/auth/login', {

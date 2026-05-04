@@ -11,9 +11,9 @@ import {
 import type { ActionResult } from '@/shared/actions/type';
 
 import type {
-    RegisterEmailBodyBody,
+    RegisterEmailRequest,
     RegisterEmailResponseData,
-    RegisterVerifyBodyBody,
+    RegisterVerifyRequest,
     RegisterVerifyResponseData,
     RegisterPasswordResponseData,
 } from '@/__generated__/model';
@@ -25,7 +25,7 @@ type RegisterPasswordActionInput = {
 
 /** メール登録 */
 export async function registerEmailAction(
-    payload: RegisterEmailBodyBody,
+    payload: RegisterEmailRequest,
 ) {
     const result = await runServerAction<RegisterEmailResponseData>(
         () =>
@@ -48,7 +48,7 @@ export async function registerEmailAction(
 
 /** メール認証 */
 export async function verifyRegisterEmailAction(
-    payload: RegisterVerifyBodyBody,
+    payload: RegisterVerifyRequest,
 ) {
     const result = await runServerAction<RegisterVerifyResponseData>(
         () =>

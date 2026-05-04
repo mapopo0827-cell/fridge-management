@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { FoodStoreBodyBody, PageInfo } from '@/__generated__/model';
+import type { FoodStoreRequest, PageInfo } from '@/__generated__/model';
 import { useFoodCommands } from '@/features/food/hooks/useFoodCommands';
 import { useFoodModal } from '@/features/food/hooks/useFoodModal';
 import { useFoodTable } from '@/features/food/hooks/useFoodTable';
@@ -29,7 +29,7 @@ export const useFoodPage = ({ foods, pageInfo, containers }: UseFoodPageParams) 
         if (modal.isEdit && modal.target) {
             ok = await updateFood(modal.target.id, data);
         } else {
-            const payload: FoodStoreBodyBody = {
+            const payload: FoodStoreRequest = {
                 ...data,
                 containerId: selectedContainerId,
             };

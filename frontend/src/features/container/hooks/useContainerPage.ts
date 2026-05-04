@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import type { ContainerStoreBodyBody, PageInfo } from '@/__generated__/model';
+import type { ContainerStoreRequest, PageInfo } from '@/__generated__/model';
 import { useContainerCommands } from '@/features/container/hooks/useContainerCommands';
 import { useContainerModal } from '@/features/container/hooks/useContainerModal';
 import { useContainerTable } from '@/features/container/hooks/useContainerTable';
@@ -18,7 +18,7 @@ export const useContainerPage = ({ containers, pageInfo }: UseContainerPageParam
     const table = useContainerTable({ containers, pageInfo });
     const { createContainer, updateContainer, deleteContainer, isPending } = useContainerCommands();
 
-    const handleSubmit = async (data: ContainerStoreBodyBody) => {
+    const handleSubmit = async (data: ContainerStoreRequest) => {
         let ok = false;
 
         if (modal.isEdit && modal.target) {

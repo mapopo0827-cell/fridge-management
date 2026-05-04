@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { ContainerStoreBodyBody, ContainerType } from '@/__generated__/model';
+import type { ContainerStoreRequest, ContainerType } from '@/__generated__/model';
 import { validationSchemas } from '@/__generated__/zod.validation';
 import { Form, Input, Select, SubmitButton, FormModal } from '@/shared/components';
 import { CONTAINER_TYPE_VIEW_MAP } from '@/shared/presentation/container/containerType';
@@ -15,7 +15,7 @@ interface Props {
     open: boolean;
     defaultValues?: ContainerFormValues;
     onClose: () => void;
-    onSubmit: (data: ContainerStoreBodyBody) => Promise<void>;
+    onSubmit: (data: ContainerStoreRequest) => Promise<void>;
 }
 
 const CONTAINER_TYPE_OPTIONS: {
@@ -37,7 +37,7 @@ export const ContainerFormModal = ({ open, defaultValues, onClose, onSubmit }: P
             onClose={onClose}
             title={isEdit ? '保管場所を編集' : '保管場所を追加'}
         >
-            <Form<ContainerStoreBodyBody>
+            <Form<ContainerStoreRequest>
                 key={defaultValues?.name ?? '__new__'}
                 formOptions={{
                     resolver: zodResolver(validationSchemas.ContainerStoreRequest),

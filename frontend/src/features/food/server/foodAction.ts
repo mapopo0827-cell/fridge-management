@@ -5,13 +5,13 @@ import { runServerAction } from '@/shared/actions/run-server-action';
 import { AppRoutePath } from '@/config/routes';
 import type {
     FoodResponse,
-    FoodStoreBodyBody,
-    FoodUpdateBodyBody,
+    FoodStoreRequest,
+    FoodUpdateRequest,
 } from '@/__generated__/model';
 
 /** 食材作成 */
 export async function createFoodAction(
-    payload: FoodStoreBodyBody,
+    payload: FoodStoreRequest,
 ) {
     return runServerAction<FoodResponse>(
         () =>
@@ -29,7 +29,7 @@ export async function createFoodAction(
 /** 食材更新 */
 export async function updateFoodAction(
     id: string,
-    payload: FoodUpdateBodyBody,
+    payload: FoodUpdateRequest,
 ) {
     return runServerAction<FoodResponse>(
         () =>
