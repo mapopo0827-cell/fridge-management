@@ -3,7 +3,7 @@
 # Usage: docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
 # ============================================================
 
-name: ${COMPOSE_PROJECT_NAME:-fridge-management}
+name: ${COMPOSE_PROJECT_NAME}
 
 x-default-logging: &default-logging
   driver: json-file
@@ -53,7 +53,7 @@ services:
       - app-net
 
   app:
-    image: "${APP_IMAGE:-fridge-management/backend:prod}"
+    image: "${APP_IMAGE}"
     pull_policy: always
     init: true
     user: "www-data"
@@ -101,7 +101,7 @@ services:
       - app-net
 
   frontend:
-    image: "${FRONTEND_IMAGE:-fridge-management/frontend:prod}"
+    image: "${FRONTEND_IMAGE}"
     pull_policy: always
     init: true
     env_file:
@@ -128,7 +128,7 @@ services:
       - app-net
 
   queue:
-    image: "${QUEUE_IMAGE:-${APP_IMAGE:-fridge-management/backend:prod}}"
+    image: "${APP_IMAGE}"
     pull_policy: always
     init: true
     user: "www-data"
@@ -188,20 +188,15 @@ services:
     env_file:
       - .env
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-fridge_management}
-      POSTGRES_USER: ${POSTGRES_USER:-fridge_management}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER:-fridge_management} -d
-            ${POSTGRES_DB:-fridge_management}",
-        ]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 10

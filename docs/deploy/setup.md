@@ -85,3 +85,14 @@ curl -f http://127.0.0.1/api/health
 - Mixing local build compose and production compose in the same deploy path
 - Mounting local source code into production containers
 - Persisting runtime state on EC2 local disk as system of record
+
+
+sudo mkdir -p /usr/local/lib/docker/cli-plugins
+
+sudo curl -SL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64 \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+
+sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+aws ecr get-login-password --region ap-northeast-1 \
+| docker login --username AWS --password-stdin 125192672369.dkr.ecr.ap-northeast-1.amazonaws.com
