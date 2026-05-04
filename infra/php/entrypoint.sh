@@ -1,16 +1,15 @@
 #!/bin/sh
 set -e
 
-echo "[entrypoint] fixing permissions..."
-
-chown -R www-data:www-data storage bootstrap/cache
-chmod -R ug+rwX storage bootstrap/cache
-
 echo "[entrypoint] warming cache..."
 
-php artisan config:cache || true
-php artisan route:cache || true
-php artisan view:cache || true
+php artisan config:clear
+php artisan route:clear
+php artisan view:clear
+
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
 
 echo "[entrypoint] starting app..."
 
