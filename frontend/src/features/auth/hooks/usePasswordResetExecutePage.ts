@@ -23,9 +23,9 @@ export const usePasswordResetExecutePage =
             useState<ActionResult | null>(null);
         const [isCompleted, setIsCompleted] = useState(false);
 
-        const token = searchParams.get('token') ?? '';
-        const email = searchParams.get('email') ?? '';
-        const isReady = token.length > 0 && email.length > 0;
+        const token = searchParams.get('token');
+        const email = searchParams.get('email');
+        const isReady = Boolean(token && email);
 
         useActionErrorHandler(actionResult);
 

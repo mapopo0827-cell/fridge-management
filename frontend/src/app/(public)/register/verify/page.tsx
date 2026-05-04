@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { RegisterVerifyPage } from '@/features/auth/ui/pages/RegisterVerifyPage';
 
 /**
