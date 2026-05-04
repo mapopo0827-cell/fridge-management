@@ -14,8 +14,15 @@ set shell := ["bash", "-euc"]
 #  Variables
 # ────────────────────────────────────────
 
-env := env("APP_ENV", "dev")
-dc := if env == "prod" { "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.prod.yml" } else { "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml" }
+set dotenv-load := true
+
+env := `sh -c 'echo $APP_ENV'`
+dc := if env == "prod" {
+  "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.prod.yml"
+} else {
+  "docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml"
+}
+
 app := dc + " exec app"
 artisan := app + " php artisan"
 openapi_dir := "schema/openapi"

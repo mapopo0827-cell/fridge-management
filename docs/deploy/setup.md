@@ -1,177 +1,87 @@
-# =========================================================
+# Production Deployment Setup (Image Runtime Only)
 
-# ① EC2インスタンス作成（ここ超重要）
+## 1. Principle (must follow)
 
-# =========================================================
+- EC2 is runtime only.
+- Never run `docker build` on EC2.
+- Build and push images only in GitHub Actions.
+- Deploy only by updating image tags and running `docker compose pull && docker compose up -d`.
+- `latest` tag is prohibited. Use immutable tags (`git SHA` or release version).
 
-# ▼ 必ずやること
+## 2. EC2 bootstrap (one-time)
 
-① IAMロールを設定
-→ AmazonSSMManagedInstanceCore を付与
+1. Attach IAM role with these minimum permissions:
+   - `AmazonSSMManagedInstanceCore`
+   - ECR pull permissions (`ecr:GetAuthorizationToken`, `ecr:BatchGetImage`, `ecr:GetDownloadUrlForLayer`)
+2. Security Group:
+   - allow `80/tcp` from ALB or trusted source
+   - deny public SSH (`22/tcp`) if Session Manager is used
+3. Install runtime packages:
 
-② セキュリティグループ
-→ 22番ポート（SSH）は開けない
-→ 80番だけ開ける
-
-③ AMI
-→ Amazon Linux 2 or 2023
-
-# =========================================================
-
-# ② フリートマネージャーで接続
-
-# =========================================================
-
-AWSコンソール
-↓
-EC2
-↓
-対象インスタンス選択
-↓
-「接続」
-↓
-「Session Manager」
-↓
-接続
-
-# これでターミナルが開く（SSH不要）
-
-# =========================================================
-
-# ③ Dockerインストール
-
-# =========================================================
-
+```bash
 sudo yum update -y
 sudo yum install -y docker git
-
-sudo systemctl start docker
-sudo systemctl enable docker
-
-# 権限付与
-
+sudo systemctl enable --now docker
 sudo usermod -aG docker ec2-user
+```
 
-# 一旦セッション切る（重要）
+4. Install Docker Compose plugin (v2).
 
-exit
+## 3. Repository placement on EC2
 
-# 再接続（Session Managerでもう一回入る）
-
-# =========================================================
-
-# ④ Docker Composeインストール
-
-# =========================================================
-
-sudo curl -L "https://github.com/docker/compose/releases/download/v2.27.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-
-sudo chmod +x /usr/local/bin/docker-compose
-
-docker-compose version
-
-# =========================================================
-
-# ⑤ プロジェクト取得
-
-# =========================================================
-sudo su - ec2-user
+```bash
 cd /home/ec2-user
-
 git clone <your-repo>
 cd fridge-management/infra
+```
 
-cd ~
-mkdir -p ~/.local/bin
-VERSION=1.27.0
-curl -LO https://github.com/casey/just/releases/download/${VERSION}/just-${VERSION}-x86_64-unknown-linux-musl.tar.gz
-tar -xzf just-${VERSION}-x86_64-unknown-linux-musl.tar.gz
-mv just ~/.local/bin/
-echo 'export PATH=$HOME/.local/bin:$PATH' >> ~/.bashrc
-source ~/.bashrc
-just --version
+Only compose and nginx configs are needed at runtime. Application source build is not used.
 
-# =========================================================
+## 4. Runtime env file (infra/.env)
 
-# ⑥ .env 作成（infra）
+Create `infra/.env` and set immutable image tags.
 
-# =========================================================
+```dotenv
+COMPOSE_PROJECT_NAME=fridge-management
+APP_PORT=80
 
-just setup
-nano .env
+APP_IMAGE=111122223333.dkr.ecr.ap-northeast-1.amazonaws.com/fridge-management/backend:<GIT_SHA>
+FRONTEND_IMAGE=111122223333.dkr.ecr.ap-northeast-1.amazonaws.com/fridge-management/frontend:<GIT_SHA>
+QUEUE_IMAGE=111122223333.dkr.ecr.ap-northeast-1.amazonaws.com/fridge-management/backend:<GIT_SHA>
+```
 
-# ▼ 必須設定
+Set app env files for external services:
 
-POSTGRES_DB=fridge_management
-POSTGRES_USER=fridge_management
-POSTGRES_PASSWORD=securepassword
+- `backend/.env`: managed RDS / ElastiCache endpoint values (`DB_HOST`, `REDIS_HOST`)
+- `frontend/.env`: public API endpoint values (`NEXT_PUBLIC_API_BASE_URL`)
 
-APP_IMAGE=your-dockerhub/app:latest
-FRONTEND_IMAGE=your-dockerhub/frontend:latest
+## 5. Deploy command (pull only)
 
-# =========================================================
-
-# ⑦ Laravel .env
-
-# =========================================================
-
-cd ../backend
-
-cp .env.example .env
-nano .env
-
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=http://<EC2のIP>
-
-DB_HOST=db
-DB_PORT=5432
-DB_DATABASE=fridge_management
-DB_USERNAME=fridge_management
-DB_PASSWORD=securepassword
-
-REDIS_HOST=redis
-
-# =========================================================
-
-# ⑧ フロント .env
-
-# =========================================================
-
-cd ../frontend
-
-cp .env.example .env
-nano .env
-
-NEXT_PUBLIC_API_BASE_URL=http://<EC2のIP>/api
-
-# =========================================================
-
-# ⑨ コンテナ起動
-
-# =========================================================
-
-cd ../infra
+```bash
+cd /home/ec2-user/fridge-management/infra
 
 docker compose -f docker-compose.prod.yml pull
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml up -d --remove-orphans
+```
 
-# =========================================================
+## 6. DB migration
 
-# ⑩ DBマイグレーション
-
-# =========================================================
-
+```bash
 docker compose -f docker-compose.prod.yml exec app php artisan migrate --force
+```
 
-# =========================================================
+## 7. Verification
 
-# ⑪ 動作確認
+```bash
+docker compose -f docker-compose.prod.yml ps
+curl -f http://127.0.0.1/nginx-health
+curl -f http://127.0.0.1/api/health
+```
 
-# =========================================================
+## 8. Anti-patterns (prohibited)
 
-curl http://localhost
-
-# or ブラウザ
-
-# http://<EC2のIP>
+- Running `docker compose build` on EC2
+- Using mutable tags (`latest`)
+- Mixing local build compose and production compose in the same deploy path
+- Mounting local source code into production containers
+- Persisting runtime state on EC2 local disk as system of record

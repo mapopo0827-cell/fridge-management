@@ -1,7 +1,6 @@
-name: CD
+name: CD / Build-Push-Deploy
 
 on:
-  # main への push のみで CD を実行する
   push:
     branches:
       - main
@@ -10,68 +9,121 @@ concurrency:
   group: cd-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
-jobs:
-  cd:
-    name: CD Prepare Deployment Pipeline
-    runs-on: ubuntu-latest
+env:
+  AWS_REGION: ap-northeast-1
+  BACKEND_REPOSITORY: fridge-management/backend
+  FRONTEND_REPOSITORY: fridge-management/frontend
 
-    # 将来のデプロイ先環境に紐づける想定
+jobs:
+  build_and_push:
+    name: Build and Push Runtime Images
+    runs-on: ubuntu-latest
     environment: production
 
     permissions:
       contents: read
       id-token: write
 
-    env:
-      AWS_REGION: ap-northeast-1
+    outputs:
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+      app_image: ${{ steps.meta.outputs.app_image }}
+      frontend_image: ${{ steps.meta.outputs.frontend_image }}
 
     steps:
-      # 1) デプロイ対象のコードを取得
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2) デプロイ前の共通情報を収集（監査ログとして有用）
-      - name: Show release metadata
-        run: |
-          echo "Repository: $GITHUB_REPOSITORY"
-          echo "Branch: ${GITHUB_REF_NAME}"
-          echo "Commit: ${GITHUB_SHA}"
-
-      # 3) OIDC で一時認証情報を取得（長期アクセスキーは使わない）
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
-          role-session-name: github-actions-terraform
+          role-session-name: github-actions-cd
           aws-region: ${{ env.AWS_REGION }}
 
-      # 4) Terraform（docker-compose.ci.yml を唯一の実行基盤として使用）
-      - name: Terraform plan via docker compose
-        env:
-          TF_VAR_github_org: ${{ github.repository_owner }}
-          TF_VAR_github_repo: ${{ github.event.repository.name }}
-          TF_VAR_github_branch: main
-          TF_VAR_s3_bucket_name: ${{ vars.APP_UPLOAD_BUCKET }}
-        run: |
-          docker compose -f infra/docker-compose.ci.yml run --rm terraform
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
 
-      # 5) ここから先に実デプロイを実装する
-      #    例）AWS / SSH / Kubernetes など
-      - name: Placeholder - build and push container image
+      - name: Set immutable image metadata
+        id: meta
         run: |
-          echo "TODO: Build and push Docker image"
-          echo "- 例: ghcr.io or ECR に push"
-          echo "- Secrets 例: REGISTRY_TOKEN"
+          set -euo pipefail
+          IMAGE_TAG="${GITHUB_SHA}"
+          REGISTRY="${{ steps.login-ecr.outputs.registry }}"
+          APP_IMAGE="${REGISTRY}/${BACKEND_REPOSITORY}:${IMAGE_TAG}"
+          FRONTEND_IMAGE="${REGISTRY}/${FRONTEND_REPOSITORY}:${IMAGE_TAG}"
 
-      - name: Placeholder - deploy to runtime
-        run: |
-          echo "TODO: Deploy application"
-          echo "- ECS: サービス更新"
-          echo "- SSH: サーバーへ接続して compose pull/up"
-          echo "- S3/CloudFront: フロント成果物反映"
+          echo "image_tag=${IMAGE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "app_image=${APP_IMAGE}" >> "$GITHUB_OUTPUT"
+          echo "frontend_image=${FRONTEND_IMAGE}" >> "$GITHUB_OUTPUT"
 
-      - name: Placeholder - post deploy verification
-        run: |
-          echo "TODO: Run smoke tests / health checks"
-          echo "- 例: /health エンドポイント確認"
-          echo "- 失敗時はロールバック手順を実行"
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/php/Dockerfile
+          target: prod
+          push: true
+          tags: ${{ steps.meta.outputs.app_image }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/node/Dockerfile
+          target: prod
+          push: true
+          tags: ${{ steps.meta.outputs.frontend_image }}
+
+  deploy:
+    name: Deploy by Pull-Only Compose
+    runs-on: ubuntu-latest
+    needs: build_and_push
+    environment: production
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Deploy to EC2 (pull + up only)
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          script: |
+            set -euo pipefail
+
+            cd "${{ vars.EC2_DEPLOY_PATH }}/infra"
+
+            if ! grep -q '^APP_IMAGE=' .env; then
+              echo "APP_IMAGE is missing in infra/.env"
+              exit 1
+            fi
+            if ! grep -q '^FRONTEND_IMAGE=' .env; then
+              echo "FRONTEND_IMAGE is missing in infra/.env"
+              exit 1
+            fi
+
+            sed -i "s|^APP_IMAGE=.*|APP_IMAGE=${{ needs.build_and_push.outputs.app_image }}|" .env
+            sed -i "s|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=${{ needs.build_and_push.outputs.frontend_image }}|" .env
+
+            if grep -q '^QUEUE_IMAGE=' .env; then
+              sed -i "s|^QUEUE_IMAGE=.*|QUEUE_IMAGE=${{ needs.build_and_push.outputs.app_image }}|" .env
+            else
+              echo "QUEUE_IMAGE=${{ needs.build_and_push.outputs.app_image }}" >> .env
+            fi
+
+            docker compose -f docker-compose.prod.yml pull
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+            docker image prune -af --filter 'until=168h'
+
+      - name: Post deploy health checks
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          script: |
+            set -euo pipefail
+            curl -fsS "http://127.0.0.1/nginx-health" >/dev/null

@@ -92,7 +92,7 @@ COPY backend/ .
 COPY --from=vendor /app/vendor /var/www/html/vendor
 
 # entrypoint
-COPY infra/docker/entrypoint.sh /entrypoint.sh
+COPY infra/php/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 # ディレクトリ準備
