@@ -7,16 +7,8 @@ import { CategorySelect, Form, Input, SubmitButton, FormModal } from '@/shared/c
 import type { CategorySelectOption } from '@/shared/components/CategorySelect';
 import type { InventoryListItem } from '@/features/inventory/view-models/InventoryListItem';
 
-export interface InventoryEditFormValues {
-    containerId: string;
-    quantity: number;
-    expiredAt: string;
-}
-
-const editSchema = validationSchemas.InventoryUpdateRequest.extend({
-    quantity: z.coerce.number().int().min(0, '数量は0以上で入力してください'),
-    expiredAt: z.string().optional(),
-});
+type InventoryEditFormValues =
+    z.infer<typeof validationSchemas.InventoryUpdateRequest>;
 
 interface Props {
     open: boolean;
@@ -42,7 +34,7 @@ export const InventoryEditModal = ({ open, target, containerOptions, onClose, on
             <Form<InventoryEditFormValues>
                 key={target.id}
                 formOptions={{
-                    resolver: zodResolver(editSchema),
+                    resolver: zodResolver(validationSchemas.InventoryUpdateRequest),
                     defaultValues: {
                         containerId: target.containerId,
                         quantity: target.quantityRaw,
