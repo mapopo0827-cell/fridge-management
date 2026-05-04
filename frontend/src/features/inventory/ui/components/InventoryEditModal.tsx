@@ -7,7 +7,7 @@ import { CategorySelect, Form, Input, SubmitButton, FormModal } from '@/shared/c
 import type { CategorySelectOption } from '@/shared/components/CategorySelect';
 import type { InventoryListItem } from '@/features/inventory/view-models/InventoryListItem';
 
-type InventoryEditFormValues =
+export type InventoryEditFormValues =
     z.infer<typeof validationSchemas.InventoryUpdateRequest>;
 
 interface Props {
