@@ -17,7 +17,7 @@ export async function createFoodAction(
         () =>
             serverApi('/foods', {
                 method: 'POST',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {
@@ -35,7 +35,7 @@ export async function updateFoodAction(
         () =>
             serverApi(`/foods/${encodeURIComponent(id)}`, {
                 method: 'PATCH',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {

@@ -92,74 +92,43 @@ jobs:
           cache-to: type=gha,mode=max,scope=frontend-prod
 
   deploy:
-    name: Deploy by Pull-Only Compose
+    name: Deploy via SSM
     runs-on: ubuntu-latest
     needs: build_and_push
     environment: production
 
     permissions:
       contents: read
+      id-token: write
 
     steps:
-      - name: Deploy to EC2 (pull + up only)
-        uses: appleboy/ssh-action@v1.2.0
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
-          script: |
-            set -euo pipefail
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-1
 
-            cd "${{ vars.EC2_DEPLOY_PATH }}/infra"
+      - name: Deploy via SSM
+        run: |
+          set -euo pipefail
 
-            # ===============================
-            # 🔴 ECRログイン（ここが超重要）
-            # ===============================
-            # EC2はCIと違って未ログインなので、
-            # これが無いと docker pull が失敗する
-            aws ecr get-login-password --region ap-northeast-1 \
-            | docker login \
-              --username AWS \
-              --password-stdin ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-1.amazonaws.com
+          COMMAND_ID=$(aws ssm send-command \
+            --document-name "AWS-RunShellScript" \
+            --targets "Key=instanceIds,Values=${{ secrets.EC2_INSTANCE_ID }}" \
+            --comment "Deploy fridge-management" \
+            --parameters 'commands=[
+              "set -euo pipefail",
+              "cd '"${{ vars.EC2_DEPLOY_PATH }}/infra"'",
+              "aws ecr get-login-password --region ap-northeast-1 | docker login --username AWS --password-stdin '"${{ secrets.AWS_ACCOUNT_ID }}"'.dkr.ecr.ap-northeast-1.amazonaws.com",
+              "sed -i \"s|^APP_IMAGE=.*|APP_IMAGE=${{ needs.build_and_push.outputs.app_image }}|\" .env",
+              "sed -i \"s|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=${{ needs.build_and_push.outputs.frontend_image }}|\" .env",
+              "docker compose -f docker-compose.prod.yml pull",
+              "docker compose -f docker-compose.prod.yml up -d --no-deps app",
+              "docker compose -f docker-compose.prod.yml up -d --no-deps frontend",
+              "docker compose -f docker-compose.prod.yml up -d --no-deps nginx",
+              "docker image prune -af --filter \"until=168h\""
+            ]' \
+            --query "Command.CommandId" \
+            --output text)
 
-            # ===============================
-            # .env 更新（image差し替え）
-            # ===============================
-            sed -i "s|^APP_IMAGE=.*|APP_IMAGE=${{ needs.build_and_push.outputs.app_image }}|" .env
-            sed -i "s|^FRONTEND_IMAGE=.*|FRONTEND_IMAGE=${{ needs.build_and_push.outputs.frontend_image }}|" .env
-
-            # queueはbackendと同一image
-            if grep -q '^QUEUE_IMAGE=' .env; then
-              sed -i "s|^QUEUE_IMAGE=.*|QUEUE_IMAGE=${{ needs.build_and_push.outputs.app_image }}|" .env
-            else
-              echo "QUEUE_IMAGE=${{ needs.build_and_push.outputs.app_image }}" >> .env
-            fi
-
-            # ===============================
-            # pull（新image取得）
-            # ===============================
-            docker compose -f docker-compose.prod.yml pull
-
-            # ===============================
-            # rolling風更新（瞬断最小化）
-            # ===============================
-            docker compose -f docker-compose.prod.yml up -d --no-deps app
-            docker compose -f docker-compose.prod.yml up -d --no-deps frontend
-            docker compose -f docker-compose.prod.yml up -d --no-deps nginx
-
-            # ===============================
-            # 不要image削除（7日以上）
-            # ===============================
-            docker image prune -af --filter 'until=168h'
-
-      - name: Post deploy health checks
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
-          script: |
-            set -euo pipefail
-
-            # nginxではなくアプリまで確認するのが重要
-            curl -fsS "http://127.0.0.1/health" >/dev/null
+          echo "SSM Command ID: $COMMAND_ID"

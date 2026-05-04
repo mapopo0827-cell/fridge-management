@@ -15,7 +15,7 @@ export async function passwordResetExecuteAction(
     return runServerAction(() =>
         serverApi('/auth/password-reset/execute', {
             method: 'POST',
-            body: JSON.stringify(payload),
+            body: payload,
             cache: 'no-store',
         }),
     );

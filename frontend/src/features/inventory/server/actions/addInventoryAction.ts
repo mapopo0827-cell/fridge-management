@@ -15,6 +15,7 @@ export async function addInventoryAction(foodId: string) {
         async () => {
             const payload: InventoryStoreBodyBody = { foodId };
 
+            // TODO: なんか実装方法違くない？
             const parsedPayload = validationSchemas.InventoryStoreRequest.safeParse(payload);
             if (!parsedPayload.success) {
                 return validationError(parsedPayload.error.issues[0]?.message ?? '食材IDが不正です', 'foodId');
@@ -22,7 +23,7 @@ export async function addInventoryAction(foodId: string) {
 
             return serverApi<InventoryResponse>('/inventories', {
                 method: 'POST',
-                body: JSON.stringify(parsedPayload.data),
+                body: parsedPayload.data,
                 cache: 'no-store',
             });
         },

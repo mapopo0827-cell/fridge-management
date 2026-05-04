@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Cache\RateLimiting\Limit;
 use App\Support\RateLimiters\PasswordResetRateLimiter;
 use App\Support\RateLimiters\UserRegistrationRateLimiter;
+use App\Support\RateLimiters\LoginRateLimiter;
 
 /**
  * ルート情報を定義するサービスプロバイダー
@@ -41,6 +42,11 @@ final class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)
                 ->by('ip:' . ($request->ip() ?? 'unknown-ip'));
         });
+
+        RateLimiter::for(
+            'login',
+            fn($request) => LoginRateLimiter::handle($request)
+        );
 
         RateLimiter::for(
             'register-email',

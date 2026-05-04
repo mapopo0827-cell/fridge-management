@@ -19,7 +19,7 @@ export async function updateUserProfile(
 ): Promise<ApiResult<UserResponse>> {
     return serverApi<UserResponse>('/user', {
         method: 'PUT',
-        body: JSON.stringify(payload),
+        body: payload,
         cache: 'no-store',
     });
 }

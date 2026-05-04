@@ -17,7 +17,7 @@ export async function createContainerAction(
         () =>
             serverApi('/containers', {
                 method: 'POST',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {
@@ -35,7 +35,7 @@ export async function updateContainerAction(
         () =>
             serverApi(`/containers/${encodeURIComponent(id)}`, {
                 method: 'PATCH',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {

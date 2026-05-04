@@ -19,7 +19,7 @@ export async function createInventoryAction(
         () =>
             serverApi('/inventories', {
                 method: 'POST',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {
@@ -40,7 +40,7 @@ export async function updateInventoryAction(
         () =>
             serverApi(`/inventories/${encodeURIComponent(id)}`, {
                 method: 'PATCH',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {
@@ -61,7 +61,7 @@ export async function consumeInventoryAction(
         () =>
             serverApi(`/inventories/${encodeURIComponent(id)}/consume`, {
                 method: 'POST',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {
@@ -82,7 +82,7 @@ export async function moveInventoryAction(
         () =>
             serverApi(`/inventories/${encodeURIComponent(id)}/move`, {
                 method: 'POST',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {

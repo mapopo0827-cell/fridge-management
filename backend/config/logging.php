@@ -114,6 +114,7 @@ return [
 
         'errorlog' => [
             'driver' => 'errorlog',
+            'path' => storage_path('logs/error/error.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
         ],
@@ -128,7 +129,7 @@ return [
 
         'ai-service' => [
             'driver' => 'daily',
-            'path' => storage_path('logs/ai-service/app.log'),
+            'path' => storage_path('logs/ai-service/ai-service.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 14,
         ],
@@ -138,6 +139,12 @@ return [
             'path' => storage_path('logs/mail/mail.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 14,
+        ],
+
+        'throttle' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/throttle/throttle.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
         ],
 
         'null' => [

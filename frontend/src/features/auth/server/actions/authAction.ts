@@ -16,7 +16,7 @@ export async function loginAction(
         serverApi<LoginResponse>('/auth/login', {
             method: 'POST',
             cache: 'no-store',
-            body: JSON.stringify(payload),
+            body: payload,
         }),
     );
 

@@ -31,7 +31,7 @@ export async function registerEmailAction(
         () =>
             serverApi<RegisterEmailResponseData>('/auth/register/email', {
                 method: 'POST',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {
@@ -54,7 +54,7 @@ export async function verifyRegisterEmailAction(
         () =>
             serverApi<RegisterVerifyResponseData>('/auth/register/verify', {
                 method: 'POST',
-                body: JSON.stringify(payload),
+                body: payload,
                 cache: 'no-store',
             }),
         {
@@ -87,10 +87,10 @@ export async function registerPasswordAction(
         () =>
             serverApi<RegisterPasswordResponseData>('/auth/register/password', {
                 method: 'POST',
-                body: JSON.stringify({
+                body: {
                     registrationId,
                     ...payload,
-                }),
+                },
                 cache: 'no-store',
             }),
         {

@@ -6,7 +6,6 @@ namespace App\Support\RateLimiters;
 
 use Illuminate\Http\Request;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Support\Facades\Log;
 use App\ValueObjects\Email;
 
 final class UserRegistrationRateLimiter
@@ -17,28 +16,11 @@ final class UserRegistrationRateLimiter
             return [Limit::none()];
         }
 
-        $email = Email::normalizeValue(
-            (string) $request->input('email', '')
-        );
-
-        Log::info('RATE_LIMITER_REGISTER_EMAIL_HIT', [
-            'throttle_name' => 'register-email',
-            'ip' => $request->ip(),
-            'email' => $email,
-            'route_name' => $request->route()?->getName(),
-            'path' => $request->path(),
-            'key_candidates' => [
-                'ip:' . ($request->ip() ?? 'unknown'),
-                'register-email:' . $email,
-            ],
-        ]);
+        $email = Email::normalizeValue((string) $request->input('email', ''));
 
         return [
-            Limit::perMinute(3)
-                ->by('ip:' . ($request->ip() ?? 'unknown')),
-
-            Limit::perMinute(3)
-                ->by('register-email:' . $email),
+            Limit::perMinute(3)->by('ip:' . ($request->ip() ?? 'unknown')),
+            Limit::perMinute(3)->by('email:' . md5($email)),
         ];
     }
 
@@ -50,24 +32,9 @@ final class UserRegistrationRateLimiter
 
         $registrationId = (string) $request->input('registrationId');
 
-        Log::info('RATE_LIMITER_REGISTER_VERIFY_HIT', [
-            'throttle_name' => 'register-verify',
-            'ip' => $request->ip(),
-            'registration_id' => $registrationId,
-            'route_name' => $request->route()?->getName(),
-            'path' => $request->path(),
-            'key_candidates' => [
-                'ip:' . ($request->ip() ?? 'unknown'),
-                'register-verify:' . $registrationId,
-            ],
-        ]);
-
         return [
-            Limit::perMinute(10)
-                ->by('ip:' . ($request->ip() ?? 'unknown')),
-
-            Limit::perMinute(10)
-                ->by('register-verify:' . $registrationId),
+            Limit::perMinute(10)->by('ip:' . ($request->ip() ?? 'unknown')),
+            Limit::perMinute(10)->by('verify:' . md5($registrationId)),
         ];
     }
 
@@ -79,24 +46,9 @@ final class UserRegistrationRateLimiter
 
         $registrationId = (string) $request->input('registrationId');
 
-        Log::info('RATE_LIMITER_REGISTER_PASSWORD_HIT', [
-            'throttle_name' => 'register-password',
-            'ip' => $request->ip(),
-            'registration_id' => $registrationId,
-            'route_name' => $request->route()?->getName(),
-            'path' => $request->path(),
-            'key_candidates' => [
-                'ip:' . ($request->ip() ?? 'unknown'),
-                'register-password:' . $registrationId,
-            ],
-        ]);
-
         return [
-            Limit::perMinute(5)
-                ->by('ip:' . ($request->ip() ?? 'unknown')),
-
-            Limit::perMinute(5)
-                ->by('register-password:' . $registrationId),
+            Limit::perMinute(5)->by('ip:' . ($request->ip() ?? 'unknown')),
+            Limit::perMinute(5)->by('password:' . md5($registrationId)),
         ];
     }
 }
