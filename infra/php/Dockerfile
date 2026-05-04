@@ -156,10 +156,10 @@ RUN mkdir -p \
 # www-dataで実行する理由：
 # - nginxとユーザーを揃える
 # - root実行を防ぐ（セキュリティ）
-USER www-data
 RUN chown -R www-data:www-data \
     storage \
     bootstrap/cache
+USER www-data
 
 ENTRYPOINT ["/entrypoint.sh"]
 
