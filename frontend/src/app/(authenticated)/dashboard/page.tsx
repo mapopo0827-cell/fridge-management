@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { DashboardPage } from '@/features/dashboard/ui/page/DashboardPage';
 import {
     type RawSearchParamsInput,

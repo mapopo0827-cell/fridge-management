@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { InventoryPage } from '@/features/inventory/ui/pages/InventoryPage';
 import type { RawSearchParamsInput } from '@/shared/types/searchParams';
 

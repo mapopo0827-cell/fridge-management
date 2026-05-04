@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { InventoryDetailPage } from '@/features/inventory/ui/pages/InventoryDetailPage';
 
 type Props = {

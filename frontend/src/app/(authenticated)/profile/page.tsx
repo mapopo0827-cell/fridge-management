@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { ProfilePage } from '@/features/profile/ui/pages/ProfilePage';
 
 /**

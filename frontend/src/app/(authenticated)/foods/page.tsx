@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { FoodPage } from '@/features/food/ui/pages/FoodPage';
 import {
     type RawSearchParamsInput,

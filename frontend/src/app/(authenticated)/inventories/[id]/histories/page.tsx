@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { HistoryPage } from '@/features/history/ui/pages/HistoryPage';
 import type { RawSearchParamsInput } from '@/shared/types/searchParams';
 
