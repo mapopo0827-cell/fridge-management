@@ -13,111 +13,83 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci:
-    name: CI Quality Gate
+
+  backend:
+    name: Backend (Laravel)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
 
-    permissions:
-      contents: read
-
-    env:
-      PHP_VERSION: "8.3"
-      NODE_VERSION: "20"
-      DOCKER_BUILDKIT: "1"
-      COMPOSE_DOCKER_CLI_BUILD: "1"
-
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_DATABASE: fridge_test
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
-
-      APP_ENV: testing
+    services:
+      db:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: fridge_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 3s --health-retries 20
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: shivammathur/setup-php@v2
         with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
+          php-version: 8.3
           tools: composer
-          coverage: none
 
-      - name: Prepare cache directories
+      - name: Install dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run tests
+        working-directory: backend
+        env:
+          DB_HOST: localhost
+          DB_DATABASE: fridge_test
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
         run: |
-          mkdir -p "$HOME/.composer/cache"
-          mkdir -p "$HOME/.local/share/pnpm/store"
+          php artisan migrate --force
+          php artisan test --parallel
 
-      - name: Restore Composer cache
-        uses: actions/cache@v4
+  frontend:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
-          path: ~/.composer/cache
-          key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-
+          node-version: 20
 
-      - name: Restore pnpm store cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.local/share/pnpm/store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('frontend/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-
+      - name: Enable pnpm
+        run: corepack enable
 
-      - name: Prepare CI env files
+      - name: Install dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        working-directory: frontend
+        run: pnpm lint
+
+      - name: Type check
+        working-directory: frontend
+        run: pnpm tsc --noEmit
+
+      - name: Build
+        working-directory: frontend
+        run: pnpm build
+
+  docker:
+    name: Docker Build Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build images
         run: |
-          cp backend/.env.example backend/.env
-          cp frontend/.env.example frontend/.env
-          cp infra/.env.example infra/.env
-
-          {
-            echo "APP_ENV=testing"
-            echo "APP_DEBUG=false"
-            echo "DB_HOST=db"
-            echo "DB_PORT=5432"
-            echo "DB_DATABASE=fridge_test"
-            echo "DB_USERNAME=postgres"
-            echo "DB_PASSWORD=postgres"
-            echo "REDIS_HOST=redis"
-            echo "REDIS_PORT=6379"
-          } >> backend/.env
-
-          {
-            echo "POSTGRES_DB=fridge_test"
-            echo "POSTGRES_USER=postgres"
-            echo "POSTGRES_PASSWORD=postgres"
-          } >> infra/.env
-
-      - name: Docker compose build
-        run: |
-          docker compose \
-            -f infra/docker-compose.ci.yml \
-            build --pull
-
-      - name: Run CI via docker compose
-        run: |
-          docker compose \
-            -f infra/docker-compose.ci.yml \
-            up --build --abort-on-container-exit --exit-code-from app
-
-      - name: Dump logs on failure
-        if: failure()
-        run: |
-          docker compose \
-            -f infra/docker-compose.ci.yml \
-            logs --tail=300 || true
-
-      - name: Cleanup
-        if: always()
-        run: |
-          docker compose \
-            -f infra/docker-compose.ci.yml \
-            down --remove-orphans
+          docker build -f infra/php/Dockerfile --target prod .
+          docker build -f infra/node/Dockerfile --target build .

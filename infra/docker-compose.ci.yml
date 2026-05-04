@@ -1,50 +1,6 @@
-name: ${COMPOSE_PROJECT_NAME:-fridge-management-ci}
+name: fridge-management-ci
 
 services:
-  app:
-    build:
-      context: ..
-      dockerfile: infra/php/Dockerfile
-      target: prod
-    environment:
-      APP_ENV: testing
-      APP_DEBUG: "false"
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_DATABASE: fridge_test
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    command:
-      - /bin/sh
-      - -euc
-      - |
-        php artisan migrate:fresh --force
-        php artisan test
-    networks:
-      - ci-net
-
-  frontend:
-    build:
-      context: ..
-      dockerfile: infra/node/Dockerfile
-      target: build
-    command:
-      - /bin/sh
-      - -euc
-      - |
-        pnpm lint
-        pnpm tsc --noEmit
-        pnpm build
-    networks:
-      - ci-net
-
   db:
     image: postgres:15-alpine
     environment:
