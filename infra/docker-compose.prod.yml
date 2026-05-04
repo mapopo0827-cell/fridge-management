@@ -53,7 +53,7 @@ services:
       - app-net
 
   app:
-    image: "${APP_IMAGE}"
+    image: "${APP_IMAGE}:${IMAGE_TAG}"
     pull_policy: always
     init: true
     user: "www-data"
@@ -101,7 +101,7 @@ services:
       - app-net
 
   frontend:
-    image: "${FRONTEND_IMAGE}"
+    image: "${FRONTEND_IMAGE}:${IMAGE_TAG}"
     pull_policy: always
     init: true
     env_file:
@@ -128,7 +128,7 @@ services:
       - app-net
 
   queue:
-    image: "${APP_IMAGE}"
+    image: "${APP_IMAGE}:${IMAGE_TAG}"
     pull_policy: always
     init: true
     user: "www-data"
