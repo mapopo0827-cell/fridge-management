@@ -17,30 +17,30 @@ RUN set -eux; \
     \
     # 必須ライブラリ
     apt-get install -y --no-install-recommends \
-    ca-certificates \            # HTTPS通信
-libpq-dev \                  # PostgreSQL
-libzip-dev \                 # zip拡張
-unzip \                      # composer展開
-git \                        # composer依存取得
-libpng-dev \                 # GD用
-libjpeg62-turbo-dev \        # GD用
-libwebp-dev \                # GD用
-libfreetype6-dev \           # GD用
-$PHPIZE_DEPS; \              # PHP拡張ビルド用
-\
-# GD拡張の設定（画像処理）
-docker-php-ext-configure gd \
+    ca-certificates \            
+    libpq-dev \                  
+    libzip-dev \                 
+    unzip \                      
+    git \                        
+    libpng-dev \                 
+    libjpeg62-turbo-dev \        
+    libwebp-dev \                
+    libfreetype6-dev \           
+    $PHPIZE_DEPS; \              
+    \
+    # GD拡張の設定（画像処理）
+    docker-php-ext-configure gd \
     --with-freetype \
     --with-jpeg \
     --with-webp; \
     \
     # PHP拡張インストール（並列ビルドで高速化）
     docker-php-ext-install -j"$(nproc)" \
-    pdo_pgsql \   # PostgreSQL接続
-zip \         # zip処理
-bcmath \      # 数値計算（Laravelで多用）
-opcache \     # 本番必須（高速化）
-gd; \
+    pdo_pgsql \   
+    zip \         
+    bcmath \      
+    opcache \     
+    gd; \
     \
     # Redis（キャッシュ/セッション）
     pecl install redis; \
@@ -69,11 +69,11 @@ COPY backend/composer.json backend/composer.lock ./
 
 # 本番用インストール
 RUN composer install \
-    --no-dev \              # dev依存除外
---no-interaction \      # CI対応
---no-ansi \
-    --prefer-dist \         # zip優先（高速）
---no-scripts            # scriptsは後で実行
+    --no-dev \              
+    --no-interaction \      
+    --no-ansi \
+    --prefer-dist \         
+    --no-scripts            
 
 # アプリコードコピー
 COPY backend/ .
