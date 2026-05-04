@@ -47,7 +47,6 @@ export const useImageAnalysisResultRegistration = () => {
     const [foods, setFoods] = useState<FoodResponse[]>([]);
     const [categories, setCategories] = useState<CategoryResponse[]>([]);
     const [containers, setContainers] = useState<ContainerResponse[]>([]);
-    const [defaultUnitId, setDefaultUnitId] = useState<string | null>(null);
     const [initialValues, setInitialValues] = useState<ImageAnalysisResultFormValues>({
         containerId: '',
         items: [],
@@ -77,7 +76,6 @@ export const useImageAnalysisResultRegistration = () => {
             setFoods(result.data.foods);
             setCategories(result.data.categories);
             setContainers(result.data.containers);
-            setDefaultUnitId(result.data.defaultUnitId);
             setInitialValues({
                 containerId: result.data.containers[0]?.id ?? '',
                 items: createEditableItems(resultItems),
@@ -142,7 +140,6 @@ export const useImageAnalysisResultRegistration = () => {
                 const inventoryPayload = {
                     foodId: targetFood.id,
                     containerId: values.containerId,
-                    unitId: defaultUnitId,
                     quantity: item.quantity,
                 };
 

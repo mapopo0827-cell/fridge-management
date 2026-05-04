@@ -20,7 +20,6 @@ export interface ImageAnalysisRegisterMasterData {
     foods: ListFoods200['items'];
     categories: ListCategories200['items'];
     containers: ListContainers200['items'];
-    defaultUnitId: string | null;
 }
 
 /** 画像アップロード */
