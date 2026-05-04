@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import { useCallback, useMemo } from 'react';
@@ -16,49 +17,49 @@ import { SortOrder } from '@/__generated__/model';
 import { useTableSearchParams } from '@/shared/hooks/datatable/useTableSearchParams';
 import type { DataTableQuery } from '@/shared/query/table';
 
-interface UseDataTableOptions<TData, TValue, TSort extends string> {
+interface UseDataTableOptions<TData> {
     data: TData[];
-    columns: ColumnDef<TData, TValue>[];
+    columns: ColumnDef<TData, any>[];
     pageInfo: PageInfo;
-    allowedSorts: readonly TSort[];
+    allowedSorts: readonly string[];
     defaultOrder?: SortOrder;
     queryMaxLength?: number;
 }
 
-interface UseDataTableResult<TData, TSort extends string> {
+interface UseDataTableResult<TData> {
     table: Table<TData>;
-    params: DataTableQuery<TSort>;
+    params: DataTableQuery<string>;
     searchQuery: string;
     onSearchChange: (value: string) => void;
     onPageChange: (page: number) => void;
 }
 
-/**
- * DataTableフック
- */
-export function useDataTable<TData, TValue, TSort extends string>({
+export function useDataTable<TData>({
     data,
     columns,
     pageInfo,
     allowedSorts,
     defaultOrder = 'desc',
     queryMaxLength = 100,
-}: UseDataTableOptions<TData, TValue, TSort>): UseDataTableResult<TData, TSort> {
+}: UseDataTableOptions<TData>): UseDataTableResult<TData> {
 
-    const { params, setPage, setQuery, setSort } = useTableSearchParams<TSort>({
+    const { params, setPage, setQuery, setSort } = useTableSearchParams<string>({
         allowedSorts,
         defaultOrder,
         maxQueryLength: queryMaxLength,
     });
 
     const allowedSortSet = useMemo(
-        () => new Set<string>(allowedSorts as readonly string[]),
+        () => new Set(allowedSorts),
         [allowedSorts],
     );
 
     const sorting = useMemo<SortingState>(() => {
         if (!params.sort) return [];
-        return [{ id: params.sort, desc: (params.order ?? defaultOrder) === 'desc' }];
+        return [{
+            id: params.sort,
+            desc: (params.order ?? defaultOrder) === 'desc',
+        }];
     }, [params.sort, params.order, defaultOrder]);
 
     const pagination = useMemo<PaginationState>(() => ({
@@ -122,25 +123,11 @@ export function useDataTable<TData, TValue, TSort extends string>({
         manualFiltering: true,
     });
 
-    const onSearchChange = useCallback(
-        (value: string) => {
-            setQuery(value || undefined);
-        },
-        [setQuery],
-    );
-
-    const onPageChange = useCallback(
-        (page: number) => {
-            setPage(page);
-        },
-        [setPage],
-    );
-
     return {
         table,
         params,
         searchQuery: globalFilter,
-        onSearchChange,
-        onPageChange,
+        onSearchChange: setQuery,
+        onPageChange: setPage,
     };
 }
