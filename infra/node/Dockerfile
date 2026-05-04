@@ -74,7 +74,7 @@ USER root
 
 # 既存groupを使う（node groupは最初から存在する）
 # → group衝突回避
-RUN adduser -S nextjs -u 1001 -G node
+RUN id -u nextjs 2>/dev/null || adduser -S nextjs -u 1001 -G node
 
 # -------------------------
 # 🔴 ファイル配置
