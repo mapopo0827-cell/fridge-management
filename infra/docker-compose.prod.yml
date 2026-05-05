@@ -9,6 +9,7 @@ x-default-logging: &default-logging
 services:
   nginx:
     image: nginx:1.27-alpine
+    logging: *default-logging
     depends_on:
       app:
         condition: service_healthy
@@ -27,10 +28,10 @@ services:
 
   app:
     image: "${APP_IMAGE}"
-    pull_policy: always
+    logging: *default-logging
     user: "www-data"
     env_file:
-      - ../backend/.env
+      - ${BACKEND_ENV_FILE:-../backend/.env}
     environment:
       APP_ENV: production
       APP_DEBUG: "false"
@@ -53,9 +54,9 @@ services:
 
   frontend:
     image: "${FRONTEND_IMAGE}"
-    pull_policy: always
+    logging: *default-logging
     env_file:
-      - ../frontend/.env
+      - ${FRONTEND_ENV_FILE:-../frontend/.env}
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/ || exit 1" ]
       interval: 30s
@@ -66,27 +67,31 @@ services:
       - app-net
 
   queue:
-    image: "${APP_IMAGE}"
-    pull_policy: always
+    image: "${QUEUE_IMAGE:-${APP_IMAGE}}"
+    logging: *default-logging
     user: "www-data"
     env_file:
-      - ../backend/.env
+      - ${BACKEND_ENV_FILE:-../backend/.env}
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
     command: >
-      sh -c " until php -r \"exit(@fsockopen(getenv('DB_HOST'), 5432) ? 0 :
-      1);\"; do sleep 3; done && until php -r
-      \"exit(@fsockopen(getenv('REDIS_HOST'), 6379) ? 0 : 1);\"; do sleep 3;
-      done && php artisan queue:work redis --sleep=3 --tries=3 --max-time=3600 "
+      php artisan queue:work redis --sleep=3 --tries=3 --max-time=3600
+    stop_grace_period: 60s
+    healthcheck:
+      test: [ "CMD-SHELL", "pgrep -f 'artisan queue:work' >/dev/null || exit 1" ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
     restart: always
     networks:
       - app-net
 
   db:
     image: postgres:15-alpine
+    logging: *default-logging
     env_file:
       - .env
     environment:
@@ -105,6 +110,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    logging: *default-logging
     command: [ "redis-server", "--appendonly", "yes" ]
     volumes:
       - redis_data:/data
