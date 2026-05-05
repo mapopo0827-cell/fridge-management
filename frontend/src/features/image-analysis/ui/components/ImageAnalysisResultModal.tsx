@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus, X, Check } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useImageAnalysisResultRegistration } from '@/features/image-analysis/hooks/useImageAnalysisResultRegistration';
 import type { ImageAnalysisResultFormValues } from '@/features/image-analysis/hooks/useImageAnalysisResultRegistration';
@@ -104,13 +104,14 @@ export const ImageAnalysisResultModal = () => {
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
-                    <Button variant="outline" intent="secondary" size="sm" type="button" onClick={close}>
+                    <Button variant="outline" intent="secondary" size="sm" type="button" icon={<X />} onClick={close}>
                         キャンセル
                     </Button>
                     <SubmitButton
                         variant="solid"
                         intent="primary"
                         size="sm"
+                        icon={<Check />}
                         disabled={isPending}
                         loadingText="登録中..."
                     >

@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Package } from 'lucide-react';
+import { Package, Plus } from 'lucide-react';
 import type { Table } from '@tanstack/react-table';
 import { Typography, Badge, Button, EmptyState, SortableHeader } from '@/shared/components';
 import { fadeUp } from '@/shared/designs/animations/presets';
@@ -91,6 +91,7 @@ export const FoodListCard = ({ onEdit, onDelete, onAddInventory, table }: Props)
                                         variant="ghost"
                                         intent="edit"
                                         size="sm"
+                                        withIntentIcon
                                         onClick={() => onEdit(food)}
                                         unstableClassName="opacity-0 group-hover:opacity-100 transition-opacity duration-150"
                                     >
@@ -100,6 +101,7 @@ export const FoodListCard = ({ onEdit, onDelete, onAddInventory, table }: Props)
                                         variant="ghost"
                                         intent="danger"
                                         size="sm"
+                                        withIntentIcon
                                         onClick={() => onDelete(food.id)}
                                         unstableClassName="opacity-0 group-hover:opacity-100 transition-opacity duration-150"
                                     >
@@ -109,6 +111,7 @@ export const FoodListCard = ({ onEdit, onDelete, onAddInventory, table }: Props)
                                         variant="ghost"
                                         intent="secondary"
                                         size="sm"
+                                        icon={<Plus />}
                                         onClick={() => onAddInventory(food.id)}
                                         unstableClassName="opacity-0 group-hover:opacity-100 transition-opacity duration-150"
                                     >

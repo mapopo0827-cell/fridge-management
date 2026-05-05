@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import Link from 'next/link';
 import type { InventoryDetailCardView } from '@/features/inventory/view-models/InventoryDetailCardView';
 import { useInventoryCommands } from '@/features/inventory/hooks/useInventoryCommands';
@@ -85,6 +85,7 @@ export const InventoryDetailView = ({ inventory }: Props) => {
                                 variant="outline"
                                 intent="primary"
                                 size="sm"
+                                icon={<Check />}
                                 disabled={isPending}
                                 onClick={() => consume(inventory.id, 1)}
                             >
@@ -94,6 +95,7 @@ export const InventoryDetailView = ({ inventory }: Props) => {
                                 variant="outline"
                                 intent="warning"
                                 size="sm"
+                                withIntentIcon
                                 disabled={isPending}
                                 onClick={() => expire(inventory.id)}
                             >
@@ -103,6 +105,7 @@ export const InventoryDetailView = ({ inventory }: Props) => {
                                 variant="outline"
                                 intent="danger"
                                 size="sm"
+                                withIntentIcon
                                 disabled={isPending}
                                 onClick={() => discard(inventory.id)}
                             >

@@ -29,8 +29,7 @@ export const FoodPageView = ({ foods, categories, containers, pageInfo }: Props)
                     title="食材管理"
                     description={`${pageInfo.totalItems}件の食材`}
                     actions={(
-                        <Button variant="solid" intent="primary" size="sm" onClick={actions.openCreate}>
-                            <Plus size={16} className="mr-1.5" />
+                        <Button variant="solid" intent="primary" size="sm" icon={<Plus />} onClick={actions.openCreate}>
                             追加
                         </Button>
                     )}

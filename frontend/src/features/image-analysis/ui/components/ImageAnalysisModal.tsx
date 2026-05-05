@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef } from 'react';
-import { Camera, Upload, AlertCircle } from 'lucide-react';
+import { Camera, Upload, AlertCircle, RotateCcw } from 'lucide-react';
 import { useImageAnalysis } from '@/features/image-analysis/hooks/useImageAnalysis';
 import {
     imageAnalysisStore,
@@ -75,9 +75,9 @@ export const ImageAnalysisModal = ({ isOpen, onClose }: Props) => {
                             variant="solid"
                             intent="primary"
                             size="md"
+                            icon={<Upload />}
                             onClick={handleSelectFile}
                         >
-                            <Upload size={16} className="mr-1.5" />
                             画像を選択
                         </Button>
                     </div>
@@ -106,6 +106,7 @@ export const ImageAnalysisModal = ({ isOpen, onClose }: Props) => {
                             variant="outline"
                             intent="primary"
                             size="md"
+                            icon={<RotateCcw />}
                             onClick={reset}
                         >
                             もう一度試す

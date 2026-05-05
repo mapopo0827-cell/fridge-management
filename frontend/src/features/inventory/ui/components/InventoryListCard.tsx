@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ClipboardList, Check, AlertTriangle, Trash2 } from 'lucide-react';
+import { ClipboardList, Check, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { Typography, Badge, Button, EmptyState, SortableHeader } from '@/shared/components';
 import { fadeUp } from '@/shared/designs/animations/presets';
@@ -143,6 +143,7 @@ export const InventoryListCard = ({ onConsume, onDiscard, onExpire, onEdit, tabl
                                                     variant="ghost"
                                                     intent="primary"
                                                     size="sm"
+                                                    icon={<Pencil />}
                                                     onClick={() => onEdit(inv)}
                                                 >
                                                     編集
@@ -151,27 +152,27 @@ export const InventoryListCard = ({ onConsume, onDiscard, onExpire, onEdit, tabl
                                                     variant="ghost"
                                                     intent="delete"
                                                     size="sm"
+                                                    icon={<Check />}
                                                     onClick={() => onConsume(inv.id, 1)}
                                                 >
-                                                    <Check size={16} />
                                                     消費
                                                 </Button>
                                                 <Button
                                                     variant="ghost"
                                                     intent="warning"
                                                     size="sm"
+                                                    withIntentIcon
                                                     onClick={() => onExpire(inv.id)}
                                                 >
-                                                    <AlertTriangle size={16} />
                                                     期限切れ
                                                 </Button>
                                                 <Button
                                                     variant="ghost"
                                                     intent="danger"
                                                     size="sm"
+                                                    withIntentIcon
                                                     onClick={() => onDiscard(inv.id)}
                                                 >
-                                                    <Trash2 size={16} />
                                                     廃棄
                                                 </Button>
                                             </div>

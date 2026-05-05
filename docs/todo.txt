@@ -1,4 +1,0 @@
-TODO: 認証フロー図
-TODO: 画面遷移図
-TODO: GitHubAction
-TODO: /home/miyazaki/projects/fridge-management/CLAUDE.md

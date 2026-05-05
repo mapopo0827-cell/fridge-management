@@ -109,6 +109,7 @@ export const ContainerListCard = ({ onEdit, onDelete, table }: Props) => {
                                         variant="ghost"
                                         intent="edit"
                                         size="sm"
+                                        withIntentIcon
                                         onClick={() => onEdit(container)}
                                         unstableClassName="opacity-0 group-hover:opacity-100 transition-opacity duration-150"
                                     >
@@ -118,6 +119,7 @@ export const ContainerListCard = ({ onEdit, onDelete, table }: Props) => {
                                         variant="ghost"
                                         intent="danger"
                                         size="sm"
+                                        withIntentIcon
                                         onClick={() => onDelete(container.id)}
                                         unstableClassName="opacity-0 group-hover:opacity-100 transition-opacity duration-150"
                                     >

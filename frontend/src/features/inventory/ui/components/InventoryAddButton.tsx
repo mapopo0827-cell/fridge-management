@@ -11,8 +11,7 @@ export const InventoryAddButton = () => {
 
     return (
         <>
-            <Button variant="solid" intent="primary" size="sm" onClick={modal.openCreate}>
-                <Camera size={16} className="mr-1.5" />
+            <Button variant="solid" intent="primary" size="sm" icon={<Camera />} onClick={modal.openCreate}>
                 画像で追加
             </Button>
 
