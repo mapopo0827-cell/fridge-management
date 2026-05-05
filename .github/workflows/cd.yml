@@ -42,9 +42,6 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
       - name: Set image metadata
         id: meta
         run: |
@@ -99,12 +96,14 @@ jobs:
           COMMAND_ID=$(aws ssm send-command \
             --document-name "AWS-RunShellScript" \
             --targets "Key=instanceIds,Values=${{ secrets.EC2_INSTANCE_ID }}" \
-            --comment "Deploy fridge-management release ${{ needs.build_and_push.outputs.release_id }}" \
+            --comment "Deploy release ${{ needs.build_and_push.outputs.release_id }}" \
             --parameters "commands=[
               \"set -euo pipefail\",
-              \"cd ${{ vars.EC2_DEPLOY_PATH }}/infra\",
-              \"chmod +x ./deploy.sh\",
-              \"./deploy.sh deploy --release-id '${{ needs.build_and_push.outputs.release_id }}' --aws-region '${{ env.AWS_REGION }}' --app-image '${{ needs.build_and_push.outputs.app_image }}' --frontend-image '${{ needs.build_and_push.outputs.frontend_image }}'\"
+              \"bash /opt/fridge-management/infra/deploy.sh deploy \
+                --release-id '${{ needs.build_and_push.outputs.release_id }}' \
+                --aws-region '${{ env.AWS_REGION }}' \
+                --app-image '${{ needs.build_and_push.outputs.app_image }}' \
+                --frontend-image '${{ needs.build_and_push.outputs.frontend_image }}'\"
             ]" \
             --query 'Command.CommandId' \
             --output text)
@@ -119,7 +118,8 @@ jobs:
             --query 'Status' \
             --output text)
 
-          echo "SSM command status: ${STATUS}"
+          echo "SSM status: ${STATUS}"
+
           if [ "${STATUS}" != "Success" ]; then
             aws ssm get-command-invocation \
               --command-id "${COMMAND_ID}" \

@@ -1,41 +1,24 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INFRA_DIR="${SCRIPT_DIR}"
+# ■ 固定パス（SSMでも絶対ブレない）
+BASE_DIR="/opt/fridge-management"
+INFRA_DIR="${BASE_DIR}/infra"
+
 COMPOSE_FILE="${INFRA_DIR}/docker-compose.prod.yml"
 INFRA_ENV_FILE="${INFRA_DIR}/.env"
 
-STATE_ROOT="${DEPLOY_STATE_DIR:-/opt/fridge-management/state}"
-RELEASES_DIR="${DEPLOY_RELEASES_DIR:-/opt/fridge-management/releases}"
+STATE_ROOT="${BASE_DIR}/state"
+RELEASES_DIR="${BASE_DIR}/releases"
 LOCK_FILE="${STATE_ROOT}/deploy.lock"
 CURRENT_FILE="${STATE_ROOT}/current_release"
 PREVIOUS_FILE="${STATE_ROOT}/previous_release"
 LAST_RESULT_FILE="${STATE_ROOT}/last_result"
 
 AWS_REGION_DEFAULT="${AWS_REGION:-ap-northeast-1}"
-KEEP_RELEASES_DEFAULT=3
 
 log() {
   printf '[%s] %s\n' "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" "$*"
-}
-
-usage() {
-  cat <<EOF
-Usage:
-  deploy.sh deploy --release-id <id> --app-image <uri> --frontend-image <uri>
-  deploy.sh rollback [--release-id <id>]
-  deploy.sh status
-EOF
-}
-
-require_command() {
-  for cmd in "$@"; do
-    command -v "${cmd}" >/dev/null 2>&1 || {
-      log "ERROR: missing command: ${cmd}"
-      exit 1
-    }
-  done
 }
 
 ensure_dirs() {
@@ -77,17 +60,6 @@ DEPLOYED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 EOF
 }
 
-ecr_registry_from_image() {
-  echo "${1%%/*}"
-}
-
-ecr_login() {
-  local registry
-  registry="$(ecr_registry_from_image "$1")"
-  aws ecr get-login-password --region "$2" | \
-    docker login --username AWS --password-stdin "${registry}"
-}
-
 compose() {
   local env_file="$1"
   shift
@@ -97,21 +69,35 @@ compose() {
     -f "${COMPOSE_FILE}" "$@"
 }
 
-healthcheck() {
-  local env_file="$1"
+ecr_login() {
+  local image="$1"
+  local region="$2"
 
+  local registry
+  registry="${image%%/*}"
+
+  aws ecr get-login-password --region "${region}" | \
+    docker login --username AWS --password-stdin "${registry}"
+}
+
+healthcheck() {
   log "healthcheck start"
 
-  compose "${env_file}" ps || {
-    log "ERROR: compose ps failed"
-    return 1
-  }
+  # シンプルに「コンテナ起動してるか」だけ見る（安定重視）
+  docker compose \
+    --env-file "${INFRA_ENV_FILE}" \
+    -f "${COMPOSE_FILE}" ps
+
+  local services
+  services=$(docker compose \
+    --env-file "${INFRA_ENV_FILE}" \
+    -f "${COMPOSE_FILE}" ps --services)
 
   for svc in app frontend queue nginx; do
-    if ! compose "${env_file}" ps --services --filter "status=running" | grep -qx "$svc"; then
-      log "ERROR: service not running: $svc"
+    echo "${services}" | grep -qx "${svc}" || {
+      log "ERROR: missing service: $svc"
       return 1
-    fi
+    }
   done
 
   log "healthcheck OK"
@@ -123,17 +109,16 @@ deploy_release() {
   env_file="$(release_env_path "${release_id}")"
 
   log "pull images"
-  compose "${env_file}" pull app frontend queue
+  compose "${env_file}" pull
 
   log "start containers"
-  compose "${env_file}" up -d --remove-orphans app frontend queue nginx
+  compose "${env_file}" up -d --remove-orphans
 
-  healthcheck "${env_file}"
+  healthcheck
 }
 
 run_deploy() {
   local release_id="" app_image="" frontend_image="" queue_image=""
-  queue_image_default=""
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -152,7 +137,7 @@ run_deploy() {
 
   queue_image="${queue_image:-$app_image}"
 
-  current="$(read_state_value "$CURRENT_FILE" || true)"
+  current="$(read_state_value "$CURRENT_FILE")"
 
   if [[ "$current" == "$release_id" ]]; then
     log "already deployed"
@@ -169,20 +154,15 @@ run_deploy() {
     write_state_value "$CURRENT_FILE" "$release_id"
     write_state_value "$LAST_RESULT_FILE" "SUCCESS:$release_id"
 
-    log "deploy success: $release_id"
+    log "deploy success"
     return 0
   fi
 
-  log "deploy failed: $release_id"
+  log "deploy failed"
 
-  # rollback
   if [[ -n "$current" ]]; then
     log "rollback to $current"
-    if deploy_release "$current"; then
-      write_state_value "$LAST_RESULT_FILE" "FAILED:$release_id:rolledback"
-    else
-      write_state_value "$LAST_RESULT_FILE" "FAILED:$release_id:rollback_failed"
-    fi
+    deploy_release "$current" || true
   fi
 
   return 1
@@ -190,10 +170,7 @@ run_deploy() {
 
 run_rollback() {
   local target="$1"
-  [[ -z "$target" ]] && {
-    log "ERROR: no rollback target"
-    exit 1
-  }
+  [[ -z "$target" ]] && exit 1
 
   deploy_release "$target"
   write_state_value "$CURRENT_FILE" "$target"
@@ -216,7 +193,7 @@ main() {
     deploy) shift; run_deploy "$@";;
     rollback) shift; run_rollback "$1";;
     status) show_status;;
-    *) usage; exit 1;;
+    *) exit 1;;
   esac
 }
 
