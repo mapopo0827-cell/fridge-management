@@ -5,6 +5,7 @@ export { SubmitButton } from "@/shared/components/buttons/SubmitButton";
 export { CategorySelect } from "./CategorySelect";
 export { Checkbox } from "@/shared/components/inputs/Checkbox";
 export { Input } from "@/shared/components/inputs/Input";
+export { InputNumber } from "@/shared/components/inputs/InputNumber";
 export { Radio } from "@/shared/components/inputs/Radio";
 export { RadioGroup } from "@/shared/components/inputs/RadioGroup";
 export { Select } from "@/shared/components/inputs/Select";

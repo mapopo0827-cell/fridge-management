@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { validationSchemas } from '@/__generated__/zod.validation';
-import { CategorySelect, Form, Input, SubmitButton, FormModal } from '@/shared/components';
+import { CategorySelect, Form, Input, InputNumber, SubmitButton, FormModal } from '@/shared/components';
 import type { CategorySelectOption } from '@/shared/components/CategorySelect';
 import type { InventoryListItem } from '@/features/inventory/view-models/InventoryListItem';
 
@@ -50,10 +50,9 @@ export const InventoryEditModal = ({ open, target, containerOptions, onClose, on
                     options={containerOptions}
                     placeholder="保管場所を選択"
                 />
-                <Input
+                <InputNumber
                     label="数量"
                     name="quantity"
-                    type="number"
                     placeholder="0"
                 />
                 <Input
