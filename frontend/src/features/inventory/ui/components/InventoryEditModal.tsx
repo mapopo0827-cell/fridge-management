@@ -38,7 +38,7 @@ export const InventoryEditModal = ({ open, target, containerOptions, onClose, on
                     defaultValues: {
                         containerId: target.containerId,
                         quantity: target.quantityRaw,
-                        expiredAt: target.expiredAt ?? '',
+                        expiredAt: target.expiredAtRaw ?? '',
                     },
                 }}
                 onSubmit={handleSubmit}

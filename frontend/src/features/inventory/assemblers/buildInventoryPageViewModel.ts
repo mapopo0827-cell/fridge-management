@@ -27,6 +27,7 @@ export const buildInventoryListView = (
             quantity: String(inv.quantity),
             quantityRaw: inv.quantity,
             expiredAt: formatJapaneseDate(inv.expiredAt),
+            expiredAtRaw: inv.expiredAt ?? null,
             daysUntilExpiry,
             expiryStatus: resolveExpiryStatus(daysUntilExpiry),
         };

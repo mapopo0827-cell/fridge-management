@@ -10,7 +10,8 @@ export interface InventoryListItem {
     containerTypeColor: string;
     quantity: string;
     quantityRaw: number;
-    expiredAt: string | null;
+    expiredAt: string;
+    expiredAtRaw: string | null;
     daysUntilExpiry: number | null;
     expiryStatus: ExpiryStatus;
 }

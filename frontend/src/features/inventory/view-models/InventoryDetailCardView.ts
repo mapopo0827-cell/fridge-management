@@ -6,7 +6,8 @@ export interface InventoryDetailCardView {
     containerTypeLabel: string;
     containerTypeColor: string;
     quantity: number;
-    expiredAt: string | null;
+    expiredAt: string;
+    expiredAtRaw: string | null;
     createdAt: string;
     updatedAt: string;
 }
