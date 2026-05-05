@@ -2,6 +2,7 @@ import 'server-only';
 
 import { serverApiOrThrow } from '../fetch/server-api';
 import type { ListQuery } from '@/shared/query/list';
+import type { CacheTag } from '@/shared/cache/types';
 
 /**
  * 一覧取得APIラッパー
@@ -9,12 +10,18 @@ import type { ListQuery } from '@/shared/query/list';
 export async function getList<T, TSort extends string = string>(
     path: string,
     params: ListQuery<TSort>,
-    options?: { revalidate?: number },
+    options?: {
+        revalidate?: number;
+        tags?: readonly CacheTag[];
+    },
 ): Promise<T> {
     const qs = buildQueryString(params);
 
     return serverApiOrThrow<T>(`${path}${qs}`, {
-        next: { revalidate: options?.revalidate ?? 60 },
+        next: {
+            revalidate: options?.revalidate ?? 60,
+            tags: options?.tags ? [...options.tags] : [],
+        },
     });
 }
 

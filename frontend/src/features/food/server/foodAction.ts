@@ -2,7 +2,7 @@
 
 import { serverApi } from '@/shared/api/fetch/server-api';
 import { runServerAction } from '@/shared/actions/run-server-action';
-import { AppRoutePath } from '@/config/routes';
+import { foodCache } from '@/shared/cache/food';
 import type {
     FoodResponse,
     FoodStoreRequest,
@@ -21,7 +21,9 @@ export async function createFoodAction(
                 cache: 'no-store',
             }),
         {
-            revalidate: [AppRoutePath.Foods],
+            revalidate: [
+                foodCache.list,
+            ],
         },
     );
 }
@@ -39,7 +41,10 @@ export async function updateFoodAction(
                 cache: 'no-store',
             }),
         {
-            revalidate: [AppRoutePath.Foods],
+            revalidate: [
+                foodCache.list,
+                foodCache.detail(id),
+            ],
         },
     );
 }
@@ -55,7 +60,10 @@ export async function deleteFoodAction(
                 cache: 'no-store',
             }),
         {
-            revalidate: [AppRoutePath.Foods],
+            revalidate: [
+                foodCache.list,
+                foodCache.detail(id),
+            ],
         },
     );
 }

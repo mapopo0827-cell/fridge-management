@@ -2,7 +2,8 @@
 
 import { serverApi } from '@/shared/api/fetch/server-api';
 import { runServerAction } from '@/shared/actions/run-server-action';
-import { AppRoutePath } from '@/config/routes';
+import { containerCache } from '@/shared/cache/container';
+
 import type {
     ContainerResponse,
     ContainerStoreRequest,
@@ -21,7 +22,9 @@ export async function createContainerAction(
                 cache: 'no-store',
             }),
         {
-            revalidate: [AppRoutePath.Containers],
+            revalidate: [
+                containerCache.list,
+            ],
         },
     );
 }
@@ -39,7 +42,10 @@ export async function updateContainerAction(
                 cache: 'no-store',
             }),
         {
-            revalidate: [AppRoutePath.Containers],
+            revalidate: [
+                containerCache.list,
+                containerCache.detail(id),
+            ],
         },
     );
 }
@@ -55,7 +61,10 @@ export async function deleteContainerAction(
                 cache: 'no-store',
             }),
         {
-            revalidate: [AppRoutePath.Containers],
+            revalidate: [
+                containerCache.list,
+                containerCache.detail(id),
+            ],
         },
     );
 }

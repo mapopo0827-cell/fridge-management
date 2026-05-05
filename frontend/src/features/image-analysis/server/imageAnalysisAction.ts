@@ -1,9 +1,9 @@
 'use server';
 
-import { AppRoutePath } from '@/config/routes';
 import { runServerAction } from '@/shared/actions/run-server-action';
 import { serverApi } from '@/shared/api/fetch/server-api';
 import { multipartServerApi } from '@/shared/api/fetch/multipart-server-api';
+import { inventoryCache } from '@/shared/cache/inventory';
 import type {
     AnalysisCandidateItem as GeneratedAnalysisCandidateItem,
     AnalysisResultResponse,
@@ -30,7 +30,9 @@ export async function uploadImageAction(
         () =>
             multipartServerApi('/image-analyze', formData),
         {
-            revalidate: [AppRoutePath.Inventories],
+            revalidate: [
+                inventoryCache.list,
+            ],
         },
     );
 }

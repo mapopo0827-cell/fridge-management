@@ -5,10 +5,10 @@ import type {
     InventoryResponse,
 } from '@/__generated__/model';
 import { validationSchemas } from '@/__generated__/zod.validation';
-import { AppRoutePath } from '@/config/routes';
 import { runServerAction } from '@/shared/actions/run-server-action';
 import { serverApi } from '@/shared/api/fetch/server-api';
 import { validationError } from '@/shared/api/contract';
+import { inventoryCache } from '@/shared/cache/inventory';
 
 export async function addInventoryAction(foodId: string) {
     return runServerAction<InventoryResponse>(
@@ -29,7 +29,7 @@ export async function addInventoryAction(foodId: string) {
         },
         {
             revalidate: [
-                { path: AppRoutePath.Inventories, type: 'layout' },
+                inventoryCache.list,
             ],
         },
     );

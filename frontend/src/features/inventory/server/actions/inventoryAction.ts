@@ -2,7 +2,7 @@
 
 import { serverApi } from '@/shared/api/fetch/server-api';
 import { runServerAction } from '@/shared/actions/run-server-action';
-import { AppRoutePath } from '@/config/routes';
+import { inventoryCache } from '@/shared/cache/inventory';
 import type {
     InventoryResponse,
     InventoryStoreRequest,
@@ -24,8 +24,7 @@ export async function createInventoryAction(
             }),
         {
             revalidate: [
-                { path: AppRoutePath.Inventories, type: 'layout' },
-                AppRoutePath.Dashboard,
+                inventoryCache.list,
             ],
         },
     );
@@ -45,8 +44,8 @@ export async function updateInventoryAction(
             }),
         {
             revalidate: [
-                { path: AppRoutePath.Inventories, type: 'layout' },
-                AppRoutePath.Dashboard,
+                inventoryCache.list,
+                inventoryCache.detail(id),
             ],
         },
     );
@@ -66,8 +65,8 @@ export async function consumeInventoryAction(
             }),
         {
             revalidate: [
-                { path: AppRoutePath.Inventories, type: 'layout' },
-                AppRoutePath.Dashboard,
+                inventoryCache.list,
+                inventoryCache.detail(id),
             ],
         },
     );
@@ -87,8 +86,8 @@ export async function moveInventoryAction(
             }),
         {
             revalidate: [
-                { path: AppRoutePath.Inventories, type: 'layout' },
-                AppRoutePath.Dashboard,
+                inventoryCache.list,
+                inventoryCache.detail(id),
             ],
         },
     );
@@ -104,8 +103,8 @@ export async function expireInventoryAction(id: string) {
             }),
         {
             revalidate: [
-                { path: AppRoutePath.Inventories, type: 'layout' },
-                AppRoutePath.Dashboard,
+                inventoryCache.list,
+                inventoryCache.detail(id),
             ],
         },
     );
@@ -121,8 +120,8 @@ export async function discardInventoryAction(id: string) {
             }),
         {
             revalidate: [
-                { path: AppRoutePath.Inventories, type: 'layout' },
-                AppRoutePath.Dashboard,
+                inventoryCache.list,
+                inventoryCache.detail(id),
             ],
         },
     );

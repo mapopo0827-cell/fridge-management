@@ -1,59 +1,64 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import type { ActionResult } from './type';
 import type { ApiResult } from '@/shared/api';
-
-type RevalidateTarget =
-    | string
-    | { path: string; type?: 'page' | 'layout' };
+import type { CacheTag } from '@/shared/cache/types';
 
 type Options = {
-    revalidate?: RevalidateTarget[];
+    revalidate?: readonly CacheTag[];
 };
 
-/**
- * Server Action実行ラッパー
- */
 export async function runServerAction<T>(
     fetcher: () => Promise<ApiResult<T>>,
     options?: Options,
 ): Promise<ActionResult<T>> {
-    const result = await fetcher();
+    let result: ApiResult<T>;
 
-    // 成功時のみキャッシュ再検証
+    try {
+        result = await fetcher();
+    } catch {
+        return {
+            ok: false,
+            status: 500,
+            messages: ['Unexpected server error'],
+        };
+    }
+
     if (result.ok && options?.revalidate) {
-        for (const target of options.revalidate) {
-            if (typeof target === 'string') {
-                revalidatePath(target);
-            } else {
-                revalidatePath(target.path, target.type);
-            }
+        for (const tag of options.revalidate) {
+            revalidateTag(tag, 'default');
         }
     }
 
     return toActionResult(result);
 }
 
-/**
- * APIレスポンスをActionResultへ変換
- */
 function toActionResult<T>(res: ApiResult<T>): ActionResult<T> {
     if (!res.ok) {
         const messages: string[] = [];
 
-        if (res.errors) {
+        if (res.errors && typeof res.errors === 'object') {
             for (const fieldErrors of Object.values(res.errors)) {
-                messages.push(...fieldErrors);
+                if (Array.isArray(fieldErrors)) {
+                    messages.push(...fieldErrors);
+                }
             }
         }
 
         if (messages.length === 0) {
-            messages.push(res.message);
+            messages.push(res.message ?? 'Unexpected error');
         }
 
-        return { ok: false, status: res.status, messages };
+        return {
+            ok: false,
+            status: res.status,
+            messages,
+        };
     }
 
-    return { ok: true, data: res.data };
+    return {
+        ok: true,
+        data: res.data,
+    };
 }

@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 
 import { getList } from '@/shared/api/client/list';
+import { inventoryCache } from '@/shared/cache/inventory';
 import type { InventorySort, ListInventories200, PageInfo } from '@/__generated__/model';
 import { buildInventoryPageViewModel } from '@/features/inventory/assemblers/buildInventoryPageViewModel';
 import type { InventoryPageView } from '@/features/inventory/view-models/InventoryPageView';
@@ -22,7 +23,12 @@ const loadInventoryPageCached = cache(
         const data = await getList<ListInventories200, InventorySort>(
             '/inventories',
             params,
-            { revalidate: 30 },
+            {
+                revalidate: 30,
+                tags: [
+                    inventoryCache.list,
+                ],
+            },
         );
 
         return {

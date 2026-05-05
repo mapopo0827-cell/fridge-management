@@ -1,7 +1,14 @@
 import 'server-only';
 
 import { getList } from '@/shared/api/client/list';
-import type { ContainerSort, ListContainers200, PageInfo } from '@/__generated__/model';
+import { containerCache } from '@/shared/cache/container';
+
+import type {
+    ContainerSort,
+    ListContainers200,
+    PageInfo,
+} from '@/__generated__/model';
+
 import { buildContainerListItemViewModel } from '@/features/container/assemblers/buildContainerListItemViewModel';
 import type { ContainerListItem } from '@/features/container/view-models/ContainerListItem';
 import type { ListQuery } from '@/shared/query/list';
@@ -17,6 +24,11 @@ export async function loadContainerPage(
     const data = await getList<ListContainers200, ContainerSort>(
         '/containers',
         params,
+        {
+            tags: [
+                containerCache.list,
+            ],
+        },
     );
 
     return {
